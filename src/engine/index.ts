@@ -2,6 +2,15 @@
 export { clamp } from './clamp';
 export { createRng, type Rng } from './random';
 export { blockDistance, blockId, getBlock, makeTown, sharesSide } from './town';
-export type { Block, Owner, Town } from './town';
+export type { Block, BlockBusiness, Owner, Town } from './town';
 export { countBonusSpaces, markSpaces } from './townFlags';
 export { generateTown, meetsGuarantees } from './generateTown';
+export { demandMultiplier, rollDemand, type Demand, type DemandLevel } from './demand';
+export { createGame, netWorth } from './state';
+export type { FamilyState, GameState, LossReason, NewGameOptions, ThisMonth } from './state';
+export { blockPrice, businessSuspicion, isOpen } from './blockRules';
+export { freeGangMembers, workingGangMembers } from './gangMembers';
+export { bribe, bribeCost, buyBlock, recruit, setFeeLevel, startBusiness } from './orders';
+export { monthIncome, trustMultiplier, type IncomeBreakdown } from './income';
+export { applyRaid, pickRaidTarget, type RaidResult } from './raid';
+export { resolveMonth, type MonthReport } from './resolveMonth';

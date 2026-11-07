@@ -1,8 +1,14 @@
 // The town: a grid of blocks with ids A1…H5 (column letter + row number).
 
-import type { ZoneCode } from '../data';
+import type { BusinessId, ZoneCode } from '../data';
 
 export type Owner = 'player' | 'rival';
+
+export interface BlockBusiness {
+  type: BusinessId;
+  /** The month construction started (it opens when month ≥ startedMonth + buildMonths). */
+  startedMonth: number;
+}
 
 export interface Block {
   /** e.g. "D2": column letter + row number. */
@@ -15,6 +21,8 @@ export interface Block {
   bonus: boolean;
   /** Empty space within 1 block (incl. diagonal) of the Police box (Suspicion ×1.5). */
   watched: boolean;
+  /** The business built on this block (Empty space only), or null. */
+  business: BlockBusiness | null;
 }
 
 export interface Town {
@@ -36,7 +44,7 @@ export function makeTown(width: number, height: number, zones: readonly ZoneCode
   const blocks = zones.map((zone, i) => {
     const x = i % width;
     const y = Math.floor(i / width);
-    return { id: blockId(x, y), x, y, zone, owner: null, bonus: false, watched: false };
+    return { id: blockId(x, y), x, y, zone, owner: null, bonus: false, watched: false, business: null };
   });
   return { width, height, blocks };
 }

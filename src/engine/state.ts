@@ -1,0 +1,118 @@
+// The game state: one plain object. Engine functions take a state and return a new one.
+
+import type { FeeLevelId, GameData } from '../data';
+import { rollDemand, type DemandLevel } from './demand';
+import { generateTown } from './generateTown';
+import { createRng } from './random';
+import type { MonthReport } from './resolveMonth';
+import type { Owner, Town } from './town';
+
+export type LossReason = 'bankrupt' | 'trust' | 'hqLost';
+
+/** What a family did during this month's planning (cleared when the month ends). */
+export interface ThisMonth {
+  /** Land price paid for blocks bought this month (added to land value at month end). */
+  landBought: number;
+  /** Sum of trustOnBuild of businesses started this month. */
+  trustOnBuild: number;
+  /** Bribes paid this month (Suspicion drops at month end). */
+  bribes: number;
+  /** Total cash spent this month on blocks, businesses, recruits and bribes. */
+  spent: number;
+  boughtBlocks: string[];
+  builtBlocks: string[];
+  recruited: number;
+}
+
+export interface FamilyState {
+  cash: number;
+  trust: number;
+  suspicion: number;
+  /** Total gang members (working + free). */
+  gangMembers: number;
+  feeLevel: FeeLevelId;
+  /** Bribes paid in earlier months (the next one costs more). */
+  bribesSoFar: number;
+  landValue: number;
+  businessValue: number;
+  thisMonth: ThisMonth;
+  lost: LossReason | null;
+}
+
+export interface GameState {
+  seed: number;
+  /** 1…months. After the last month is resolved, month = months + 1 and over = true. */
+  month: number;
+  over: boolean;
+  town: Town;
+  /** 'random' rolls demand each month; 'expected' (tests) always uses the average. */
+  demandMode: 'random' | 'expected';
+  /** This month's demand, shown before planning. */
+  demand: DemandLevel;
+  /** Position of the random generator, so the next roll continues the same sequence. */
+  rngState: number;
+  families: Record<Owner, FamilyState>;
+  /** What happened last month, per family (null before the first month ends). */
+  lastReports: Record<Owner, MonthReport> | null;
+}
+
+/**
+ * PLACEHOLDER: the data file has no starting fee level yet (asked the designer).
+ * Only used when a new game starts.
+ */
+const START_FEE_LEVEL: FeeLevelId = 'M';
+
+export function emptyThisMonth(): ThisMonth {
+  return { landBought: 0, trustOnBuild: 0, bribes: 0, spent: 0, boughtBlocks: [], builtBlocks: [], recruited: 0 };
+}
+
+function startFamily(town: Town, owner: Owner, data: GameData): FamilyState {
+  const s = data.start;
+  // Starting land = HQ value + the price of the starting Village blocks.
+  const villagePrice = data.town.zones.find((z) => z.code === 'R')?.price ?? 0;
+  const villages = town.blocks.filter((b) => b.owner === owner && b.zone === 'R').length;
+  return {
+    cash: s.cash,
+    trust: s.trust,
+    suspicion: s.suspicion,
+    gangMembers: s.gangMembers,
+    feeLevel: START_FEE_LEVEL,
+    bribesSoFar: 0,
+    landValue: s.hqValue + villages * villagePrice,
+    businessValue: 0,
+    thisMonth: emptyThisMonth(),
+    lost: null,
+  };
+}
+
+export interface NewGameOptions {
+  seed: number;
+  data: GameData;
+  /** Use this town instead of generating one (tests). It must already have owners. */
+  town?: Town;
+  demandMode?: 'random' | 'expected';
+}
+
+export function createGame({ seed, data, town, demandMode = 'random' }: NewGameOptions): GameState {
+  const rng = createRng(seed);
+  const gameTown = town ?? generateTown(rng, data);
+  const demand: DemandLevel = demandMode === 'expected' ? 'expected' : rollDemand(rng, data);
+  return {
+    seed,
+    month: 1,
+    over: false,
+    town: gameTown,
+    demandMode,
+    demand,
+    rngState: rng.getState(),
+    families: {
+      player: startFamily(gameTown, 'player', data),
+      rival: startFamily(gameTown, 'rival', data),
+    },
+    lastReports: null,
+  };
+}
+
+export function netWorth(family: FamilyState): number {
+  return family.cash + family.landValue + family.businessValue;
+}
