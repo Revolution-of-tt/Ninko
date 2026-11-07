@@ -14,3 +14,17 @@ export { bribe, bribeCost, buyBlock, recruit, setFeeLevel, startBusiness } from 
 export { monthIncome, trustMultiplier, type IncomeBreakdown } from './income';
 export { applyRaid, pickRaidTarget, type RaidResult } from './raid';
 export { resolveMonth, type MonthReport } from './resolveMonth';
+export { formatYen } from './format';
+export { describeLogEntry, type LogEntry } from './actionLog';
+export { actionErrors } from './actionErrors';
+export {
+  bribeAction,
+  buildAction,
+  buyAndBuildAction,
+  buyBlockAction,
+  recruitAction,
+  setFeeLevelAction,
+  type ActionResult,
+  type HireOption,
+} from './actions';
+export { forecast, type Forecast } from './forecast';

@@ -1,6 +1,7 @@
 // The game state: one plain object. Engine functions take a state and return a new one.
 
 import type { FeeLevelId, GameData } from '../data';
+import type { LogEntry } from './actionLog';
 import { rollDemand, type DemandLevel } from './demand';
 import { generateTown } from './generateTown';
 import { createRng } from './random';
@@ -22,6 +23,8 @@ export interface ThisMonth {
   boughtBlocks: string[];
   builtBlocks: string[];
   recruited: number;
+  /** Every move this month, in order ("Bought this month"). */
+  log: LogEntry[];
 }
 
 export interface FamilyState {
@@ -63,7 +66,7 @@ export interface GameState {
 const START_FEE_LEVEL: FeeLevelId = 'M';
 
 export function emptyThisMonth(): ThisMonth {
-  return { landBought: 0, trustOnBuild: 0, bribes: 0, spent: 0, boughtBlocks: [], builtBlocks: [], recruited: 0 };
+  return { landBought: 0, trustOnBuild: 0, bribes: 0, spent: 0, boughtBlocks: [], builtBlocks: [], recruited: 0, log: [] };
 }
 
 function startFamily(town: Town, owner: Owner, data: GameData): FamilyState {

@@ -4,27 +4,34 @@
 import { describe, expect, it } from 'vitest';
 import plans from '../../docs/test-plans.json';
 import { BUSINESS_IDS, gameData as data, type FeeLevelId } from '../data';
-import { workingGangMembers } from './gangMembers';
-import { bribe, buyBlock, recruit, setFeeLevel, startBusiness } from './orders';
+import { buildAction, buyBlockAction, bribeAction, setFeeLevelAction, type ActionResult } from './actions';
 import { resolveMonth } from './resolveMonth';
 import { createGame, netWorth, type GameState } from './state';
 import { firstFree, firstOwnedEmpty, normalTestTown } from './testSupport';
 
 type PlanMonth = (typeof plans.honest)[number];
 
+/** Every move goes through the checked actions, so the plans also prove each move is legal. */
+function must(result: ActionResult): GameState {
+  if (!result.ok) throw new Error(`Move refused: ${result.error}`);
+  return result.state;
+}
+
+// Auto-hire = "hire the missing ones" on every buy and build.
+const hire = { hireMissing: true };
+
 function playMonth(start: GameState, pm: PlanMonth): GameState {
   let s = start;
-  for (let i = 0; i < pm.buyVillage; i++) s = buyBlock(s, 'player', firstFree(s, 'R'), data);
-  for (let i = 0; i < pm.buyShop; i++) s = buyBlock(s, 'player', firstFree(s, 'SHO'), data);
-  for (let i = 0; i < pm.buyEmptySpace; i++) s = buyBlock(s, 'player', firstFree(s, 'LOT'), data);
+  for (let i = 0; i < pm.buyVillage; i++) s = must(buyBlockAction(s, 'player', firstFree(s, 'R'), data, hire));
+  for (let i = 0; i < pm.buyShop; i++) s = must(buyBlockAction(s, 'player', firstFree(s, 'SHO'), data, hire));
+  for (let i = 0; i < pm.buyEmptySpace; i++) s = must(buyBlockAction(s, 'player', firstFree(s, 'LOT'), data, hire));
   for (const type of BUSINESS_IDS) {
-    for (let i = 0; i < pm.build[type]; i++) s = startBusiness(s, 'player', firstOwnedEmpty(s, 'player'), type, data);
+    for (let i = 0; i < pm.build[type]; i++) {
+      s = must(buildAction(s, 'player', firstOwnedEmpty(s, 'player'), type, data, hire));
+    }
   }
-  s = setFeeLevel(s, 'player', pm.feeLevel as FeeLevelId);
-  for (let i = 0; i < pm.bribe; i++) s = bribe(s, 'player', data);
-  // Auto-hire: recruit exactly enough to guard every block and staff every business.
-  const short = workingGangMembers(s.town, 'player', data) - s.families.player.gangMembers;
-  if (short > 0) s = recruit(s, 'player', short, data);
+  s = must(setFeeLevelAction(s, 'player', pm.feeLevel as FeeLevelId, data));
+  for (let i = 0; i < pm.bribe; i++) s = must(bribeAction(s, 'player', data));
   return resolveMonth(s, data);
 }
 

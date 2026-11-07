@@ -2,6 +2,7 @@
 // Step 1 (paying for this month's moves) already happened when each move was made.
 
 import type { GameData } from '../data';
+import type { LogEntry } from './actionLog';
 import { businessData, businessSuspicion, openBusinessBlocks } from './blockRules';
 import { clamp } from './clamp';
 import { rollDemand } from './demand';
@@ -13,6 +14,8 @@ import type { Owner, Town } from './town';
 
 export interface MonthReport {
   month: number;
+  /** The family's moves that month (the Street Report shows the rival's). */
+  log: LogEntry[];
   spent: number;
   income: IncomeBreakdown;
   salaries: number;
@@ -81,6 +84,7 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
 
   const report: MonthReport = {
     month,
+    log: f.thisMonth.log,
     spent: f.thisMonth.spent,
     income,
     salaries,
