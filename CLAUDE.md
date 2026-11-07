@@ -1,0 +1,59 @@
+# CLAUDE.md — Ninkyō 任俠 (Stage 1)
+
+Read this first, every session.
+
+## What we're building
+**Ninkyō** is a single-player, turn-based management game in the browser. You are the boss of a yakuza family in Showa-era Japan (1950s–60s). Over 12 months you buy blocks in a random 8×5 town, hire gang members, build businesses and race a rival family to the higher **Net Worth**, without making the townspeople suffer (Trust).
+
+We are building **Stage 1: the first playable build** with placeholder visuals. No fights, no final art, no sound.
+
+## Sources of truth (in this order)
+1. `data/game-data.json` — **every number** in the game. Exported from the designer's numbers sheet.
+2. `docs/GDD_v1.7.md` — the rules. Sections 4–10, 13 and 14 matter for Stage 1.
+3. `docs/Stage1_Definition_of_Done.md` — the checklist that decides when Stage 1 is finished.
+4. `docs/screens.md` — layout and flow of the 6 screens.
+5. `docs/build-plan.md` — milestones, in order. Work on one milestone at a time.
+6. `docs/test-plans.json` — scripted plans with the sheet's month-by-month results, for engine tests.
+
+If these disagree, or something is unclear, **stop and ask** instead of guessing. Never change game rules on your own.
+
+## Tech stack
+- **Vite + React + TypeScript**, runs in Chrome on a laptop. No backend, no accounts, no saving in Stage 1.
+- **Vitest** for tests.
+- Plain CSS (CSS modules or one stylesheet). No UI kit. Font: Inter.
+- No new dependency without saying why first.
+
+## Architecture rules
+- `src/engine/` — **pure game logic in TypeScript.** No React, no DOM, no `Math.random()`. Deterministic: the same seed and the same player actions always give the same game. Use one seeded random generator (e.g. mulberry32) passed in, never global.
+- `src/ui/` — React components. **UI never contains game rules or numbers**; it calls engine functions and shows state.
+- `src/data/` — loads and types `data/game-data.json`. **Never hard-code a game number** (prices, income, thresholds…). If a number is missing from the data file, ask.
+- Game state is one plain object; actions are functions `(state, action) => newState` that validate and return an error message instead of throwing for illegal moves (e.g. not enough cash, not enough free gang members).
+- Keep files small (under ~300 lines). One responsibility per file.
+
+## Words to use (players see these)
+Village (not homes) · Shops · Empty space (not lot) · HQ · Station · Shrine · Police box · **Gang members** (not members/units) — shown as "working / total · free" · **Salaries** (not upkeep) · **Suspicion** (not heat) · Trust · Net Worth · Bonus space (×1.3 income, next to station/shrine) · Watched space (Suspicion ×1.5, near police box) · Street Report · Month Report. Money is ¥ with thousands separators (¥12,000).
+
+## Key rules (summary — the GDD wins if different)
+- Turn = 1 month, 12 months. Phases: Street Report → Plan → Street Life animation → rival turn → Month Report.
+- Taking any block = pay its price + assign its guards. Buy any number of free blocks anywhere, cash permitting.
+- A business's gang members also guard its block. Members are hired from the month construction starts.
+- Demand: **one town roll per month** (Slow 25% / Normal 50% / Busy 25%) shared by everyone; each business type uses its own multiplier. Shown before planning.
+- Trust changes all income by up to ±20%. Fees are one level for all Village blocks.
+- Lose instantly: cash below ¥0, Trust 0, or HQ lost. Suspicion 100 = raid (lose the most suspicious business, Suspicion → 50).
+- Rival: same start, same rules, follows `rival.rules` in the data file. Rival cash is hidden from the player.
+
+## How to work with me (the designer, Tata — new to coding)
+- **Plan first.** For each milestone, show a short plan (files to create/change, what I'll see when done) and wait for my OK.
+- Small steps. After each step: run `npm test` and `npm run build`; both must pass before you say it's done.
+- Explain in plain words what changed and how I can see it in the browser.
+- Commit to git after each finished milestone with a clear message. Never delete `docs/` or `data/` files; never rewrite git history.
+- If you find a balance or rules problem, describe it and suggest a fix. Don't change numbers yourself.
+
+## Commands
+- `npm install` — install dependencies (first time)
+- `npm run dev` — start the game locally (open the URL it prints)
+- `npm test` — run tests (engine tests must include the scripted-plan checks)
+- `npm run build` — production build check
+
+## Out of scope for Stage 1
+Fights (data is in `fights_stage2`, ignore it), event cards, per-block fees, saving/loading, sound, final art, mobile layout, AI dialogue, online play.

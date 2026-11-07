@@ -1,0 +1,82 @@
+# Ninkyō — Stage 1 Build Plan
+
+10 milestones, done **in order**. Each one ends with something you can test. Engine first (the rules, tested), then screens.
+
+**How to use:** start a Claude Code session in the `ninkyo-game` folder, paste the milestone's prompt, read Claude's plan, reply **OK** (or change it), then let it build. When it says done, check the **"You'll see"** line yourself before moving on.
+
+**Start of every session, paste:**
+> Read CLAUDE.md and docs/build-plan.md. We're on milestone M__. Show me your plan for it before changing anything.
+
+---
+
+## M0 · Project setup
+**Goal:** an empty app that runs, with tests and git working.
+**You'll see:** a page that says "Ninkyō" in the browser; `npm test` passes one sample test.
+
+> Set up the project in this folder as described in CLAUDE.md: Vite + React + TypeScript, Vitest, folders src/engine, src/ui, src/data. Keep the existing CLAUDE.md, data/ and docs/ untouched. Add a README with the commands. Start git and make a first commit. Show me your plan first.
+
+## M1 · Game data
+**Goal:** the game reads every number from `data/game-data.json`.
+**You'll see:** a test that checks the data file loads and has 5 businesses, 3 fee levels and 10 zone types.
+
+> Milestone M1: create TypeScript types for data/game-data.json and a loader in src/data. Add tests that the file loads and has the expected sections. No game logic yet. Plan first.
+
+## M2 · Random town
+**Goal:** a new random 8×5 town from a seed, following the ingredient counts in the data file.
+**You'll see:** tests pass; a temporary debug page prints a town as a grid of codes; same seed = same town.
+
+> Milestone M2: write a seeded random generator and a town generator in src/engine. Use the zone counts from game-data.json (10 Village, 2 Shops, 20 Empty space, 2 HQ, 1 Station, 1 Shrine, 1 Police box, 3 scenery). Each family gets its HQ + 2 Village blocks at random. Mark bonus spaces (empty space sharing a side with Station or Shrine) and watched spaces (within 1 block, incl. diagonal, of the Police box). Guarantee at least 4 bonus spaces and keep the HQs apart. Tests: counts, determinism by seed, flags correct on a hand-made town. Plan first.
+
+## M3 · Month engine (the heart)
+**Goal:** resolving a month gives exactly the numbers in the designer's sheet.
+**You'll see:** the scripted Honest and Greedy plans in docs/test-plans.json reproduce the sheet month by month (within 1%): Honest ends at ≈ ¥93,627, Greedy ≈ ¥79,735.
+
+Month order (this is how the sheet calculates; match it):
+1. Pay for blocks bought, businesses built, hiring (gang members are hired automatically in tests to cover every block's guards and business staff; staff count from the month building starts), and bribe (cost grows +50% per earlier bribe).
+2. Income = (village blocks × fee level + shop blocks × rent [halved if **last month's** Suspicion > 70] + every **open** business's income × demand multiplier × 1.3 if on a bonus space) × Trust multiplier from **last month's** Trust. A business opens when `month ≥ month built + buildMonths`.
+3. Salaries = all gang members × salary.
+4. Cash = cash − spending + income − salaries.
+5. Suspicion = clamp 0–100 (last + Σ open businesses' suspicion [× 1.5 on watched spaces] − cooldown − bribes × 25). At 100: raid.
+6. Trust = clamp 0–100 (last + trust-on-build of this month's builds + Σ open businesses' trust per month + village blocks × fee-level trust).
+7. Land value = last × 1.02 + land bought this month. Business value += 70% of build cost.
+8. Net Worth = cash + land value + business value. Check losses: cash < 0, Trust 0, HQ lost.
+
+> Milestone M3: build the month engine in src/engine following the month order in docs/build-plan.md M3 and the GDD. Add an "expected demand" mode for tests (multiplier = 0.25×slow + 0.5×1 + 0.25×busy). Write tests that replay docs/test-plans.json (normal spaces, auto-hire, expected demand) and match the expected cash, Net Worth, Trust, Suspicion and gang members each month within 1%. If they don't match, explain the difference before changing anything. Plan first.
+
+## M4 · Player actions
+**Goal:** every action from the side panel works and refuses illegal moves.
+**You'll see:** tests for buy block, recruit, build (incl. "Empty space only" and opening time), set fee level, bribe (max 1/month), plus clear error messages ("Not enough cash", "Not enough free gang members").
+
+> Milestone M4: add player actions to the engine: buy a free block, recruit gang members, build a business on an owned empty space, set the fee level, bribe. Validate everything and return friendly error messages. Keep a "bought this month" log and a forecast function (expected income, salaries, recruiting, net) for the side panel. Tests for each action and each error. Plan first.
+
+## M5 · Rival
+**Goal:** the rival plays its own turn by the rules in the data file.
+**You'll see:** in 100 seeded games the rival never breaks a rule, never goes bankrupt, and its final Net Worth is in the same range as a reasonable player.
+
+> Milestone M5: implement the rival family in src/engine following rival.rules in game-data.json (same start and rules as the player, up to maxActionsPerMonth actions). It must keep a cash reserve and never break a rule. Add a test that runs 100 seeded games with a simple bot player and reports the rival's average Net Worth, bankruptcies (must be 0) and rule violations (must be 0). Plan first.
+
+## M6 · Main screen
+**Goal:** the Main screen from docs/screens.md, connected to the engine.
+**You'll see:** the map with your and the rival's blocks, the top bar, all side-panel tabs working, the forecast updating, and End month advancing the game.
+
+> Milestone M6: build the Main screen described in docs/screens.md section 3 (top bar, 8×5 map with tile states and "?" tooltips on Station, Shrine and Police box, side panel with tabs Overview, Gang, Fees, Police, Property and a disabled "Fight · later", forecast, End month button). Placeholder visuals only, using the colors in screens.md. Connect it to the engine. Plan first.
+
+## M7 · The other screens and the full flow
+**Goal:** a complete game from Title to End screen.
+**You'll see:** Title → Street Report → Main → Block panel → End month → Month Report → … → End screen → Play again.
+
+> Milestone M7: build the Block panel, Street Report, Month Report, Title and End screen from docs/screens.md and connect the full flow for 12 months, including all endings (win, rival wins, bankrupt, Trust 0, HQ lost). Plan first.
+
+## M8 · Street Life animation
+**Goal:** the town feels alive between months.
+**You'll see:** for ~5–10 seconds after End month, dots walk into shops, more dots for bigger income, and income numbers float up. A Skip button works.
+
+> Milestone M8: add the Street Life animation from docs/screens.md (dots from Station, Shrine and scenery blocks into businesses, count based on income, floating income numbers, skippable). Use CSS or a canvas, no new library unless you explain why. It must not change any game numbers. Plan first.
+
+## M9 · Test, fix, done
+**Goal:** Stage 1 meets every box in docs/Stage1_Definition_of_Done.md.
+**You'll see:** an auto-play test of 100 games with no errors, a list of any problems found, and the checklist ticked.
+
+> Milestone M9: add an auto-play test that plays 100 full games with random legal moves and checks there are no crashes or impossible states. Then go through docs/Stage1_Definition_of_Done.md item by item, tell me what passes and what doesn't, and propose fixes. Don't change game numbers without asking. Plan first.
+
+**After M9:** playtest with 2–3 people (does a first game finish in 30 minutes without help?), then decide on Stage 2 (fights).
