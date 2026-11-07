@@ -37,3 +37,38 @@ body {
   max-width: 90vw;
   white-space: pre-wrap;
 }
+
+/* Temporary town debug page (M2) */
+.town-debug {
+  padding: 1.5rem;
+  max-width: 900px;
+}
+
+.debug-grid {
+  display: grid;
+  gap: 4px;
+}
+
+.debug-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0;
+  background: #fff;
+  border: 2px solid #ddd;
+  font-family: ui-monospace, monospace;
+}
+
+.debug-tile small {
+  color: #999;
+}
+
+.owner-player {
+  border-color: #2b6cb0;
+  background: #e6efff;
+}
+
+.owner-rival {
+  border-color: #c53030;
+  background: #ffe8e8;
+}

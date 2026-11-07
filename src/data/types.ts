@@ -96,6 +96,10 @@ export interface TownSettings {
   width: number;
   height: number;
   random: boolean;
+  /** Generated towns must have at least this many bonus spaces. */
+  minBonusSpaces: number;
+  /** HQs must be at least this many blocks apart (diagonal steps count as 1). */
+  minHqDistance: number;
   zones: Zone[];
   startOwnership: string;
   suggestedGuarantees: string[];

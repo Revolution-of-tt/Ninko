@@ -20,7 +20,7 @@ const SECTION_NUMBERS: Record<string, string[]> = {
   trust: ['incomeEffectAtExtremes', 'loseAt', 'max'],
   land: ['valueGrowthPerMonth', 'businessValueShareOfBuildCost'],
   shops: ['rentPerMonth', 'unsafeAboveSuspicion', 'unsafeRentMultiplier'],
-  town: ['width', 'height'],
+  town: ['width', 'height', 'minBonusSpaces', 'minHqDistance'],
   rival: ['maxActionsPerMonth'],
   testAnchors: ['honestFinalNetWorth', 'greedyFinalNetWorth'],
 };

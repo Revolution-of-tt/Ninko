@@ -68,6 +68,8 @@
     "width": 8,
     "height": 5,
     "random": true,
+    "minBonusSpaces": 4,
+    "minHqDistance": 2,
     "zones": [
       {
         "code": "R",
