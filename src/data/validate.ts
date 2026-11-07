@@ -141,3 +141,22 @@ export function validateGameData(raw: unknown): string[] {
   checkRival(raw, problems);
   return problems;
 }
+
+/**
+ * Things that don't stop the game but are probably mistakes in the sheet.
+ * Assumes the data already passed validateGameData.
+ */
+export function findDataWarnings(data: {
+  start: { hqValue: number };
+  town: { zones: { code: string; price: number | null }[] };
+}): string[] {
+  const warnings: string[] = [];
+  // start.hqValue is the source of truth; the HQ zone's price is a reference copy.
+  const hq = data.town.zones.find((z) => z.code === 'HQ');
+  if (hq && hq.price !== data.start.hqValue) {
+    warnings.push(
+      `HQ zone price (${hq.price}) differs from start.hqValue (${data.start.hqValue}); the game uses start.hqValue`,
+    );
+  }
+  return warnings;
+}

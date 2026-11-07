@@ -3,14 +3,16 @@
 
 import rawGameData from '../../data/game-data.json';
 import type { GameData } from './types';
-import { validateGameData } from './validate';
+import { findDataWarnings, validateGameData } from './validate';
 
 export function loadGameData(raw: unknown): GameData {
   const problems = validateGameData(raw);
   if (problems.length > 0) {
     throw new Error(`data/game-data.json has problems:\n- ${problems.join('\n- ')}`);
   }
-  return raw as GameData;
+  const data = raw as GameData;
+  for (const w of findDataWarnings(data)) console.warn(`game-data.json: ${w}`);
+  return data;
 }
 
 /** The game's data, ready to use. */

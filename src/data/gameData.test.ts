@@ -9,6 +9,7 @@ import {
   getFeeLevel,
   getZone,
   loadGameData,
+  findDataWarnings,
   validateGameData,
 } from './index';
 import type { BusinessId } from './index';
@@ -94,5 +95,19 @@ describe('the checker catches a broken file', () => {
     const data = copy();
     delete data.shops;
     expect(() => loadGameData(data)).toThrow(/shops: section is missing/);
+  });
+});
+
+describe('warnings', () => {
+  it('the real file has none', () => {
+    expect(findDataWarnings(gameData)).toEqual([]);
+  });
+
+  it('warns when the HQ zone price differs from start.hqValue', () => {
+    const data = copy();
+    data.town.zones.find((z: { code: string }) => z.code === 'HQ').price = 6000;
+    expect(findDataWarnings(data as never)).toEqual([
+      'HQ zone price (6000) differs from start.hqValue (5000); the game uses start.hqValue',
+    ]);
   });
 });
