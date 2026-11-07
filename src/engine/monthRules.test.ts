@@ -175,3 +175,11 @@ describe('limits and losses', () => {
     expect(netWorth(s.families.player)).toBeGreaterThan(0);
   });
 });
+
+describe('new game', () => {
+  it('both families start at the Mid fee level', () => {
+    const s = createGame({ seed: 1, data });
+    expect(s.families.player.feeLevel).toBe('M');
+    expect(s.families.rival.feeLevel).toBe('M');
+  });
+});

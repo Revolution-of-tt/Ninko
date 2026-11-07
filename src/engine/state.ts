@@ -57,8 +57,8 @@ export interface GameState {
 }
 
 /**
- * PLACEHOLDER: the data file has no starting fee level yet (asked the designer).
- * Only used when a new game starts.
+ * Starting fee level for both families: Mid (decided by the designer, 2026-11-07).
+ * Not in game-data.json yet; move it to start.feeLevel if the sheet gets that column.
  */
 const START_FEE_LEVEL: FeeLevelId = 'M';
 
