@@ -20,7 +20,11 @@ export function openBusinessBlocks(town: Town, owner: Owner, month: number, data
   return town.blocks.filter((b) => b.owner === owner && isOpen(b, month, data));
 }
 
-/** Suspicion a business adds per month (×1.5 on a watched space). */
+/**
+ * Suspicion a business adds per month (×1.5 on a watched space).
+ * The ×1.5 also applies to negative values: a watched restaurant calms −3 instead of −2
+ * (confirmed by the designer, 2026-11-07).
+ */
 export function businessSuspicion(block: Block, data: GameData): number {
   const b = businessData(block, data);
   if (!b) return 0;

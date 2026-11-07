@@ -79,6 +79,11 @@ describe('suspicion and bribes', () => {
     expect(businessSuspicion(s.town.blocks.find((b) => b.id === 'A2')!, data)).toBe(4.5);
   });
 
+  it('a restaurant on a watched space calms −3 instead of −2', () => {
+    const s = editBlock(withBusiness(game(), 'A2', 'rest', 1), 'A2', { watched: true });
+    expect(businessSuspicion(s.town.blocks.find((b) => b.id === 'A2')!, data)).toBe(-3);
+  });
+
   it('bribes cost 2,000 → 3,000 → 4,500', () => {
     expect([0, 1, 2].map((n) => bribeCost(n, data))).toEqual([2000, 3000, 4500]);
   });
