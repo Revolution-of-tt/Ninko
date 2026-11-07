@@ -1,10 +1,20 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './ui/App';
+import DataError from './ui/DataError';
 import './ui/styles.css';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const root = createRoot(document.getElementById('root')!);
+
+// The app is loaded this way so that if game-data.json is broken,
+// we show the list of problems instead of a blank page.
+import('./ui/App')
+  .then(({ default: App }) => {
+    root.render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    );
+  })
+  .catch((err: unknown) => {
+    root.render(<DataError message={err instanceof Error ? err.message : String(err)} />);
+  });

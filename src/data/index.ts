@@ -1,2 +1,5 @@
-// Loads and types data/game-data.json (milestone M1).
-export {};
+// Game data: types, the loaded data and lookups.
+export * from './types';
+export { gameData, loadGameData } from './gameData';
+export { validateGameData } from './validate';
+export { getBusiness, getFeeLevel, getZone } from './lookup';

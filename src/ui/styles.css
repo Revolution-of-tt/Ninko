@@ -24,3 +24,16 @@ body {
 .kanji {
   font-weight: 400;
 }
+
+.data-version {
+  font-size: 0.8rem;
+  color: #777;
+}
+
+.data-error {
+  background: #fff;
+  border: 1px solid #c33;
+  padding: 1rem;
+  max-width: 90vw;
+  white-space: pre-wrap;
+}
