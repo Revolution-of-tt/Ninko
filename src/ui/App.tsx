@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import CoinFlip from './screens/CoinFlip';
 import EndScreen from './screens/EndScreen';
 import MonthReport from './screens/MonthReport';
@@ -6,15 +7,46 @@ import TitleScreen from './screens/TitleScreen';
 import SidePanel from './SidePanel';
 import TopBar from './TopBar';
 import TownMap from './TownMap';
+import { streetLifeSettings } from './animationSettings';
+import StreetLife from './screens/StreetLife';
 import { useGame } from './useGame';
+import { streetLifePlan } from './view/streetLifeView';
 
 export default function App() {
   const game = useGame();
-  const { screen, state } = game;
+  const { screen, state, beforeResults } = game;
+  const plan = useMemo(
+    () => (beforeResults ? streetLifePlan(beforeResults, state, streetLifeSettings) : null),
+    [beforeResults, state],
+  );
 
   if (screen === 'title') return <TitleScreen onNewGame={game.startNewGame} />;
   if (screen === 'coinflip') return <CoinFlip state={state} onContinue={game.showStreetReport} />;
   if (screen === 'end') return <EndScreen state={state} onPlayAgain={game.playAgain} />;
+
+  // Street Life: the town as it was just before the results, with customers walking in.
+  if (screen === 'streetLife' && beforeResults && plan) {
+    return (
+      <div className="main-screen">
+        <TopBar state={beforeResults} />
+        <div className="main-body">
+          <TownMap
+            state={beforeResults}
+            selected={null}
+            onSelect={() => {}}
+            overlay={
+              <StreetLife plan={plan} cols={state.town.width} rows={state.town.height} onDone={game.finishStreetLife} />
+            }
+          />
+          <aside className="side-panel street-life-panel">
+            <h2>Street Life</h2>
+            <p>Month {beforeResults.month}: customers are out in town.</p>
+            <p className="muted">Click the map or press Space to skip.</p>
+          </aside>
+        </div>
+      </div>
+    );
+  }
 
   // Main screen, with the Street Report or Month Report on top when it's their turn.
   return (

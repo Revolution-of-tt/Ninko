@@ -31,7 +31,7 @@ export {
 } from './actions';
 export { forecast, type Forecast } from './forecast';
 export { ruleBasedTurn, rivalTurn } from './rival';
-export { endMonth, newGame } from './turnFlow';
+export { endMonth, endMonthSteps, newGame, type EndMonthSteps } from './turnFlow';
 export { checkInvariants } from './invariants';
 export { gameResult, type GameOutcome, type GameResult } from './gameResult';
 export type { SuspicionParts } from './resolveMonth';

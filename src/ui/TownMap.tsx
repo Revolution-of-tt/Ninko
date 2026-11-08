@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { gameData } from '../data';
 import type { GameState } from '../engine';
 import { tileView, type TileView } from './view/tileView';
@@ -56,11 +57,14 @@ interface Props {
   state: GameState;
   selected: string | null;
   onSelect: (id: string | null) => void;
+  /** Drawn on top of the grid, e.g. the Street Life animation. */
+  overlay?: ReactNode;
 }
 
-export default function TownMap({ state, selected, onSelect }: Props) {
+export default function TownMap({ state, selected, onSelect, overlay }: Props) {
   return (
     <section className="map-area">
+      <div className="grid-wrap">
       <div
         className={`town-grid ${selected ? 'dimmed' : ''}`}
         style={{ gridTemplateColumns: `repeat(${state.town.width}, 1fr)` }}
@@ -73,6 +77,8 @@ export default function TownMap({ state, selected, onSelect }: Props) {
             onSelect={() => onSelect(selected === block.id ? null : block.id)}
           />
         ))}
+      </div>
+      {overlay}
       </div>
       <MapKey />
     </section>

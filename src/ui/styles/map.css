@@ -175,3 +175,100 @@
 .town-grid.dimmed .tile:not(.selected) {
   opacity: 0.4;
 }
+
+/* Street Life animation (M8) */
+.grid-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.grid-wrap > .town-grid {
+  flex: 1;
+}
+
+.street-life {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.street-life-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.float-number {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--panel);
+  border: 1px dashed var(--text-2);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  animation-name: float-up;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+.float-number.mine {
+  font-weight: 700;
+  border: 1px solid var(--text);
+}
+
+.float-number.still {
+  opacity: 1;
+  animation: none;
+}
+
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -160%);
+  }
+}
+
+.street-life-key {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 12px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.street-life-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.skip {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: var(--text);
+  color: #fff;
+  border-color: var(--text);
+}
+
+.street-life-panel {
+  padding: 16px;
+}

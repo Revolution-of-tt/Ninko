@@ -10,7 +10,7 @@ import {
   buildAction,
   buyAndBuildAction,
   buyBlockAction,
-  endMonth as engineEndMonth,
+  endMonthSteps,
   newGame,
   recruitAction,
   setFeeLevelAction,
@@ -18,7 +18,7 @@ import {
   type GameState,
 } from '../engine';
 
-export type Screen = 'title' | 'coinflip' | 'street' | 'main' | 'monthReport' | 'end';
+export type Screen = 'title' | 'coinflip' | 'street' | 'main' | 'streetLife' | 'monthReport' | 'end';
 
 /** ?seed=123 in the address gives a fixed game (for testing); otherwise a new one each time. */
 function seedFromUrl(): number | null {
@@ -32,6 +32,8 @@ const HIRE = { hireMissing: true };
 export interface GameApi {
   screen: Screen;
   state: GameState;
+  /** The town just before the last month was worked out (shown during Street Life). */
+  beforeResults: GameState | null;
   error: string | null;
   selected: string | null;
   select: (blockId: string | null) => void;
@@ -45,6 +47,7 @@ export interface GameApi {
   build: (blockId: string, type: BusinessId) => void;
   buyAndBuild: (blockId: string, type: BusinessId) => void;
   endMonth: () => void;
+  finishStreetLife: () => void;
   nextMonth: () => void;
   playAgain: () => void;
 }
@@ -55,6 +58,7 @@ export function useGame(): GameApi {
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [played, setPlayed] = useState(0);
+  const [beforeResults, setBeforeResults] = useState<GameState | null>(null);
 
   const apply = (run: (s: GameState) => ActionResult) => {
     const result = run(state);
@@ -69,6 +73,7 @@ export function useGame(): GameApi {
   return {
     screen,
     state,
+    beforeResults,
     error,
     selected,
     select: (id) => {
@@ -93,11 +98,15 @@ export function useGame(): GameApi {
     build: (id, type) => apply((s) => buildAction(s, 'player', id, type, gameData, HIRE)),
     buyAndBuild: (id, type) => apply((s) => buyAndBuildAction(s, 'player', id, type, gameData, HIRE)),
     endMonth: () => {
-      setState(engineEndMonth(state, gameData));
+      // The animation only reads these; the game state is final as soon as End month is pressed.
+      const steps = endMonthSteps(state, gameData);
+      setBeforeResults(steps.beforeResults);
+      setState(steps.after);
       setSelected(null);
       setError(null);
-      setScreen('monthReport');
+      setScreen('streetLife');
     },
+    finishStreetLife: () => setScreen((s) => (s === 'streetLife' ? 'monthReport' : s)),
     nextMonth: () => setScreen(state.over ? 'end' : 'street'),
     playAgain: () => setScreen('title'),
   };
