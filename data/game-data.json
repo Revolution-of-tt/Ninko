@@ -41,6 +41,7 @@
     "cooldownPerMonth": 5,
     "raidAt": 100,
     "afterRaid": 50,
+    "warnAt": 80,
     "raidEffect": "Lose your business with the highest suspicion per month"
   },
   "bribe": {

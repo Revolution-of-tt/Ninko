@@ -1,0 +1,172 @@
+.map-area {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.town-grid {
+  display: grid;
+  grid-auto-rows: minmax(104px, 1fr);
+  gap: 6px;
+  flex: 1;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.tile:focus-visible,
+.tile.selected {
+  outline: 3px solid var(--select);
+  outline-offset: 1px;
+}
+
+.tile-you {
+  border: 2px solid var(--text);
+}
+
+.tile-rival {
+  border: 2px dashed var(--text);
+}
+
+.tile-landmark,
+.tile-scenery {
+  background: var(--landmark);
+}
+
+.tile-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tile-id {
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.tile-title {
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.tile-sub {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.tile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: auto;
+}
+
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--text);
+}
+
+.badge-you {
+  background: var(--text);
+  color: #fff;
+}
+
+.tag {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.tag-bonus {
+  background: #e7f3e8;
+  color: var(--bonus);
+}
+
+.tag-watched {
+  background: #fdf1f0;
+  color: var(--danger);
+}
+
+/* "?" hover tip on Station, Shrine, Police box */
+.tip {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--text-2);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: help;
+}
+
+.tip-text {
+  display: none;
+  position: absolute;
+  top: 24px;
+  right: 0;
+  width: 220px;
+  padding: 8px;
+  background: var(--text);
+  color: #fff;
+  border-radius: 6px;
+  font-size: 12px;
+  z-index: 10;
+}
+
+.tip:hover .tip-text,
+.tip:focus .tip-text {
+  display: block;
+}
+
+.map-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.key-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+  border-radius: 3px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.key-you {
+  border: 2px solid var(--text);
+}
+
+.key-rival {
+  border: 2px dashed var(--text);
+}
+
+.key-landmark {
+  background: var(--landmark);
+}

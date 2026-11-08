@@ -79,6 +79,12 @@ describe('the checker catches a broken file', () => {
     expect(validateGameData(data)).toContain('town.minHqDistance: should be a number, found undefined');
   });
 
+  it('a missing Suspicion warning level', () => {
+    const data = copy();
+    delete data.suspicion.warnAt;
+    expect(validateGameData(data)).toContain('suspicion.warnAt: should be a number, found undefined');
+  });
+
   it('a missing section', () => {
     const data = copy();
     delete data.bribe;

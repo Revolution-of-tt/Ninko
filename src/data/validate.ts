@@ -15,7 +15,7 @@ const SECTION_NUMBERS: Record<string, string[]> = {
   gangMembers: ['recruitCost', 'salaryPerMonth'],
   bonusSpace: ['incomeMultiplier', 'priceMultiplier'],
   watchedSpace: ['suspicionMultiplier', 'priceMultiplier'],
-  suspicion: ['cooldownPerMonth', 'raidAt', 'afterRaid'],
+  suspicion: ['cooldownPerMonth', 'raidAt', 'afterRaid', 'warnAt'],
   bribe: ['firstCost', 'costIncreasePerBribe', 'suspicionRemoved', 'maxPerMonth'],
   trust: ['incomeEffectAtExtremes', 'loseAt', 'max'],
   land: ['valueGrowthPerMonth', 'businessValueShareOfBuildCost'],

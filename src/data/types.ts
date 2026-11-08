@@ -52,6 +52,8 @@ export interface SuspicionSettings {
   cooldownPerMonth: number;
   raidAt: number;
   afterRaid: number;
+  /** Screens warn when Suspicion reaches this (raid comes at raidAt). */
+  warnAt: number;
   raidEffect: string;
 }
 
