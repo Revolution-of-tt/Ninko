@@ -43,7 +43,7 @@ function expectClose(actual: number, expected: number, label: string) {
 
 for (const name of ['honest', 'greedy'] as const) {
   describe(`scripted plan: ${name}`, () => {
-    let state = createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected' });
+    let state = createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true });
 
     for (const pm of plans[name]) {
       it(`month ${pm.month} matches the sheet`, () => {

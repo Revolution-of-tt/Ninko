@@ -19,7 +19,7 @@ import { markSpaces } from './townFlags';
 // Test town (see testSupport): player owns A1 HQ, B1, C1 → 4 working, 2 free of 6.
 // Mid fees, Trust 50: income ¥800, salaries ¥600 → month-end cash = cash + 200.
 function game(): GameState {
-  return { ...createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected' }), demand: 'normal' };
+  return { ...createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true }), demand: 'normal' };
 }
 function withPlayer(state: GameState, change: Partial<FamilyState>): GameState {
   return { ...state, families: { ...state.families, player: { ...state.families.player, ...change } } };

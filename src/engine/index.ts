@@ -8,7 +8,7 @@ export { generateTown, meetsGuarantees } from './generateTown';
 export { demandMultiplier, rollDemand, type Demand, type DemandLevel } from './demand';
 export { createGame, netWorth } from './state';
 export type { FamilyState, GameState, LossReason, NewGameOptions, ThisMonth } from './state';
-export { blockPrice, businessSuspicion, isOpen } from './blockRules';
+export { blockPrice, businessSuspicion, isOpen, landBoomFactor } from './blockRules';
 export { freeGangMembers, workingGangMembers } from './gangMembers';
 export { bribe, bribeCost, buyBlock, recruit, setFeeLevel, startBusiness } from './orders';
 export { monthIncome, trustMultiplier, type IncomeBreakdown } from './income';
@@ -29,5 +29,5 @@ export {
 } from './actions';
 export { forecast, type Forecast } from './forecast';
 export { ruleBasedTurn, rivalTurn } from './rival';
-export { endMonth } from './endMonth';
+export { endMonth, newGame } from './turnFlow';
 export { checkInvariants } from './invariants';

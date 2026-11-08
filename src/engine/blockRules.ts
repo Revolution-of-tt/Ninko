@@ -1,6 +1,7 @@
 // Small rules about single blocks: price, whether a business is open, its Suspicion.
 
 import type { Business, GameData } from '../data';
+import type { GameState } from './state';
 import type { Block, Owner, Town } from './town';
 
 export function businessData(block: Block, data: GameData): Business | null {
@@ -32,10 +33,20 @@ export function businessSuspicion(block: Block, data: GameData): number {
   return b.suspicionPerMonth * (watched ? data.watchedSpace.suspicionMultiplier : 1);
 }
 
-/** Land price of a free block (bonus ×1.5, watched ×0.7; both apply if both). */
-export function blockPrice(block: Block, data: GameData): number {
+/**
+ * Land boom (GDD v1.9): each block bought by either family multiplies every remaining free
+ * block's price by (1 + priceRisePerBlockSold). Compounds; starting blocks don't count.
+ * Off in solo-economy mode.
+ */
+export function landBoomFactor(state: Pick<GameState, 'blocksSold' | 'soloEconomy'>, data: GameData): number {
+  if (state.soloEconomy) return 1;
+  return (1 + data.land.priceRisePerBlockSold) ** state.blocksSold;
+}
+
+/** Current land price of a free block: base × bonus ×1.5 × watched ×0.7 (both if both) × land boom. */
+export function blockPrice(block: Block, data: GameData, state: Pick<GameState, 'blocksSold' | 'soloEconomy'>): number {
   const zone = data.town.zones.find((z) => z.code === block.zone);
-  let price = zone?.price ?? 0;
+  let price = (zone?.price ?? 0) * landBoomFactor(state, data);
   if (block.bonus) price *= data.bonusSpace.priceMultiplier;
   if (block.watched) price *= data.watchedSpace.priceMultiplier;
   return price;

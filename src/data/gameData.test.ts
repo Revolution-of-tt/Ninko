@@ -85,6 +85,15 @@ describe('the checker catches a broken file', () => {
     expect(validateGameData(data)).toContain('suspicion.warnAt: should be a number, found undefined');
   });
 
+  it('missing turn order or land boom settings', () => {
+    const data = copy();
+    delete data.turnOrder.coinFlip;
+    delete data.land.priceRisePerBlockSold;
+    const problems = validateGameData(data);
+    expect(problems).toContain('turnOrder.coinFlip: should be true or false');
+    expect(problems).toContain('land.priceRisePerBlockSold: should be a number, found undefined');
+  });
+
   it('a missing section', () => {
     const data = copy();
     delete data.bribe;

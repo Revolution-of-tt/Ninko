@@ -12,7 +12,7 @@ const ok = (r: ActionResult): GameState => {
   return r.state;
 };
 const game = (): GameState => ({
-  ...createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected' }),
+  ...createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true }),
   demand: 'normal',
 });
 

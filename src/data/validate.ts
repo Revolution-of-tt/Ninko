@@ -18,7 +18,8 @@ const SECTION_NUMBERS: Record<string, string[]> = {
   suspicion: ['cooldownPerMonth', 'raidAt', 'afterRaid', 'warnAt'],
   bribe: ['firstCost', 'costIncreasePerBribe', 'suspicionRemoved', 'maxPerMonth'],
   trust: ['incomeEffectAtExtremes', 'loseAt', 'max'],
-  land: ['valueGrowthPerMonth', 'businessValueShareOfBuildCost'],
+  land: ['valueGrowthPerMonth', 'businessValueShareOfBuildCost', 'priceRisePerBlockSold'],
+  turnOrder: ['firstMoverStartCash'],
   shops: ['rentPerMonth', 'unsafeAboveSuspicion', 'unsafeRentMultiplier'],
   town: ['width', 'height', 'minBonusSpaces', 'minHqDistance'],
   rival: ['maxActionsPerMonth'],
@@ -127,6 +128,9 @@ export function validateGameData(raw: unknown): string[] {
   if (!isObj(raw)) return ['the file is not a JSON object'];
 
   if (typeof raw.version !== 'string') problems.push('version: should be text');
+  if (isObj(raw.turnOrder) && typeof raw.turnOrder.coinFlip !== 'boolean') {
+    problems.push('turnOrder.coinFlip: should be true or false');
+  }
 
   for (const [section, fields] of Object.entries(SECTION_NUMBERS)) {
     const obj = raw[section];

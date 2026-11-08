@@ -27,14 +27,24 @@ export function checkInvariants(state: GameState, data: GameData, phase: 'planni
     if (f.thisMonth.bribes > data.bribe.maxPerMonth) say(owner, `${f.thisMonth.bribes} bribes this month`);
     if (!data.protectionFees.levels.some((l) => l.id === f.feeLevel)) say(owner, `unknown fee level ${f.feeLevel}`);
 
-    if (phase === 'planning' && !state.over) {
+    // A family that has already planned this month (e.g. a rival moving first, which plays right
+    // after the previous month ends) may be below ¥0 now; only its month-end cash must be ≥ ¥0.
+    const planning = phase === 'planning' || f.thisMonth.log.length > 0;
+    if (planning && !state.over) {
       const end = forecast(state, owner, data).cashAtMonthEnd;
       if (end < -1e-6) say(owner, `month-end cash would be ${end.toFixed(2)}`);
     }
-    if (phase === 'resolved' && f.cash < 0 && f.lost !== 'bankrupt') say(owner, `cash ${f.cash} but not marked bankrupt`);
+    if (!planning && f.cash < 0 && f.lost !== 'bankrupt') say(owner, `cash ${f.cash} but not marked bankrupt`);
 
     const hqs = state.town.blocks.filter((b) => b.owner === owner && b.zone === 'HQ').length;
     if (hqs !== 1 && f.lost !== 'hqLost') say(owner, `owns ${hqs} HQs`);
+  }
+
+  // Blocks sold = blocks owned now minus the starting ones (HQ + Village blocks per family).
+  const owned = state.town.blocks.filter((b) => b.owner !== null).length;
+  const starting = FAMILIES.length * (1 + data.start.villageBlocks);
+  if (owned - starting !== state.blocksSold) {
+    problems.push(`blocks sold is ${state.blocksSold} but the map shows ${owned - starting}`);
   }
 
   for (const b of state.town.blocks) {

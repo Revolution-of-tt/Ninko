@@ -5,9 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { gameData as data } from '../data';
 import { formatYen } from './format';
 import { checkInvariants } from './invariants';
-import { resolveMonth } from './resolveMonth';
-import { rivalTurn } from './rival';
-import { createGame, netWorth, type LossReason } from './state';
+import { netWorth, type LossReason } from './state';
+import { endMonth, newGame } from './turnFlow';
 import { simpleBotTurn } from './testBots';
 
 const GAMES = 100;
@@ -23,14 +22,14 @@ interface GameResult {
 }
 
 function playGame(seed: number): GameResult {
-  let s = createGame({ seed, data });
+  // Full rules: coin flip decides who moves first; land boom on.
+  let s = newGame({ seed, data });
   const violations: string[] = [];
   let raids = 0;
   while (!s.over) {
     s = simpleBotTurn(s, data);
-    s = rivalTurn(s, data);
     violations.push(...checkInvariants(s, data, 'planning'));
-    s = resolveMonth(s, data);
+    s = endMonth(s, data);
     violations.push(...checkInvariants(s, data, 'resolved'));
     if (s.lastReports?.rival.raid) raids++;
   }

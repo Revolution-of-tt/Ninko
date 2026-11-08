@@ -7,7 +7,7 @@ import { editBlock, normalTestTown } from './testSupport';
 
 // Test town: rival owns H5 HQ, A5, B5 (4 working of 6, 2 free). Mid fees, normal demand.
 function game(): GameState {
-  return { ...createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected' }), demand: 'normal' };
+  return { ...createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true }), demand: 'normal' };
 }
 function withRival(state: GameState, change: Partial<FamilyState>): GameState {
   return { ...state, families: { ...state.families, rival: { ...state.families.rival, ...change } } };

@@ -71,6 +71,7 @@
   font-size: 16px;
 }
 
+.turn-line,
 .hint,
 .selected-line {
   color: var(--text-2);

@@ -7,7 +7,7 @@ import { topBarView } from './topBarView';
 import { gangSummary, percentText } from './words';
 
 const game = (): GameState => ({
-  ...createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected' }),
+  ...createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true }),
   demand: 'normal',
 });
 const tile = (s: GameState, id: string) => tileView(s.town.blocks.find((b) => b.id === id)!, s, data);

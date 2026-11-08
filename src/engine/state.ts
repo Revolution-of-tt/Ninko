@@ -55,6 +55,15 @@ export interface GameState {
   /** Position of the random generator, so the next roll continues the same sequence. */
   rngState: number;
   families: Record<Owner, FamilyState>;
+  /** Who moves first every month (coin flip at game start, GDD v1.9). */
+  firstMover: Owner;
+  /** Blocks bought so far by either family (starting blocks don't count). Drives the land boom. */
+  blocksSold: number;
+  /**
+   * Solo economy (scripted-plan tests): no rival turns, no coin flip, no land boom,
+   * both families start with start.cash. Matches how the numbers sheet calculates.
+   */
+  soloEconomy: boolean;
   /** What happened last month, per family (null before the first month ends). */
   lastReports: Record<Owner, MonthReport> | null;
 }
@@ -69,13 +78,13 @@ export function emptyThisMonth(): ThisMonth {
   return { landBought: 0, trustOnBuild: 0, bribes: 0, spent: 0, boughtBlocks: [], builtBlocks: [], recruited: 0, log: [] };
 }
 
-function startFamily(town: Town, owner: Owner, data: GameData): FamilyState {
+function startFamily(town: Town, owner: Owner, cash: number, data: GameData): FamilyState {
   const s = data.start;
   // Starting land = HQ value + the price of the starting Village blocks.
   const villagePrice = data.town.zones.find((z) => z.code === 'R')?.price ?? 0;
   const villages = town.blocks.filter((b) => b.owner === owner && b.zone === 'R').length;
   return {
-    cash: s.cash,
+    cash,
     trust: s.trust,
     suspicion: s.suspicion,
     gangMembers: s.gangMembers,
@@ -94,11 +103,21 @@ export interface NewGameOptions {
   /** Use this town instead of generating one (tests). It must already have owners. */
   town?: Town;
   demandMode?: 'random' | 'expected';
+  /** Solo economy mode for the scripted-plan tests (see GameState.soloEconomy). */
+  soloEconomy?: boolean;
 }
 
-export function createGame({ seed, data, town, demandMode = 'random' }: NewGameOptions): GameState {
+/**
+ * A new game's state. If the rival moves first, call newGame() (turnFlow.ts) instead,
+ * which also plays the rival's month-1 turn.
+ */
+export function createGame({ seed, data, town, demandMode = 'random', soloEconomy = false }: NewGameOptions): GameState {
   const rng = createRng(seed);
   const gameTown = town ?? generateTown(rng, data);
+  // Coin flip after the town is built, so each seed keeps the same town.
+  const flip = !soloEconomy && data.turnOrder.coinFlip;
+  const firstMover: Owner = flip && rng.next() >= 0.5 ? 'rival' : 'player';
+  const cashFor = (owner: Owner) => (flip && owner === firstMover ? data.turnOrder.firstMoverStartCash : data.start.cash);
   const demand: DemandLevel = demandMode === 'expected' ? 'expected' : rollDemand(rng, data);
   return {
     seed,
@@ -109,9 +128,12 @@ export function createGame({ seed, data, town, demandMode = 'random' }: NewGameO
     demand,
     rngState: rng.getState(),
     families: {
-      player: startFamily(gameTown, 'player', data),
-      rival: startFamily(gameTown, 'rival', data),
+      player: startFamily(gameTown, 'player', cashFor('player'), data),
+      rival: startFamily(gameTown, 'rival', cashFor('rival'), data),
     },
+    firstMover,
+    blocksSold: 0,
+    soloEconomy,
     lastReports: null,
   };
 }

@@ -74,6 +74,17 @@ export interface TrustSettings {
 export interface LandSettings {
   valueGrowthPerMonth: number;
   businessValueShareOfBuildCost: number;
+  /** Land boom: each block bought multiplies remaining free block prices by (1 + this). */
+  priceRisePerBlockSold: number;
+  priceRiseRule: string;
+}
+
+export interface TurnOrderSettings {
+  /** true: a coin flip at game start decides who moves first every month. */
+  coinFlip: boolean;
+  /** The first mover starts with this cash; the other family starts with start.cash. */
+  firstMoverStartCash: number;
+  rule: string;
 }
 
 export interface ShopSettings {
@@ -170,6 +181,7 @@ export interface GameData {
   bribe: BribeSettings;
   trust: TrustSettings;
   land: LandSettings;
+  turnOrder: TurnOrderSettings;
   shops: ShopSettings;
   town: TownSettings;
   businesses: Business[];

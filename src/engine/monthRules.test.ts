@@ -9,12 +9,13 @@ import { freeGangMembers } from './gangMembers';
 import { monthIncome } from './income';
 import { bribeCost, setFeeLevel } from './orders';
 import { resolveMonth } from './resolveMonth';
+import { endMonth, newGame } from './turnFlow';
 import { createGame, netWorth, type FamilyState, type GameState } from './state';
 import { editBlock, normalTestTown } from './testSupport';
 
 /** A test game in month `month` with normal demand. */
 function game(month = 5): GameState {
-  return { ...createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected' }), month, demand: 'normal' };
+  return { ...createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true }), month, demand: 'normal' };
 }
 
 function withPlayer(state: GameState, change: Partial<FamilyState>): GameState {
@@ -41,11 +42,12 @@ describe('demand', () => {
   });
 
   it('the same seed gives the same game, month after month', () => {
+    // Full rules: coin flip, rival turns, land boom.
     const play = () => {
-      let s = createGame({ seed: 77, data });
+      let s = newGame({ seed: 77, data });
       const demands = [s.demand];
       while (!s.over) {
-        s = resolveMonth(s, data);
+        s = endMonth(s, data);
         demands.push(s.demand);
       }
       return { s, demands };
@@ -174,7 +176,7 @@ describe('limits and losses', () => {
   });
 
   it('the game ends after month 12', () => {
-    let s = createGame({ seed: 3, data, town: normalTestTown(), demandMode: 'expected' });
+    let s = createGame({ seed: 3, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true });
     for (let m = 1; m <= data.game.months; m++) s = resolveMonth(s, data);
     expect(s.over).toBe(true);
     expect(netWorth(s.families.player)).toBeGreaterThan(0);

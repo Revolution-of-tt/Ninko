@@ -5,8 +5,8 @@ import type { FeeLevelId } from '../data';
 import { gameData } from '../data';
 import {
   bribeAction,
-  createGame,
   endMonth as engineEndMonth,
+  newGame,
   recruitAction,
   setFeeLevelAction,
   type ActionResult,
@@ -31,7 +31,7 @@ export interface GameApi {
 }
 
 export function useGame(): GameApi {
-  const [state, setState] = useState<GameState>(() => createGame({ seed: startSeed(), data: gameData }));
+  const [state, setState] = useState<GameState>(() => newGame({ seed: startSeed(), data: gameData }));
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
 

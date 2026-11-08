@@ -62,7 +62,7 @@ export function tileView(block: Block, state: GameState, data: GameData): TileVi
       ...base,
       kind: 'free',
       title: zoneTileName(block.zone, data),
-      subline: formatYen(blockPrice(block, data)),
+      subline: formatYen(blockPrice(block, data, state)),
       tags: spaceTags(block, data),
     };
   }

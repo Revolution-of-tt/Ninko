@@ -26,9 +26,9 @@ function editBlock(town: Town, blockId: string, change: Partial<Town['blocks'][n
 
 export function buyBlock(state: GameState, owner: Owner, blockId: string, data: GameData): GameState {
   const block = state.town.blocks.find((b) => b.id === blockId)!;
-  const price = blockPrice(block, data);
+  const price = blockPrice(block, data, state);
   const town = editBlock(state.town, blockId, { owner });
-  return updateFamily({ ...state, town }, owner, (f) => {
+  return updateFamily({ ...state, town, blocksSold: state.blocksSold + 1 }, owner, (f) => {
     const paid = pay(f, price, { kind: 'buy', blockId, cost: price });
     return {
       ...paid,

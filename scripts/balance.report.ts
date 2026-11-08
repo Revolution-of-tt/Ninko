@@ -6,10 +6,10 @@ import { it } from 'vitest';
 import { gameData as data } from '../src/data';
 import {
   checkInvariants,
-  createGame,
   endMonth,
   formatYen,
   netWorth,
+  newGame,
   ruleBasedTurn,
   type GameState,
   type Owner,
@@ -17,9 +17,6 @@ import {
 
 const GAMES = 1000;
 
-// Today's rules: the player always plans first, then End month runs the rival's turn.
-// If the turn order becomes a coin flip, read the first mover from the game state here.
-const firstMover = (_state: GameState): Owner => 'player';
 const other = (o: Owner): Owner => (o === 'player' ? 'rival' : 'player');
 
 const takeable = new Set(data.town.zones.filter((z) => z.canTake).map((z) => z.code));
@@ -34,16 +31,18 @@ interface Result {
 }
 
 function playGame(seed: number): Result {
-  let s = createGame({ seed, data });
-  const first = firstMover(s);
+  // newGame flips the coin; if the rival moves first it has already played month 1.
+  let s = newGame({ seed, data });
+  const first = s.firstMover;
   let fillMonth: number | null = null;
   let problems = 0;
   while (!s.over) {
     s = ruleBasedTurn(s, 'player', data); // the player's planning, played by the rival's rules
     const month = s.month;
-    s = endMonth(s, data); // rival turn + month results
-    // The town is checked after both families planned this month.
+    // Town-fill month = the month in which both families had planned and nothing was left.
     if (fillMonth === null && townFull(s)) fillMonth = month;
+    s = endMonth(s, data); // player first: rival turn + results · rival first: results + rival's next turn
+    if (first === 'player' && fillMonth === null && townFull(s)) fillMonth = month;
     problems += checkInvariants(s, data, 'resolved').length;
   }
   const losses = [s.families.player.lost, s.families.rival.lost].filter(Boolean).length;
@@ -63,7 +62,7 @@ it(`balance report (${GAMES} mirror-match games)`, () => {
     [
       '',
       `=== Ninkyō balance report · data ${data.version} · ${GAMES} mirror-match games ===`,
-      'Both families play by the rival rules; the first mover plans first every month.',
+      'Both families play by the rival rules; a coin flip decides who plans first every month.',
       '',
       `First-mover wins:       ${pct(firstWins)}  (${firstWins} of ${GAMES}${ties ? `, ${ties} ties` : ''})`,
       `                        ±${((1.96 * Math.sqrt(0.25 / GAMES)) * 100).toFixed(1)}% is normal luck at ${GAMES} games`,
