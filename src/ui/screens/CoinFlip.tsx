@@ -1,22 +1,19 @@
-import { formatYen, type GameState } from '../../engine';
+import { gameData } from '../../data';
+import type { GameState } from '../../engine';
+import { coinFlipView } from '../view/coinFlipView';
 
 export default function CoinFlip({ state, onContinue }: { state: GameState; onContinue: () => void }) {
-  const youFirst = state.firstMover === 'player';
-  const you = formatYen(state.families.player.cash);
-  const rival = formatYen(state.families.rival.cash);
+  const v = coinFlipView(state, gameData);
   return (
     <main className="center-screen">
       <div className="modal coin-modal">
         <p className="eyebrow">COIN FLIP</p>
-        <div className={`coin ${youFirst ? 'coin-you' : 'coin-rival'}`} aria-hidden="true">
-          {youFirst ? 'YOU' : 'RIVAL'}
+        <div className={`coin ${v.youFirst ? 'coin-you' : 'coin-rival'}`} aria-hidden="true">
+          {v.youFirst ? 'YOU' : 'RIVAL'}
         </div>
-        <h2>{youFirst ? 'You go first' : 'The rival goes first'}</h2>
-        <p>
-          {youFirst
-            ? `You pick blocks first every month, so you start with less: ${you} (the rival has ${rival}).`
-            : `The rival picks blocks first every month. You start with ${you} (the rival has ${rival}).`}
-        </p>
+        <h2>{v.headline}</h2>
+        <p>{v.amounts}</p>
+        <p className="muted">{v.fairness}</p>
         <button className="primary wide big" onClick={onContinue}>
           Continue →
         </button>

@@ -12,10 +12,13 @@ export function howToPlay(data: GameData): string[] {
     `Each month: read the Street Report (this month's demand), plan, then press End month. Income, salaries, Trust and Suspicion are worked out at the end of the month.`,
     `Buy any free block on the map: pay its price and post its guards. Gang members cost ${formatYen(data.gangMembers.recruitCost)} to recruit and ${formatYen(data.gangMembers.salaryPerMonth)} a month each, working or free.`,
     `Build businesses on your Empty spaces${lot ? ` (from ${formatYen(lot.price ?? 0)})` : ''}. Riskier businesses earn more but raise Suspicion and can hurt Trust. Spaces next to the Station or Shrine earn ×${data.bonusSpace.incomeMultiplier}.`,
+    `Spaces next to the Police box are ${pct(1 - data.watchedSpace.priceMultiplier)} cheaper, but businesses there get ×${data.watchedSpace.suspicionMultiplier} Suspicion.`,
+    `Shops blocks pay ${formatYen(data.shops.rentPerMonth)} rent each month (halved while your Suspicion is over ${data.shops.unsafeAboveSuspicion}).`,
     `Village blocks pay protection fees. Higher fees earn more but lower Trust. Trust changes all your income by up to ±${pct(data.trust.incomeEffectAtExtremes)}.`,
     `Suspicion cools by ${data.suspicion.cooldownPerMonth} a month. At ${data.suspicion.raidAt} the police raid you and take your most suspicious business. Bribes and restaurants help.`,
     `Land boom: every block bought makes the remaining free blocks ${pct(data.land.priceRisePerBlockSold)} dearer. Buy early, but keep enough cash.`,
     `A coin flip decides who picks first every month. The first mover starts with ${formatYen(data.turnOrder.firstMoverStartCash)} instead of ${formatYen(data.start.cash)}.`,
+    `You can see the rival's blocks, gang members and Net Worth, but its cash is hidden.`,
     `You lose at once if your cash is below ¥0 at the end of a month, Trust reaches 0, or you lose your HQ.`,
   ];
 }

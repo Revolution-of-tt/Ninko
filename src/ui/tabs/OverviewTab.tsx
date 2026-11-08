@@ -28,7 +28,7 @@ export default function OverviewTab({ state }: { state: GameState }) {
           )}
         </>
       )}
-      <h3>Bought this month</h3>
+      <h3>Your moves this month</h3>
       {log.length === 0 ? <p className="muted">Nothing yet.</p> : <ul className="plain-list">{log.map((l, i) => <li key={i}>{l}</li>)}</ul>}
       <dl className="facts">
         <dt>Protection fees</dt>
