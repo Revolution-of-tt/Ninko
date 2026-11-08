@@ -12,6 +12,7 @@ This is **Stage 1**: the first playable build with placeholder visuals.
 | `npm run dev` | Start the game locally, then open the URL it prints (usually http://localhost:5173) |
 | `npm test` | Run the tests |
 | `npm run build` | Check that the production build works |
+| `npm run balance` | Balance report: 1,000 rival-vs-rival games with the current data file (who wins, Net Worth, when the town fills up). A report, not a test. |
 
 ## Folders
 
