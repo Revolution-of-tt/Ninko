@@ -28,3 +28,6 @@ export {
   type HireOption,
 } from './actions';
 export { forecast, type Forecast } from './forecast';
+export { rivalTurn } from './rival';
+export { endMonth } from './endMonth';
+export { checkInvariants } from './invariants';
