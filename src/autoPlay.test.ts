@@ -11,6 +11,7 @@ import {
   buyBlockAction,
   checkInvariants,
   createRng,
+  dismissAction,
   endMonthSteps,
   forecast,
   gameResult,
@@ -42,8 +43,8 @@ interface Tally {
   raids: number;
   playerNW: number[];
   rivalNW: number[];
-  /** Months that began with the player's month-end cash already below ¥0. */
-  startedBelowZero: Set<string>;
+  /** Paydays that left the player below ¥0. */
+  paydayBelowZero: number;
 }
 
 /** Every number in both families must be a real, finite number. */
@@ -54,7 +55,7 @@ function brokenNumbers(s: GameState): string[] {
     for (const [k, v] of Object.entries(f)) {
       if (typeof v === 'number' && !Number.isFinite(v)) out.push(`${who}.${k} = ${v}`);
     }
-    if (!Number.isFinite(forecast(s, who, data).cashAtMonthEnd)) out.push(`${who} forecast is not a number`);
+    if (!Number.isFinite(forecast(s, who, data).income)) out.push(`${who} forecast is not a number`);
   }
   return out;
 }
@@ -65,7 +66,7 @@ function randomMove(s: GameState, rng: Rng): ActionResult {
   const block = blocks[rng.int(blocks.length)].id;
   const business: BusinessId = BUSINESS_IDS[rng.int(BUSINESS_IDS.length)];
   const hire = { hireMissing: rng.next() < 0.6 };
-  switch (rng.int(7)) {
+  switch (rng.int(8)) {
     case 0:
       return buyBlockAction(s, 'player', block, data, hire);
     case 1:
@@ -80,6 +81,8 @@ function randomMove(s: GameState, rng: Rng): ActionResult {
     }
     case 5:
       return bribeAction(s, 'player', data);
+    case 6:
+      return dismissAction(s, 'player', rng.int(4), data); // 0 or too many is illegal on purpose
     default: {
       // Prefer a sensible move now and then: buy + build on a free Empty space.
       const free = blocks.filter((b) => b.owner === null && b.zone === 'LOT');
@@ -131,20 +134,19 @@ function playGame(seed: number, t: Tally) {
         continue;
       }
       t.movesDone++;
-      // Cash rule: an allowed move never leaves month-end cash below ¥0 AND worse than before.
-      // (A month can start below ¥0, e.g. in a Slow month; moves that help are still allowed.)
-      const endBefore = forecast(s, 'player', data).cashAtMonthEnd;
-      const endAfter = forecast(r.state, 'player', data).cashAtMonthEnd;
-      if (endAfter < -1e-6 && endAfter < endBefore - 1e-6) {
-        say(`an allowed move made month-end cash worse: ${endBefore.toFixed(0)} → ${endAfter.toFixed(0)}`);
+      // Cash rule: an allowed move never takes cash below ¥0 or makes a negative balance worse.
+      const cashBefore = s.families.player.cash;
+      const cashAfter = r.state.families.player.cash;
+      if (cashAfter < -1e-6 && cashAfter < cashBefore - 1e-6) {
+        say(`an allowed move took cash below ¥0: ${cashBefore.toFixed(0)} → ${cashAfter.toFixed(0)}`);
       }
-      if (endBefore < 0 && t.movesDone > 0) t.startedBelowZero.add(`${seed}-${s.month}`);
       s = r.state;
       for (const p of [...checkInvariants(s, data, 'planning'), ...brokenNumbers(s)]) say(p);
     }
 
     const steps = endMonthSteps(s, data);
     s = steps.after;
+    if (!s.over && s.families.player.cash < 0) t.paydayBelowZero++;
     for (const p of [...checkInvariants(s, data, 'resolved'), ...brokenNumbers(s)]) say(p);
     if (s.lastReports?.player.raid) t.raids++;
     try {
@@ -168,7 +170,7 @@ function playGame(seed: number, t: Tally) {
 }
 
 describe(`auto-play: ${GAMES} games with random moves`, () => {
-  const t: Tally = { problems: [], movesTried: 0, movesDone: 0, refusals: new Map(), endings: new Map(), raids: 0, playerNW: [], rivalNW: [], startedBelowZero: new Set() };
+  const t: Tally = { problems: [], movesTried: 0, movesDone: 0, refusals: new Map(), endings: new Map(), raids: 0, playerNW: [], rivalNW: [], paydayBelowZero: 0 };
   for (let seed = 1; seed <= GAMES; seed++) playGame(seed, t);
   const avg = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) / xs.length);
 
@@ -181,7 +183,7 @@ describe(`auto-play: ${GAMES} games with random moves`, () => {
         `Endings: ${[...t.endings].map(([k, n]) => `${k} ${n}`).join(' · ')}`,
         `Avg Net Worth: random player ¥${avg(t.playerNW).toLocaleString('en-US')} · rival ¥${avg(t.rivalNW).toLocaleString('en-US')}`,
         `Police raids on the random player: ${t.raids}`,
-        `Months where the player was already heading below ¥0 while planning: ${t.startedBelowZero.size}`,
+        `Paydays that left the player below ¥0: ${t.paydayBelowZero}`,
         `Problems found: ${t.problems.length}`,
       ].join('\n'),
     );

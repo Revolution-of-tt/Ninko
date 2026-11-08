@@ -27,8 +27,16 @@ export interface ThisMonth {
   log: LogEntry[];
 }
 
+/** This month's payday so far (kept up to date during planning). */
+export interface Payday {
+  income: number;
+  salaries: number;
+}
+
 export interface FamilyState {
   cash: number;
+  /** null until this month's payday has happened. */
+  payday: Payday | null;
   trust: number;
   suspicion: number;
   /** Total gang members (working + free). */
@@ -81,6 +89,7 @@ function startFamily(town: Town, owner: Owner, cash: number, data: GameData): Fa
   const villages = town.blocks.filter((b) => b.owner === owner && b.zone === 'R').length;
   return {
     cash,
+    payday: null,
     trust: s.trust,
     suspicion: s.suspicion,
     gangMembers: s.gangMembers,
@@ -104,8 +113,8 @@ export interface NewGameOptions {
 }
 
 /**
- * A new game's state. If the rival moves first, call newGame() (turnFlow.ts) instead,
- * which also plays the rival's month-1 turn.
+ * A new game's state, before the first payday. The game itself uses newGame() (turnFlow.ts),
+ * which also pays month 1's payday and plays a rival moving first.
  */
 export function createGame({ seed, data, town, demandMode = 'random', soloEconomy = false }: NewGameOptions): GameState {
   const rng = createRng(seed);

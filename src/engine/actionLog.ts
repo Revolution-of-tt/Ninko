@@ -7,6 +7,7 @@ export type LogEntry =
   | { kind: 'buy'; blockId: string; cost: number }
   | { kind: 'build'; blockId: string; business: BusinessId; cost: number }
   | { kind: 'recruit'; count: number; cost: number }
+  | { kind: 'dismiss'; count: number }
   | { kind: 'fee'; level: FeeLevelId }
   | { kind: 'bribe'; cost: number };
 
@@ -21,6 +22,8 @@ export function describeLogEntry(entry: LogEntry, data: GameData): string {
     }
     case 'recruit':
       return `Recruited ${entry.count} (${formatYen(entry.cost)})`;
+    case 'dismiss':
+      return `Dismissed ${entry.count}`;
     case 'fee': {
       const name = data.protectionFees.levels.find((l) => l.id === entry.level)?.name ?? entry.level;
       return `Set fees to ${name}`;

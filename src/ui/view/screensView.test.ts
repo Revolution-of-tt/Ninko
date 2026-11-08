@@ -10,6 +10,7 @@ import {
   type GameState,
 } from '../../engine';
 import { editBlock, normalTestTown } from '../../engine/testSupport';
+import { startPayday } from '../../engine/payday';
 import { markSpaces } from '../../engine/townFlags';
 import { blockPanelView, buildPreview } from './blockPanelView';
 import { endView } from './endView';
@@ -85,8 +86,8 @@ describe('Block panel', () => {
   });
 
   it('spells out hiring on the button', () => {
-    const s = withFamily(game(), 'player', { gangMembers: 4 }); // 0 free
-    expect(buildPreview(s, 'A2', 'bar', data).label).toBe('Buy + build Bar · ¥5,600 (incl. 2 new gang members, ¥600)');
+    const s = startPayday(withFamily(game(), 'player', { gangMembers: 4 }), 'player', data); // 0 free
+    expect(buildPreview(s, 'A2', 'bar', data).label).toBe('Buy + build Bar · ¥5,800 (incl. 2 new gang members, ¥800)');
   });
 
   it('free Village: buy only, with what it earns', () => {

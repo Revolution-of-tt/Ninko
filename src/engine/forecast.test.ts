@@ -3,9 +3,9 @@ import { gameData as data } from '../data';
 import { buyBlockAction, recruitAction, type ActionResult } from './actions';
 import { forecast } from './forecast';
 import { formatYen } from './format';
-import { resolveMonth } from './resolveMonth';
 import { createGame, type GameState } from './state';
 import { normalTestTown } from './testSupport';
+import { endMonthSteps, newGame } from './turnFlow';
 
 const ok = (r: ActionResult): GameState => {
   if (!r.ok) throw new Error(r.error);
@@ -17,30 +17,25 @@ const game = (): GameState => ({
 });
 
 describe('forecast', () => {
-  it('shows income, salaries, recruiting and net', () => {
-    expect(forecast(game(), 'player', data)).toEqual({
-      income: 800,
-      salaries: 600,
-      recruiting: 0,
-      net: 200,
-      cashAtMonthEnd: 10200,
-    });
+  it('shows this month’s payday and the cash you have', () => {
+    expect(forecast(game(), 'player', data)).toEqual({ income: 800, salaries: 600, cashNow: 10000 });
   });
 
-  it('includes this month’s recruiting and the new salaries', () => {
+  it('includes new recruits in the salaries', () => {
     const f = forecast(ok(recruitAction(game(), 'player', 2, data)), 'player', data);
-    expect(f).toMatchObject({ salaries: 800, recruiting: 600, net: 800 - 800 - 600, cashAtMonthEnd: 9400 });
+    expect(f).toMatchObject({ salaries: 800, cashNow: 9400 });
   });
 
-  it('matches what End month really pays, on random towns and demand', () => {
+  it('matches what the month really pays, on random towns and demand', () => {
     for (const seed of [1, 2, 3, 4, 5]) {
-      let s = createGame({ seed, data });
+      let s = newGame({ seed, data });
       const free = s.town.blocks.filter((b) => b.owner === null && b.zone === 'LOT' && b.bonus);
       s = ok(buyBlockAction(s, 'player', free[0].id, data, { hireMissing: true }));
       const f = forecast(s, 'player', data);
-      const after = resolveMonth(s, data);
-      expect(after.lastReports!.player.income.total).toBeCloseTo(f.income, 9);
-      expect(after.families.player.cash).toBeCloseTo(f.cashAtMonthEnd, 9);
+      const report = endMonthSteps(s, data).after.lastReports!.player;
+      expect(report.income.total).toBeCloseTo(f.income, 9);
+      expect(report.salaries).toBeCloseTo(f.salaries, 9);
+      expect(report.cashAfter).toBeCloseTo(f.cashNow, 9);
     }
   });
 });

@@ -7,13 +7,16 @@ import { gangSummary } from '../view/words';
 interface Props {
   state: GameState;
   onRecruit: (count: number) => void;
+  onDismiss: (count: number) => void;
 }
 
-export default function GangTab({ state, onRecruit }: Props) {
+export default function GangTab({ state, onRecruit, onDismiss }: Props) {
   const [count, setCount] = useState(1);
+  const [dismissCount, setDismissCount] = useState(1);
   const you = state.families.player;
   const { recruitCost, salaryPerMonth } = gameData.gangMembers;
   const free = freeGangMembers(state.town, 'player', you.gangMembers, gameData);
+  const toDismiss = Math.max(1, Math.min(dismissCount, free));
   const posts = state.town.blocks
     .filter((b) => b.owner === 'player')
     .map((b) => ({ id: b.id, view: tileView(b, state, gameData) }));
@@ -34,17 +37,29 @@ export default function GangTab({ state, onRecruit }: Props) {
 
       <h3>Recruit</h3>
       <div className="stepper">
-        <button onClick={() => setCount(Math.max(1, count - 1))} aria-label="Fewer">−</button>
+        <button onClick={() => setCount(Math.max(1, count - 1))} aria-label="Fewer to recruit">−</button>
         <span className="stepper-value">{count}</span>
-        <button onClick={() => setCount(count + 1)} aria-label="More">+</button>
+        <button onClick={() => setCount(count + 1)} aria-label="More to recruit">+</button>
         <button className="primary" disabled={state.over} onClick={() => onRecruit(count)}>
-          Recruit {count} · {formatYen(count * recruitCost)}
+          Recruit {count} · {formatYen(count * (recruitCost + salaryPerMonth))}
         </button>
       </div>
       <p className="muted">
-        Recruit {formatYen(recruitCost)} each · Salary {formatYen(salaryPerMonth)} each per month
+        {formatYen(recruitCost)} to recruit + first salary {formatYen(salaryPerMonth)} each, then {formatYen(salaryPerMonth)} each per month
       </p>
-      <p className="muted">Free after recruiting: {free + count}</p>
+
+      <h3>Dismiss</h3>
+      <div className="stepper">
+        <button onClick={() => setDismissCount(Math.max(1, toDismiss - 1))} disabled={free === 0} aria-label="Fewer to dismiss">−</button>
+        <span className="stepper-value">{free === 0 ? 0 : toDismiss}</span>
+        <button onClick={() => setDismissCount(Math.min(free, toDismiss + 1))} disabled={free === 0} aria-label="More to dismiss">+</button>
+        <button disabled={state.over || free === 0} onClick={() => onDismiss(toDismiss)}>
+          Dismiss {free === 0 ? 0 : toDismiss} · +{formatYen((free === 0 ? 0 : toDismiss) * salaryPerMonth)}
+        </button>
+      </div>
+      <p className="muted">
+        Free gang members only ({free} free). This month's salary comes back; the recruit cost doesn't.
+      </p>
     </div>
   );
 }

@@ -111,7 +111,7 @@ describe('police raid at Suspicion 100', () => {
 
   it('the raided business no longer counts toward Trust', () => {
     let s = withBusiness(game(5), 'A2', 'gam', 1); // gambling den: −1 Trust per month
-    s = setFeeLevel(withPlayer(s, { suspicion: 95 }), 'player', 'M'); // Mid fee: 0 Trust per block
+    s = setFeeLevel(withPlayer(s, { suspicion: 95 }), 'player', 'M', data); // Mid fee: 0 Trust per block
     const after = resolveMonth(s, data);
     expect(after.families.player.trust).toBe(s.families.player.trust);
   });
@@ -149,7 +149,7 @@ describe('police raid at Suspicion 100', () => {
 
 describe('limits and losses', () => {
   it('Trust and Suspicion stay between 0 and 100', () => {
-    let s = setFeeLevel(withPlayer(game(), { trust: 100, suspicion: 2 }), 'player', 'L');
+    let s = setFeeLevel(withPlayer(game(), { trust: 100, suspicion: 2 }), 'player', 'L', data);
     s = resolveMonth(s, data);
     expect(s.families.player.trust).toBe(100);
     expect(s.families.player.suspicion).toBe(0);
@@ -164,7 +164,7 @@ describe('limits and losses', () => {
   });
 
   it('Trust 0 = loss', () => {
-    const s = setFeeLevel(withPlayer(game(), { trust: 2 }), 'player', 'H'); // 2 villages × −1
+    const s = setFeeLevel(withPlayer(game(), { trust: 2 }), 'player', 'H', data); // 2 villages × −1
     const after = resolveMonth(s, data);
     expect(after.families.player.trust).toBe(0);
     expect(after.families.player.lost).toBe('trust');

@@ -9,8 +9,9 @@ export function howToPlay(data: GameData): string[] {
   const lot = data.town.zones.find((z) => z.code === 'LOT');
   return [
     `You run a yakuza family in Hanabishi-chō for ${data.game.months} months. Finish richer (higher Net Worth) than the rival family, without making the townspeople suffer.`,
-    `Each month: read the Street Report (this month's demand), plan, then press End month. Income, salaries, Trust and Suspicion are worked out at the end of the month.`,
-    `Buy any free block on the map: pay its price and post its guards. Gang members cost ${formatYen(data.gangMembers.recruitCost)} to recruit and ${formatYen(data.gangMembers.salaryPerMonth)} a month each, working or free.`,
+    `Each month starts with payday: income comes in and salaries go out. Read the Street Report (this month's demand), plan with the cash you have, then press End month. Trust and Suspicion are worked out at the end of the month.`,
+    `Anything that earns this month pays the moment you get it: a Village or Shops block when you buy it, a Street stall when you build it.`,
+    `Buy any free block on the map: pay its price and post its guards. Gang members cost ${formatYen(data.gangMembers.recruitCost)} to recruit and ${formatYen(data.gangMembers.salaryPerMonth)} a month each, working or free; the first salary is paid when hired. You can dismiss free gang members in the Gang tab: this month's salary comes back, the recruit cost doesn't.`,
     `Build businesses on your Empty spaces${lot ? ` (from ${formatYen(lot.price ?? 0)})` : ''}. Riskier businesses earn more but raise Suspicion and can hurt Trust. Spaces next to the Station or Shrine earn ×${data.bonusSpace.incomeMultiplier}.`,
     `Spaces next to the Police box are ${pct(1 - data.watchedSpace.priceMultiplier)} cheaper, but businesses there get ×${data.watchedSpace.suspicionMultiplier} Suspicion.`,
     `Shops blocks pay ${formatYen(data.shops.rentPerMonth)} rent each month (halved while your Suspicion is over ${data.shops.unsafeAboveSuspicion}).`,

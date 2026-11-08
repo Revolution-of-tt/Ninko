@@ -8,31 +8,28 @@ import OverviewTab from './tabs/OverviewTab';
 import PoliceTab from './tabs/PoliceTab';
 import PropertyTab from './tabs/PropertyTab';
 import type { GameApi } from './useGame';
+import { paydayWarning } from './view/paydayWarning';
 
 const TABS = ['Overview', 'Gang', 'Fees', 'Police', 'Property'] as const;
 type Tab = (typeof TABS)[number];
 
 function Forecast({ game }: { game: GameApi }) {
   const f = forecast(game.state, 'player', gameData);
-  const rows: [string, number][] = [
-    ['Income', f.income],
-    ['Salaries', -f.salaries],
-    ['Recruiting', -f.recruiting],
-  ];
   return (
     <div className="forecast">
-      <h3>Forecast this month</h3>
-      {rows.map(([label, value]) => (
-        <div key={label} className="forecast-row">
-          <span>{label}</span>
-          <span>{formatYen(value)}</span>
-        </div>
-      ))}
-      <div className="forecast-row total">
-        <span>Net</span>
-        <span>{formatYen(f.net)}</span>
+      <h3>Payday this month</h3>
+      <div className="forecast-row">
+        <span>Income</span>
+        <span>{formatYen(f.income)}</span>
       </div>
-      {f.cashAtMonthEnd < 0 && <p className="warning-box">You would end the month below ¥0 (bankrupt).</p>}
+      <div className="forecast-row">
+        <span>Salaries</span>
+        <span>{formatYen(-f.salaries)}</span>
+      </div>
+      <div className="forecast-row total">
+        <span>Cash now</span>
+        <span>{formatYen(f.cashNow)}</span>
+      </div>
     </div>
   );
 }
@@ -42,6 +39,7 @@ export default function SidePanel({ game }: { game: GameApi }) {
   const { state } = game;
   const endLabel = state.over ? 'Game over' : `End month ${state.month} →`;
   const blockOpen = game.selected !== null;
+  const warning = paydayWarning(state);
 
   return (
     <aside className="side-panel">
@@ -77,7 +75,7 @@ export default function SidePanel({ game }: { game: GameApi }) {
         )}
         {blockOpen && <BlockPanel game={game} blockId={game.selected!} />}
         {!blockOpen && tab === 'Overview' && <OverviewTab state={state} />}
-        {!blockOpen && tab === 'Gang' && <GangTab state={state} onRecruit={game.recruit} />}
+        {!blockOpen && tab === 'Gang' && <GangTab state={state} onRecruit={game.recruit} onDismiss={game.dismiss} />}
         {!blockOpen && tab === 'Fees' && <FeesTab state={state} onSetFee={game.setFee} />}
         {!blockOpen && tab === 'Police' && <PoliceTab state={state} onBribe={game.bribe} />}
         {!blockOpen && tab === 'Property' && <PropertyTab state={state} />}
@@ -85,8 +83,9 @@ export default function SidePanel({ game }: { game: GameApi }) {
 
       <div className="panel-bottom">
         <Forecast game={game} />
-        <button className="end-month" disabled={state.over} onClick={game.endMonth}>
+        <button className={`end-month ${warning ? 'warned' : ''}`} disabled={state.over} onClick={game.endMonth}>
           {endLabel}
+          {warning && <span className="end-month-warning">{warning}</span>}
         </button>
       </div>
     </aside>

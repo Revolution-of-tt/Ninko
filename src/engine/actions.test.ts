@@ -67,24 +67,15 @@ describe('buy a block', () => {
     expect(log(s)).toEqual(['Bought D1 (¥1,500)', 'Recruited 1 (¥300)']);
   });
 
-  it('refuses when month-end cash would go below ¥0', () => {
-    const s = withPlayer(game(), { cash: 0 });
-    // 0 − 1,500 + income 1,200 (3 villages) − salaries 600 = −900
-    expect(error(buyBlockAction(s, 'player', 'D1', data))).toBe(
-      'Not enough cash: this would leave you at −¥900 at month end. You can spend ¥200 more this month.',
+  it('refuses without the cash in hand', () => {
+    expect(error(buyBlockAction(withPlayer(game(), { cash: 1000 }), 'player', 'D1', data))).toBe(
+      'Not enough cash: this costs ¥1,500 and you have ¥1,000.',
     );
   });
 });
 
 describe('build a business', () => {
   const owned = (s: GameState, id: string) => editBlock(s, id, { owner: 'player' });
-
-  it('may spend money earned later this month (like the numbers sheet)', () => {
-    // Cash ¥300; a stall costs ¥500 but opens now and earns ¥400 this month.
-    const s = ok(buildAction(withPlayer(owned(game(), 'A2'), { cash: 300, gangMembers: 7 }), 'player', 'A2', 'stall', data));
-    expect(player(s).cash).toBe(-200); // below ¥0 during planning is fine
-    expect(log(s)).toEqual(['Built a Street stall / yatai on A2 (¥500)']);
-  });
 
   it('counts the block’s guard as one of the staff', () => {
     // Owns A2 (1 guard): 5 working of 5. A bar needs 2 staff → only 1 more.
@@ -99,7 +90,7 @@ describe('build a business', () => {
     expect(error(buildAction(s, 'player', 'A3', 'bar', data))).toBe('You can only build on your own Empty space.');
     expect(error(buildAction(s, 'player', 'B1', 'bar', data))).toBe('Businesses can only be built on Empty space.');
     const built = ok(buildAction(s, 'player', 'A2', 'stall', data));
-    expect(error(buildAction(built, 'player', 'A2', 'bar', data))).toBe("There's already a Street stall / yatai here.");
+    expect(error(buildAction(built, 'player', 'A2', 'bar', data))).toBe("There's already a Street stall here.");
     expect(error(buildAction(s, 'player', 'A2', 'casino' as never, data))).toBe('There is no business called "casino".');
   });
 });
@@ -145,9 +136,8 @@ describe('recruit', () => {
     expect(error(recruitAction(game(), 'player', 1.5, data))).toBe('Recruit at least 1 gang member.');
   });
 
-  it('refuses when month-end cash would go below ¥0 (salaries included)', () => {
-    // 0 − 300 + 800 − 700 = −200
-    expect(error(recruitAction(withPlayer(game(), { cash: 0 }), 'player', 1, data))).toMatch(/−¥200 at month end/);
+  it('refuses without the cash in hand', () => {
+    expect(error(recruitAction(withPlayer(game(), { cash: 0 }), 'player', 1, data))).toMatch(/^Not enough cash/);
   });
 });
 
@@ -157,14 +147,6 @@ describe('protection fees', () => {
     s = ok(setFeeLevelAction(s, 'player', 'H', data));
     expect(player(s).feeLevel).toBe('H');
     expect(log(s)).toEqual(['Set fees to High']);
-  });
-
-  it('refuses lowering fees if that would bankrupt you', () => {
-    const s = withPlayer(game(), { cash: 0, gangMembers: 8 }); // income 800 − salaries 800 = 0
-    expect(error(setFeeLevelAction(s, 'player', 'L', data))).toBe(
-      'Lowering fees now would leave you at −¥300 at month end.',
-    );
-    expect(ok(setFeeLevelAction(s, 'player', 'H', data))).toBeTruthy();
   });
 
   it('refuses an unknown level', () => {

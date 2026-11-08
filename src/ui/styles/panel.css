@@ -225,3 +225,17 @@ button.confirm {
   font-size: 15px;
   font-weight: 600;
 }
+
+/* Payday warning on the End month button */
+.end-month.warned {
+  background: var(--danger);
+  border-color: var(--danger);
+  padding: 8px 12px;
+}
+
+.end-month-warning {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+}

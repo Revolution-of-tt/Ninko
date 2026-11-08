@@ -10,6 +10,7 @@ import {
   buildAction,
   buyAndBuildAction,
   buyBlockAction,
+  dismissAction,
   endMonthSteps,
   newGame,
   recruitAction,
@@ -41,6 +42,7 @@ export interface GameApi {
   showStreetReport: () => void;
   startPlanning: () => void;
   recruit: (count: number) => void;
+  dismiss: (count: number) => void;
   setFee: (level: FeeLevelId) => void;
   bribe: () => void;
   buy: (blockId: string) => void;
@@ -92,6 +94,7 @@ export function useGame(): GameApi {
     showStreetReport: () => setScreen('street'),
     startPlanning: () => setScreen('main'),
     recruit: (count) => apply((s) => recruitAction(s, 'player', count, gameData)),
+    dismiss: (count) => apply((s) => dismissAction(s, 'player', count, gameData)),
     setFee: (level) => apply((s) => setFeeLevelAction(s, 'player', level, gameData)),
     bribe: () => apply((s) => bribeAction(s, 'player', gameData)),
     buy: (id) => apply((s) => buyBlockAction(s, 'player', id, gameData, HIRE)),

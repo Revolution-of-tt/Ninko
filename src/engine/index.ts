@@ -22,6 +22,7 @@ export {
   buildAction,
   buyAndBuildAction,
   buyBlockAction,
+  dismissAction,
   recruitAction,
   setFeeLevelAction,
   previewMove,
@@ -30,6 +31,7 @@ export {
   type MovePreview,
 } from './actions';
 export { forecast, type Forecast } from './forecast';
+export { paydayDue } from './payday';
 export { ruleBasedTurn, rivalTurn } from './rival';
 export { endMonth, endMonthSteps, newGame, type EndMonthSteps } from './turnFlow';
 export { checkInvariants } from './invariants';

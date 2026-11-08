@@ -1,9 +1,11 @@
 import { gameData } from '../../data';
 import type { GameState } from '../../engine';
+import { paydayWarning } from '../view/paydayWarning';
 import { streetReportView } from '../view/reportsView';
 
 export default function StreetReport({ state, onStart }: { state: GameState; onStart: () => void }) {
   const v = streetReportView(state, gameData);
+  const warning = paydayWarning(state);
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label="Street Report">
       <div className="modal report-modal">
@@ -11,6 +13,12 @@ export default function StreetReport({ state, onStart }: { state: GameState; onS
           <h2>Street Report</h2>
           <span className="muted">{v.monthText}</span>
         </div>
+
+        {warning && (
+          <p className="error-box" role="alert">
+            {warning}
+          </p>
+        )}
 
         <p className="eyebrow">THIS MONTH IN TOWN</p>
         <div className={`demand-banner demand-${state.demand}`}>

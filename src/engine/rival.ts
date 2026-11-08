@@ -11,7 +11,6 @@
 
 import type { Business, GameData } from '../data';
 import { bribeAction, buildAction, buyBlockAction, setFeeLevelAction } from './actions';
-import { forecast } from './forecast';
 import type { GameState } from './state';
 import type { Block, Owner } from './town';
 
@@ -27,14 +26,12 @@ function reserve(state: GameState, who: Owner, data: GameData): number {
   return threshold(data, 2) * state.families[who].gangMembers * data.gangMembers.salaryPerMonth;
 }
 
-const monthEndCash = (state: GameState, who: Owner, data: GameData) => forecast(state, who, data).cashAtMonthEnd;
-
-/** A buy or build is affordable if month-end cash stays at or above the reserve afterwards. */
+/** A buy or build is affordable if the cash left afterwards is at or above the reserve. */
 function keepsReserve(after: GameState, who: Owner, data: GameData): boolean {
-  return monthEndCash(after, who, data) >= reserve(after, who, data);
+  return after.families[who].cash >= reserve(after, who, data);
 }
 
-// Rule 1: Suspicion ≥ threshold and it can afford a bribe (month-end cash ≥ ¥0 is enough).
+// Rule 1: Suspicion ≥ threshold and it has enough cash for the bribe.
 function tryBribe(state: GameState, who: Owner, data: GameData): GameState | null {
   if (state.families[who].suspicion < threshold(data, 1)) return null;
   const r = bribeAction(state, who, data);
@@ -103,7 +100,7 @@ function nextStep(
     if (bribed) return { state: bribed, isAction: true };
   }
   // Rule 2: below the reserve → do nothing else this month (save).
-  if (monthEndCash(state, who, data) < reserve(state, who, data)) return null;
+  if (state.families[who].cash < reserve(state, who, data)) return null;
   if (actionsLeft) {
     const next = tryBuild(state, who, data) ?? tryBuy(state, who, data);
     if (next) return { state: next, isAction: true };

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { gameData as data, type GameData } from '../data';
-import { forecast } from './forecast';
 import { rivalTurn } from './rival';
 import { createGame, type FamilyState, type GameState } from './state';
 import { editBlock, normalTestTown } from './testSupport';
@@ -24,14 +23,14 @@ describe('rival turn', () => {
     expect(kinds(s)).toContain('build');
     // With ¥10,000 its best affordable first business is a bar (an entertainment venue breaks the reserve).
     expect(s.town.blocks.find((b) => b.business?.type === 'bar' && b.owner === 'rival')).toBeTruthy();
-    expect(forecast(s, 'rival', data).cashAtMonthEnd).toBeGreaterThanOrEqual(reserve(s));
+    expect(rival(s).cash).toBeGreaterThanOrEqual(reserve(s));
   });
 
   it('keeps going while it can afford moves (no limit by default)', () => {
     const s = rivalTurn(withRival(game(), { cash: 60000 }), data);
     const actions = kinds(s).filter((k) => k === 'buy' || k === 'build' || k === 'bribe');
     expect(actions.length).toBeGreaterThan(4);
-    expect(forecast(s, 'rival', data).cashAtMonthEnd).toBeGreaterThanOrEqual(reserve(s));
+    expect(rival(s).cash).toBeGreaterThanOrEqual(reserve(s));
   });
 
   it('respects maxActionsPerMonth as a difficulty knob', () => {
@@ -46,7 +45,7 @@ describe('rival turn', () => {
   });
 
   it('rule 2: saves when month-end cash is below 2 months of salaries', () => {
-    // 0 + 800 − 600 = ¥200 < reserve ¥1,200 → does nothing this month.
+    // ¥0 < reserve ¥1,200 → does nothing this month.
     const s = rivalTurn(withRival(game(), { cash: 0 }), data);
     expect(kinds(s)).toEqual([]);
   });

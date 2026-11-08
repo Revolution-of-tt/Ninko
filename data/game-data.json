@@ -190,7 +190,7 @@
   "businesses": [
     {
       "id": "stall",
-      "name": "Street stall / yatai",
+      "name": "Street stall",
       "riskTier": "1 · Very low",
       "buildCost": 500,
       "buildMonths": 0,

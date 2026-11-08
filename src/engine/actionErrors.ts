@@ -16,11 +16,12 @@ export const actionErrors = {
   unknownFeeLevel: (id: string) => `There is no fee level "${id}".`,
   recruitAtLeastOne: () => 'Recruit at least 1 gang member.',
   alreadyBribed: () => "You've already bribed the police this month.",
-  notEnoughCash: (endCash: number, canSpend: number) =>
-    `Not enough cash: this would leave you at ${formatYen(endCash)} at month end. ` +
-    `You can spend ${formatYen(Math.max(0, canSpend))} more this month.`,
-  feeWouldBankrupt: (endCash: number) =>
-    `Lowering fees now would leave you at ${formatYen(endCash)} at month end.`,
+  notEnoughCash: (cost: number, cash: number) =>
+    `Not enough cash: this costs ${formatYen(cost)} and you have ${formatYen(cash)}.`,
+  feeWouldBankrupt: (cash: number) => `Lowering fees now would leave you with ${formatYen(cash)}.`,
+  dismissAtLeastOne: () => 'Dismiss at least 1 gang member.',
+  notEnoughToDismiss: (free: number) =>
+    `You can only dismiss free gang members, and you have ${free} free.`,
   notEnoughGangMembers: (needed: number, free: number) =>
     `Not enough free gang members: this needs ${needed} and you have ${free} free. Recruit more in the Gang tab.`,
 };

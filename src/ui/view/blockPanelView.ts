@@ -68,9 +68,9 @@ function badges(block: Block, state: GameState, data: GameData): BlockPanelView[
 }
 
 /** Label for a move's button, with any hiring spelled out. */
-export function moveLabel(action: string, p: MovePreview, data: GameData): string {
+export function moveLabel(action: string, p: MovePreview): string {
   if (!p.ok) return action;
-  const hire = p.hires > 0 ? ` (incl. ${p.hires} new gang member${p.hires > 1 ? 's' : ''}, ${formatYen(p.hires * data.gangMembers.recruitCost)})` : '';
+  const hire = p.hires > 0 ? ` (incl. ${p.hires} new gang member${p.hires > 1 ? 's' : ''}, ${formatYen(p.hireCost)})` : '';
   return `${action} · ${formatYen(p.cost)}${hire}`;
 }
 
@@ -95,7 +95,7 @@ export function buildPreview(state: GameState, blockId: string, type: BusinessId
     : buildAction(state, 'player', blockId, type, data, HIRE);
   const preview = previewMove(state, 'player', result);
   const name = businessName(type, data);
-  return { preview, label: moveLabel(free ? `Buy + build ${name}` : `Build ${name}`, preview, data) };
+  return { preview, label: moveLabel(free ? `Buy + build ${name}` : `Build ${name}`, preview) };
 }
 
 function infoLines(block: Block, state: GameState, data: GameData): string[] {
@@ -130,7 +130,7 @@ export function blockPanelView(state: GameState, blockId: string, data: GameData
         guards: gangMembersText(guardsFor(block, data)),
         earns,
         preview,
-        label: moveLabel('Buy', preview, data),
+        label: moveLabel('Buy', preview),
       },
       businesses: zone.canBuild ? businessRows(state, block, data) : [],
     };

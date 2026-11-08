@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { gameData as data } from '../../data';
-import { createGame, recruitAction, type GameState } from '../../engine';
+import { createGame, type GameState } from '../../engine';
 import { editBlock, normalTestTown } from '../../engine/testSupport';
 import { tileView } from './tileView';
 import { topBarView } from './topBarView';
@@ -47,19 +47,12 @@ describe('top bar', () => {
     expect(v).toMatchObject({
       monthText: 'Month 1 of 12',
       cash: '¥10,000',
-      leftThisMonth: '¥10,200 left this month',
       netWorth: '¥18,000', // ¥10,000 cash + ¥5,000 HQ + 2 × ¥1,500 Village
       gang: '4/6 · 2 free',
       rivalGang: '4/6 · 2 free',
       suspicionWarning: false,
     });
     expect(JSON.stringify(v)).not.toContain('rivalCash');
-  });
-
-  it('updates "left this month" after recruiting', () => {
-    const r = recruitAction(game(), 'player', 2, data);
-    if (!r.ok) throw new Error(r.error);
-    expect(topBarView(r.state, data).leftThisMonth).toBe('¥9,400 left this month');
   });
 
   it('warns at Suspicion 80 or more', () => {

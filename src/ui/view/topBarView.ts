@@ -1,14 +1,12 @@
 // What the top bar shows (screens.md §3). Rival cash is never included.
 
 import type { GameData } from '../../data';
-import { forecast, formatYen, netWorth, workingGangMembers, type GameState, type Owner } from '../../engine';
+import { formatYen, netWorth, workingGangMembers, type GameState, type Owner } from '../../engine';
 import { gangSummary } from './words';
 
 export interface TopBarView {
   monthText: string;
   cash: string;
-  /** e.g. "¥4,061 left this month" (month-end cash; cash can dip below ¥0 while planning). */
-  leftThisMonth: string;
   netWorth: string;
   trust: number;
   trustMax: number;
@@ -30,7 +28,6 @@ export function topBarView(state: GameState, data: GameData): TopBarView {
   return {
     monthText: `Month ${month} of ${data.game.months}`,
     cash: formatYen(you.cash),
-    leftThisMonth: `${formatYen(forecast(state, 'player', data).cashAtMonthEnd)} left this month`,
     netWorth: formatYen(netWorth(you)),
     trust: Math.round(you.trust),
     trustMax: data.trust.max,

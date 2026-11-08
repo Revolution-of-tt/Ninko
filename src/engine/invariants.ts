@@ -3,6 +3,7 @@
 
 import type { GameData } from '../data';
 import { workingGangMembers } from './gangMembers';
+import { paydayDue } from './payday';
 import type { GameState } from './state';
 import type { Owner } from './town';
 
@@ -26,12 +27,19 @@ export function checkInvariants(state: GameState, data: GameData, phase: 'planni
     if (f.thisMonth.bribes > data.bribe.maxPerMonth) say(owner, `${f.thisMonth.bribes} bribes this month`);
     if (!data.protectionFees.levels.some((l) => l.id === f.feeLevel)) say(owner, `unknown fee level ${f.feeLevel}`);
 
-    // Cash: right after a month is worked out, cash below ¥0 means bankrupt. While planning
-    // (incl. a rival moving first, which plans right after the month ends) cash may dip below ¥0;
-    // the cash rule for moves is checked move by move (see actions.ts and the auto-play test),
-    // because a month can START with month-end cash below ¥0 (e.g. a Slow month).
-    const planning = phase === 'planning' || f.thisMonth.log.length > 0;
-    if (!planning && f.cash < 0 && f.lost !== 'bankrupt') say(owner, `cash ${f.cash} but not marked bankrupt`);
+    // Cash: right after a month is worked out, cash below ¥0 means bankrupt. Once payday has
+    // happened cash may be below ¥0 (the month's warning); purchases are checked move by move.
+    if (phase === 'resolved' && !f.payday && f.cash < 0 && f.lost !== 'bankrupt') {
+      say(owner, `cash ${f.cash} but not marked bankrupt`);
+    }
+
+    // Payday must always match what the family owns now.
+    if (f.payday) {
+      const due = paydayDue(state, owner, data);
+      if (Math.abs(due.income - f.payday.income) > 1e-6 || Math.abs(due.salaries - f.payday.salaries) > 1e-6) {
+        say(owner, `payday is out of date (${f.payday.income}/${f.payday.salaries} vs ${due.income}/${due.salaries})`);
+      }
+    }
 
     const hqs = state.town.blocks.filter((b) => b.owner === owner && b.zone === 'HQ').length;
     if (hqs !== 1 && f.lost !== 'hqLost') say(owner, `owns ${hqs} HQs`);

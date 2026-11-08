@@ -4,7 +4,6 @@
 
 import type { GameData } from '../data';
 import { bribeAction, buildAction, buyBlockAction, type ActionResult } from './actions';
-import { forecast } from './forecast';
 import type { GameState } from './state';
 
 const BOT = 'player' as const;
@@ -15,7 +14,7 @@ const RESERVE_MONTHS = 1;
 function keepsReserve(r: ActionResult, data: GameData): r is { ok: true; state: GameState } {
   if (!r.ok) return false;
   const salaries = r.state.families[BOT].gangMembers * data.gangMembers.salaryPerMonth;
-  return forecast(r.state, BOT, data).cashAtMonthEnd >= RESERVE_MONTHS * salaries;
+  return r.state.families[BOT].cash >= RESERVE_MONTHS * salaries;
 }
 
 export function simpleBotTurn(state: GameState, data: GameData): GameState {

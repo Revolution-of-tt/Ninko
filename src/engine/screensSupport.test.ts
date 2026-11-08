@@ -6,6 +6,7 @@ import { gameData as data } from '../data';
 import { bribeAction, buyAndBuildAction, previewMove } from './actions';
 import { gameResult } from './gameResult';
 import { earningsEstimate } from './income';
+import { startPayday } from './payday';
 import { resolveMonth } from './resolveMonth';
 import { createGame, type FamilyState, type GameState } from './state';
 import { editBlock, normalTestTown } from './testSupport';
@@ -73,10 +74,11 @@ describe('game result', () => {
 
 describe('move preview', () => {
   it('shows the full cost including hiring, without changing anything', () => {
-    const s = withFamily(game(), 'player', { gangMembers: 5 }); // 1 free
+    const s = startPayday(withFamily(game(), 'player', { gangMembers: 5 }), 'player', data); // 1 free
+    const cash = s.families.player.cash;
     const p = previewMove(s, 'player', buyAndBuildAction(s, 'player', 'A2', 'bar', data, { hireMissing: true }));
-    expect(p).toEqual({ ok: true, error: null, cost: 1000 + 4000 + 300, hires: 1 });
-    expect(s.families.player.cash).toBe(10000);
+    expect(p).toEqual({ ok: true, error: null, cost: 1000 + 4000 + 400, hires: 1, hireCost: 400 });
+    expect(s.families.player.cash).toBe(cash);
   });
 
   it('passes on the engine’s message when refused', () => {

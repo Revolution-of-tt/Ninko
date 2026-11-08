@@ -4,15 +4,12 @@
 // How the checks work: the move is tried on a copy of the state (states are never changed
 // in place), then the copy is checked, so the check always agrees with what the move really does.
 //
-// Cash rule (designer decision, 2026-11-07, matches the numbers sheet): a move is allowed if
-// cash AT MONTH END stays at ¥0 or more = cash now + this month's income − salaries.
-// This month's income is exact (demand is rolled before planning), so you may spend money
-// you will earn later this month. Cash can dip below ¥0 during planning; bankruptcy is only
-// checked at month end.
+// Cash rule (designer rule, 2026-11-08): payday comes at the start of the month and you spend
+// the cash you have. A purchase must be covered by cash in hand, before anything it earns.
+// Payday itself can leave cash below ¥0; then nothing can be bought until it's fixed.
 
 import type { BusinessId, FeeLevelId, GameData } from '../data';
 import { actionErrors as err } from './actionErrors';
-import { forecast } from './forecast';
 import { freeGangMembers, workingGangMembers } from './gangMembers';
 import * as orders from './orders';
 import type { GameState } from './state';
@@ -44,21 +41,19 @@ function settle(before: GameState, tried: GameState, owner: Owner, data: GameDat
     }
     after = orders.recruit(after, owner, short, data);
   }
-  const cashProblem = checkMonthEndCash(before, after, owner, data);
-  if (cashProblem) return fail(err.notEnoughCash(cashProblem.endAfter, cashProblem.endBefore));
+  const { cost } = moveCost(before, after, owner);
+  const cash = before.families[owner].cash;
+  // Small tolerance so fractions of a yen from the Trust effect never block a move.
+  if (cost > cash + 1e-6) return fail(err.notEnoughCash(cost, cash));
   return { ok: true, state: after };
 }
 
-/**
- * Refuses a move that leaves month-end cash below ¥0 and makes it worse than before
- * (so a move that only improves things is never blocked).
- */
-function checkMonthEndCash(before: GameState, after: GameState, owner: Owner, data: GameData) {
-  const endBefore = forecast(before, owner, data).cashAtMonthEnd;
-  const endAfter = forecast(after, owner, data).cashAtMonthEnd;
-  // Small tolerance so fractions of a yen from the Trust effect never block a move.
-  if (endAfter < -1e-6 && endAfter < endBefore) return { endBefore, endAfter };
-  return null;
+/** What a move takes from cash: its price plus any new recruits' first salaries. */
+function moveCost(before: GameState, after: GameState, owner: Owner) {
+  const a = before.families[owner];
+  const b = after.families[owner];
+  const firstSalaries = (b.payday?.salaries ?? 0) - (a.payday?.salaries ?? 0);
+  return { cost: b.thisMonth.spent - a.thisMonth.spent + firstSalaries, firstSalaries };
 }
 
 function checkBuy(state: GameState, owner: Owner, blockId: string, data: GameData): string | null {
@@ -139,10 +134,20 @@ export function recruitAction(state: GameState, owner: Owner, count: number, dat
 export function setFeeLevelAction(state: GameState, owner: Owner, level: FeeLevelId, data: GameData): ActionResult {
   if (state.over) return fail(err.gameOver());
   if (!data.protectionFees.levels.some((l) => l.id === level)) return fail(err.unknownFeeLevel(level));
-  const after = orders.setFeeLevel(state, owner, level);
-  const cashProblem = checkMonthEndCash(state, after, owner, data);
-  if (cashProblem) return fail(err.feeWouldBankrupt(cashProblem.endAfter));
+  const after = orders.setFeeLevel(state, owner, level, data);
+  const before = state.families[owner].cash;
+  const cash = after.families[owner].cash;
+  if (cash < -1e-6 && cash < before - 1e-6) return fail(err.feeWouldBankrupt(cash));
   return { ok: true, state: after };
+}
+
+/** Dismiss FREE gang members only. This month's salary comes back; the recruit cost doesn't. */
+export function dismissAction(state: GameState, owner: Owner, count: number, data: GameData): ActionResult {
+  if (state.over) return fail(err.gameOver());
+  if (!Number.isInteger(count) || count < 1) return fail(err.dismissAtLeastOne());
+  const free = freeGangMembers(state.town, owner, state.families[owner].gangMembers, data);
+  if (count > free) return fail(err.notEnoughToDismiss(free));
+  return { ok: true, state: orders.dismiss(state, owner, count, data) };
 }
 
 export function bribeAction(state: GameState, owner: Owner, data: GameData): ActionResult {
@@ -154,10 +159,12 @@ export function bribeAction(state: GameState, owner: Owner, data: GameData): Act
 export interface MovePreview {
   ok: boolean;
   error: string | null;
-  /** Everything the move costs now: land, building and any hiring. */
+  /** Everything the move costs now: land, building and any hiring with first salaries. */
   cost: number;
   /** Gang members the move would recruit (hire-missing option). */
   hires: number;
+  /** The part of `cost` that is hiring: recruit cost plus first salaries. */
+  hireCost: number;
 }
 
 /**
@@ -165,8 +172,10 @@ export interface MovePreview {
  * Pass the result of calling the action on `before`; nothing is changed.
  */
 export function previewMove(before: GameState, owner: Owner, result: ActionResult): MovePreview {
-  if (!result.ok) return { ok: false, error: result.error, cost: 0, hires: 0 };
+  if (!result.ok) return { ok: false, error: result.error, cost: 0, hires: 0, hireCost: 0 };
+  const { cost, firstSalaries } = moveCost(before, result.state, owner);
   const a = before.families[owner].thisMonth;
   const b = result.state.families[owner].thisMonth;
-  return { ok: true, error: null, cost: b.spent - a.spent, hires: b.recruited - a.recruited };
+  const recruitCost = b.log.filter((e, i) => i >= a.log.length && e.kind === 'recruit').reduce((sum, e) => sum + (e.kind === 'recruit' ? e.cost : 0), 0);
+  return { ok: true, error: null, cost, hires: b.recruited - a.recruited, hireCost: recruitCost + firstSalaries };
 }

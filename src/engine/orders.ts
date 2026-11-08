@@ -4,6 +4,7 @@
 import type { BusinessId, FeeLevelId, GameData } from '../data';
 import type { LogEntry } from './actionLog';
 import { blockPrice } from './blockRules';
+import { syncPayday } from './payday';
 import type { FamilyState, GameState } from './state';
 import type { Owner, Town } from './town';
 
@@ -24,11 +25,12 @@ function editBlock(town: Town, blockId: string, change: Partial<Town['blocks'][n
   return { ...town, blocks: town.blocks.map((b) => (b.id === blockId ? { ...b, ...change } : b)) };
 }
 
+/** A Village or Shops block pays its first income the moment it's bought. */
 export function buyBlock(state: GameState, owner: Owner, blockId: string, data: GameData): GameState {
   const block = state.town.blocks.find((b) => b.id === blockId)!;
   const price = blockPrice(block, data, state);
   const town = editBlock(state.town, blockId, { owner });
-  return updateFamily({ ...state, town, blocksSold: state.blocksSold + 1 }, owner, (f) => {
+  const bought = updateFamily({ ...state, town, blocksSold: state.blocksSold + 1 }, owner, (f) => {
     const paid = pay(f, price, { kind: 'buy', blockId, cost: price });
     return {
       ...paid,
@@ -39,8 +41,10 @@ export function buyBlock(state: GameState, owner: Owner, blockId: string, data: 
       },
     };
   });
+  return syncPayday(bought, owner, data);
 }
 
+/** A business that opens the same month (Street stall) pays its first income the moment it's built. */
 export function startBusiness(
   state: GameState,
   owner: Owner,
@@ -50,7 +54,7 @@ export function startBusiness(
 ): GameState {
   const business = data.businesses.find((b) => b.id === type)!;
   const town = editBlock(state.town, blockId, { business: { type, startedMonth: state.month } });
-  return updateFamily({ ...state, town }, owner, (f) => {
+  const built = updateFamily({ ...state, town }, owner, (f) => {
     const paid = pay(f, business.buildCost, { kind: 'build', blockId, business: type, cost: business.buildCost });
     return {
       ...paid,
@@ -62,11 +66,13 @@ export function startBusiness(
       },
     };
   });
+  return syncPayday(built, owner, data);
 }
 
+/** New recruits pay their first salary when hired (through the payday). */
 export function recruit(state: GameState, owner: Owner, count: number, data: GameData): GameState {
   const cost = count * data.gangMembers.recruitCost;
-  return updateFamily(state, owner, (f) => {
+  const hired = updateFamily(state, owner, (f) => {
     const paid = pay(f, cost, { kind: 'recruit', count, cost });
     return {
       ...paid,
@@ -74,15 +80,27 @@ export function recruit(state: GameState, owner: Owner, count: number, data: Gam
       thisMonth: { ...paid.thisMonth, recruited: paid.thisMonth.recruited + count },
     };
   });
+  return syncPayday(hired, owner, data);
+}
+
+/** This month's salary comes back through the payday; the recruit cost does not. */
+export function dismiss(state: GameState, owner: Owner, count: number, data: GameData): GameState {
+  const gone = updateFamily(state, owner, (f) => ({
+    ...f,
+    gangMembers: f.gangMembers - count,
+    thisMonth: { ...f.thisMonth, log: [...f.thisMonth.log, { kind: 'dismiss', count }] },
+  }));
+  return syncPayday(gone, owner, data);
 }
 
 /** Changing the level again this month replaces the earlier log line. Same level = no change. */
-export function setFeeLevel(state: GameState, owner: Owner, level: FeeLevelId): GameState {
-  return updateFamily(state, owner, (f) => {
+export function setFeeLevel(state: GameState, owner: Owner, level: FeeLevelId, data: GameData): GameState {
+  const changed = updateFamily(state, owner, (f) => {
     if (f.feeLevel === level) return f;
     const log = f.thisMonth.log.filter((e) => e.kind !== 'fee');
     return { ...f, feeLevel: level, thisMonth: { ...f.thisMonth, log: [...log, { kind: 'fee', level }] } };
   });
+  return syncPayday(changed, owner, data);
 }
 
 /** First bribe costs firstCost; each later one +50% on top of the last (2,000 → 3,000 → 4,500…). */

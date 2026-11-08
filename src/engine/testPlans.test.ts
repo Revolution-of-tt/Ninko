@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 import plans from '../../docs/test-plans.json';
 import { BUSINESS_IDS, gameData as data, type FeeLevelId } from '../data';
 import { buildAction, buyBlockAction, bribeAction, setFeeLevelAction, type ActionResult } from './actions';
-import { resolveMonth } from './resolveMonth';
-import { createGame, netWorth, type GameState } from './state';
+import { netWorth, type GameState } from './state';
 import { firstFree, firstOwnedEmpty, normalTestTown } from './testSupport';
+import { endMonth, newGame } from './turnFlow';
 
 type PlanMonth = (typeof plans.honest)[number];
 
@@ -21,7 +21,7 @@ function must(result: ActionResult): GameState {
 const hire = { hireMissing: true };
 
 function playMonth(start: GameState, pm: PlanMonth): GameState {
-  let s = start;
+  let s = must(setFeeLevelAction(start, 'player', pm.feeLevel as FeeLevelId, data)); // payday depends on it
   for (let i = 0; i < pm.buyVillage; i++) s = must(buyBlockAction(s, 'player', firstFree(s, 'R'), data, hire));
   for (let i = 0; i < pm.buyShop; i++) s = must(buyBlockAction(s, 'player', firstFree(s, 'SHO'), data, hire));
   for (let i = 0; i < pm.buyEmptySpace; i++) s = must(buyBlockAction(s, 'player', firstFree(s, 'LOT'), data, hire));
@@ -30,9 +30,8 @@ function playMonth(start: GameState, pm: PlanMonth): GameState {
       s = must(buildAction(s, 'player', firstOwnedEmpty(s, 'player'), type, data, hire));
     }
   }
-  s = must(setFeeLevelAction(s, 'player', pm.feeLevel as FeeLevelId, data));
   for (let i = 0; i < pm.bribe; i++) s = must(bribeAction(s, 'player', data));
-  return resolveMonth(s, data);
+  return endMonth(s, data);
 }
 
 /** Within 1% of the sheet (at least ±0.01 so a value of 0 can be checked). */
@@ -43,19 +42,21 @@ function expectClose(actual: number, expected: number, label: string) {
 
 for (const name of ['honest', 'greedy'] as const) {
   describe(`scripted plan: ${name}`, () => {
-    let state = createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true });
+    let state = newGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true });
 
     for (const pm of plans[name]) {
       it(`month ${pm.month} matches the sheet`, () => {
         state = playMonth(state, pm);
-        const f = state.families.player;
+        // The sheet's numbers are month-end numbers: read that month's report
+        // (the state itself has already moved on to next month's payday).
+        const r = state.lastReports!.player;
         const e = pm.expected;
-        expectClose(f.cash, e.cash, 'cash');
-        expectClose(netWorth(f), e.netWorth, 'Net Worth');
-        expectClose(f.trust, e.trust, 'Trust');
-        expectClose(f.suspicion, e.suspicion, 'Suspicion');
-        expectClose(f.gangMembers, e.gangMembers, 'gang members');
-        expect(f.lost).toBeNull();
+        expectClose(r.cashAfter, e.cash, 'cash');
+        expectClose(r.netWorth, e.netWorth, 'Net Worth');
+        expectClose(r.trustAfter, e.trust, 'Trust');
+        expectClose(r.suspicionAfter, e.suspicion, 'Suspicion');
+        expectClose(r.gangMembers, e.gangMembers, 'gang members');
+        expect(state.families.player.lost).toBeNull();
       });
     }
 

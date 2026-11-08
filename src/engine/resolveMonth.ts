@@ -1,5 +1,6 @@
 // End of month: steps 2–8 of the month order (docs/build-plan.md M3), for both families.
-// Step 1 (paying for this month's moves) already happened when each move was made.
+// Step 1 (paying for this month's moves) already happened when each move was made,
+// and the month's income and salaries already moved at payday (payday.ts).
 
 import type { BusinessId, GameData } from '../data';
 import type { LogEntry } from './actionLog';
@@ -68,9 +69,11 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
   const month = state.month;
 
   // 2–4. Income (uses last month's Trust and Suspicion), salaries, cash.
+  // Payday already moved this money; only a difference (none in a normal game) is settled here.
   const income = monthIncome(state, owner, data);
   const salaries = f.gangMembers * data.gangMembers.salaryPerMonth;
-  const cash = f.cash + income.total - salaries;
+  const paid = f.payday ?? { income: 0, salaries: 0 };
+  const cash = f.cash + (income.total - paid.income) - (salaries - paid.salaries);
 
   // 5. Suspicion, then a raid at 100.
   const openBefore = openBusinessBlocks(state.town, owner, month, data);
@@ -103,6 +106,7 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
   const family: FamilyState = {
     ...f,
     cash,
+    payday: null,
     suspicion,
     trust,
     landValue,

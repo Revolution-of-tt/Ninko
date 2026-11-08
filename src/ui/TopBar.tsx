@@ -28,7 +28,6 @@ export default function TopBar({ state }: { state: GameState }) {
         <div className="stat">
           <span className="stat-label">Cash</span>
           <span className="stat-value">{v.cash}</span>
-          <span className="stat-note">{v.leftThisMonth}</span>
         </div>
         <div className="stat">
           <span className="stat-label">Net Worth</span>
