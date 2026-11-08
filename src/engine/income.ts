@@ -5,7 +5,7 @@ import type { BusinessId, GameData } from '../data';
 import { businessData, openBusinessBlocks } from './blockRules';
 import { demandMultiplier } from './demand';
 import type { GameState } from './state';
-import type { Owner } from './town';
+import type { Block, Owner } from './town';
 
 export interface BusinessIncome {
   blockId: string;
@@ -57,4 +57,35 @@ export function monthIncome(state: GameState, owner: Owner, data: GameData): Inc
   const subtotal = fees + rent + businesses.reduce((sum, b) => sum + b.amount, 0);
   const tm = trustMultiplier(family.trust, data);
   return { villageBlocks, fees, shopBlocks, rentPerShop, rent, businesses, subtotal, trustMultiplier: tm, total: subtotal * tm };
+}
+
+/**
+ * About how much a block earns a month, for the Block panel:
+ *  - a business: base income × bonus ×1.3 (if any) × Trust effect, at Normal demand
+ *    (demand can change by the time it opens, so Normal is the honest "about");
+ *  - a Village block: the fee at your current level × Trust effect;
+ *  - Shops: rent (halved while Suspicion is over the limit) × Trust effect.
+ */
+export function earningsEstimate(
+  state: GameState,
+  owner: Owner,
+  block: Block,
+  data: GameData,
+  businessType?: BusinessId,
+): number {
+  const f = state.families[owner];
+  const tm = trustMultiplier(f.trust, data);
+  if (businessType) {
+    const b = data.businesses.find((x) => x.id === businessType);
+    if (!b) return 0;
+    return b.incomePerMonth * (block.bonus ? data.bonusSpace.incomeMultiplier : 1) * tm;
+  }
+  if (block.zone === 'R') {
+    return (data.protectionFees.levels.find((l) => l.id === f.feeLevel)?.feePerBlock ?? 0) * tm;
+  }
+  if (block.zone === 'SHO') {
+    const unsafe = f.suspicion > data.shops.unsafeAboveSuspicion;
+    return data.shops.rentPerMonth * (unsafe ? data.shops.unsafeRentMultiplier : 1) * tm;
+  }
+  return 0;
 }

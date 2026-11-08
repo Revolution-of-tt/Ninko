@@ -1,13 +1,11 @@
 import { gameData } from '../../data';
 import { describeLogEntry, freeGangMembers, landBoomFactor, type GameState } from '../../engine';
-import { tileView } from '../view/tileView';
 import { demandName, percentText } from '../view/words';
 
-export default function OverviewTab({ state, selected }: { state: GameState; selected: string | null }) {
+export default function OverviewTab({ state }: { state: GameState }) {
   const you = state.families.player;
   const fee = gameData.protectionFees.levels.find((l) => l.id === you.feeLevel)?.name;
   const log = you.thisMonth.log.map((e) => describeLogEntry(e, gameData));
-  const block = selected ? state.town.blocks.find((b) => b.id === selected) : undefined;
   const rivalFirst = state.firstMover === 'rival' && !state.soloEconomy;
   const rivalLog = state.families.rival.thisMonth.log.map((e) => describeLogEntry(e, gameData));
   const boom = landBoomFactor(state, gameData) - 1;
@@ -40,11 +38,6 @@ export default function OverviewTab({ state, selected }: { state: GameState; sel
         <dt>Suspicion</dt>
         <dd>{Math.round(you.suspicion)}</dd>
       </dl>
-      {block && (
-        <p className="selected-line">
-          Selected: <strong>{block.id} · {tileView(block, state, gameData).title}</strong>
-        </p>
-      )}
       <p className="hint">Click any block on the map to buy it or build on it.</p>
     </div>
   );

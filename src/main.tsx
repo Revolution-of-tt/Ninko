@@ -5,6 +5,8 @@ import './ui/styles/base.css';
 import './ui/styles/layout.css';
 import './ui/styles/map.css';
 import './ui/styles/panel.css';
+import './ui/styles/screens.css';
+import './ui/styles/end.css';
 
 const root = createRoot(document.getElementById('root')!);
 

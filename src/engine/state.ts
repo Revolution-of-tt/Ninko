@@ -66,6 +66,8 @@ export interface GameState {
   soloEconomy: boolean;
   /** What happened last month, per family (null before the first month ends). */
   lastReports: Record<Owner, MonthReport> | null;
+  /** Every month's report so far, per family (for the End screen). */
+  history: Record<Owner, MonthReport[]>;
 }
 
 /**
@@ -135,6 +137,7 @@ export function createGame({ seed, data, town, demandMode = 'random', soloEconom
     blocksSold: 0,
     soloEconomy,
     lastReports: null,
+    history: { player: [], rival: [] },
   };
 }
 

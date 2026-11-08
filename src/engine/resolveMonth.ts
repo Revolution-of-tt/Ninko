@@ -1,28 +1,59 @@
 // End of month: steps 2–8 of the month order (docs/build-plan.md M3), for both families.
 // Step 1 (paying for this month's moves) already happened when each move was made.
 
-import type { GameData } from '../data';
+import type { BusinessId, GameData } from '../data';
 import type { LogEntry } from './actionLog';
 import { businessData, businessSuspicion, openBusinessBlocks } from './blockRules';
 import { clamp } from './clamp';
-import { rollDemand } from './demand';
+import { rollDemand, type DemandLevel } from './demand';
 import { monthIncome, type IncomeBreakdown } from './income';
 import { createRng } from './random';
 import { applyRaid, type RaidResult } from './raid';
 import { emptyThisMonth, netWorth, type FamilyState, type GameState, type LossReason } from './state';
-import type { Owner, Town } from './town';
+import type { Block, Owner, Town } from './town';
+
+export interface SuspicionParts {
+  /** Suspicion per business type from open businesses (watched ×1.5 included). */
+  businesses: { type: BusinessId; amount: number }[];
+  cooling: number;
+  bribes: number;
+}
 
 export interface MonthReport {
   month: number;
+  demand: DemandLevel;
   /** The family's moves that month (the Street Report shows the rival's). */
   log: LogEntry[];
   spent: number;
   income: IncomeBreakdown;
+  gangMembers: number;
   salaries: number;
   suspicionGain: number;
+  suspicionParts: SuspicionParts;
+  suspicionBefore: number;
+  suspicionAfter: number;
   raid: RaidResult | null;
   trustChange: number;
+  trustBefore: number;
+  trustAfter: number;
+  landBefore: number;
+  landAfter: number;
+  landBought: number;
+  cashAfter: number;
   netWorth: number;
+}
+
+function suspicionParts(open: Block[], bribes: number, data: GameData): SuspicionParts {
+  const byType = new Map<BusinessId, number>();
+  for (const b of open) {
+    const type = b.business!.type;
+    byType.set(type, (byType.get(type) ?? 0) + businessSuspicion(b, data));
+  }
+  return {
+    businesses: [...byType].map(([type, amount]) => ({ type, amount })),
+    cooling: -data.suspicion.cooldownPerMonth,
+    bribes: -bribes * data.bribe.suspicionRemoved,
+  };
 }
 
 function checkLoss(f: FamilyState, town: Town, owner: Owner, data: GameData): LossReason | null {
@@ -42,8 +73,8 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
   const cash = f.cash + income.total - salaries;
 
   // 5. Suspicion, then a raid at 100.
-  const suspicionGain = openBusinessBlocks(state.town, owner, month, data)
-    .reduce((sum, b) => sum + businessSuspicion(b, data), 0);
+  const openBefore = openBusinessBlocks(state.town, owner, month, data);
+  const suspicionGain = openBefore.reduce((sum, b) => sum + businessSuspicion(b, data), 0);
   let suspicion = clamp(
     f.suspicion + suspicionGain - data.suspicion.cooldownPerMonth - f.thisMonth.bribes * data.bribe.suspicionRemoved,
     0,
@@ -84,13 +115,24 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
 
   const report: MonthReport = {
     month,
+    demand: state.demand,
     log: f.thisMonth.log,
     spent: f.thisMonth.spent,
     income,
+    gangMembers: f.gangMembers,
     salaries,
     suspicionGain,
+    suspicionParts: suspicionParts(openBefore, f.thisMonth.bribes, data),
+    suspicionBefore: f.suspicion,
+    suspicionAfter: suspicion,
     raid,
     trustChange,
+    trustBefore: f.trust,
+    trustAfter: trust,
+    landBefore: f.landValue,
+    landAfter: landValue,
+    landBought: f.thisMonth.landBought,
+    cashAfter: cash,
     netWorth: netWorth(family),
   };
   return { town, family, report };
@@ -119,5 +161,9 @@ export function resolveMonth(state: GameState, data: GameData): GameState {
     rngState: rng.getState(),
     families: { player: player.family, rival: rival.family },
     lastReports: { player: player.report, rival: rival.report },
+    history: {
+      player: [...state.history.player, player.report],
+      rival: [...state.history.rival, rival.report],
+    },
   };
 }

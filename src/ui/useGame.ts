@@ -1,10 +1,15 @@
-// Holds the game state for the screens and calls the engine. No game rules here.
+// Holds the game state and which screen is showing, and calls the engine. No game rules here.
+// Flow (screens.md): Title → coin flip → Street Report → Main (Block panel) → End month →
+// Month Report → next Street Report … → End screen → Play again → Title.
 
-import { useCallback, useState } from 'react';
-import type { FeeLevelId } from '../data';
+import { useState } from 'react';
+import type { BusinessId, FeeLevelId } from '../data';
 import { gameData } from '../data';
 import {
   bribeAction,
+  buildAction,
+  buyAndBuildAction,
+  buyBlockAction,
   endMonth as engineEndMonth,
   newGame,
   recruitAction,
@@ -13,52 +18,87 @@ import {
   type GameState,
 } from '../engine';
 
+export type Screen = 'title' | 'coinflip' | 'street' | 'main' | 'monthReport' | 'end';
+
 /** ?seed=123 in the address gives a fixed game (for testing); otherwise a new one each time. */
-function startSeed(): number {
-  const fromUrl = Number(new URLSearchParams(window.location.search).get('seed'));
-  return Number.isFinite(fromUrl) && fromUrl > 0 ? fromUrl : Date.now() % 2147483647;
+function seedFromUrl(): number | null {
+  const n = Number(new URLSearchParams(window.location.search).get('seed'));
+  return Number.isFinite(n) && n > 0 ? n : null;
 }
 
+// The Block panel always offers to hire missing gang members; the button shows the cost first.
+const HIRE = { hireMissing: true };
+
 export interface GameApi {
+  screen: Screen;
   state: GameState;
   error: string | null;
   selected: string | null;
   select: (blockId: string | null) => void;
+  startNewGame: () => void;
+  showStreetReport: () => void;
+  startPlanning: () => void;
   recruit: (count: number) => void;
   setFee: (level: FeeLevelId) => void;
   bribe: () => void;
+  buy: (blockId: string) => void;
+  build: (blockId: string, type: BusinessId) => void;
+  buyAndBuild: (blockId: string, type: BusinessId) => void;
   endMonth: () => void;
+  nextMonth: () => void;
+  playAgain: () => void;
 }
 
 export function useGame(): GameApi {
-  const [state, setState] = useState<GameState>(() => newGame({ seed: startSeed(), data: gameData }));
+  const [screen, setScreen] = useState<Screen>('title');
+  const [state, setState] = useState<GameState>(() => newGame({ seed: seedFromUrl() ?? 1, data: gameData }));
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [played, setPlayed] = useState(0);
 
-  const apply = useCallback(
-    (run: (s: GameState) => ActionResult) => {
-      const result = run(state);
-      if (result.ok) {
-        setState(result.state);
-        setError(null);
-      } else {
-        setError(result.error);
-      }
-    },
-    [state],
-  );
+  const apply = (run: (s: GameState) => ActionResult) => {
+    const result = run(state);
+    if (result.ok) {
+      setState(result.state);
+      setError(null);
+    } else {
+      setError(result.error);
+    }
+  };
 
   return {
+    screen,
     state,
     error,
     selected,
-    select: setSelected,
+    select: (id) => {
+      setSelected(id);
+      setError(null);
+    },
+    startNewGame: () => {
+      // A fixed ?seed= is used for the first game only; Play again gets a fresh town.
+      const seed = played === 0 && seedFromUrl() ? seedFromUrl()! : Date.now() % 2147483647;
+      setState(newGame({ seed, data: gameData }));
+      setPlayed(played + 1);
+      setSelected(null);
+      setError(null);
+      setScreen('coinflip');
+    },
+    showStreetReport: () => setScreen('street'),
+    startPlanning: () => setScreen('main'),
     recruit: (count) => apply((s) => recruitAction(s, 'player', count, gameData)),
     setFee: (level) => apply((s) => setFeeLevelAction(s, 'player', level, gameData)),
     bribe: () => apply((s) => bribeAction(s, 'player', gameData)),
+    buy: (id) => apply((s) => buyBlockAction(s, 'player', id, gameData, HIRE)),
+    build: (id, type) => apply((s) => buildAction(s, 'player', id, type, gameData, HIRE)),
+    buyAndBuild: (id, type) => apply((s) => buyAndBuildAction(s, 'player', id, type, gameData, HIRE)),
     endMonth: () => {
       setState(engineEndMonth(state, gameData));
+      setSelected(null);
       setError(null);
+      setScreen('monthReport');
     },
+    nextMonth: () => setScreen(state.over ? 'end' : 'street'),
+    playAgain: () => setScreen('title'),
   };
 }

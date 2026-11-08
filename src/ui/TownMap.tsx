@@ -61,7 +61,10 @@ interface Props {
 export default function TownMap({ state, selected, onSelect }: Props) {
   return (
     <section className="map-area">
-      <div className="town-grid" style={{ gridTemplateColumns: `repeat(${state.town.width}, 1fr)` }}>
+      <div
+        className={`town-grid ${selected ? 'dimmed' : ''}`}
+        style={{ gridTemplateColumns: `repeat(${state.town.width}, 1fr)` }}
+      >
         {state.town.blocks.map((block) => (
           <Tile
             key={block.id}

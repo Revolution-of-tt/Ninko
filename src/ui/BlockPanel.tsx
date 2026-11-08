@@ -1,0 +1,98 @@
+import { useEffect, useState } from 'react';
+import { gameData, type BusinessId } from '../data';
+import { blockPanelView, buildPreview } from './view/blockPanelView';
+import type { GameApi } from './useGame';
+
+export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: string }) {
+  const { state } = game;
+  const v = blockPanelView(state, blockId, gameData);
+  const [choice, setChoice] = useState<BusinessId | null>(null);
+  useEffect(() => setChoice(null), [blockId]);
+
+  const confirm = choice ? buildPreview(state, blockId, choice, gameData) : null;
+  const canBuild = v.mode === 'buyBuild' || v.mode === 'build';
+
+  return (
+    <div className="block-panel">
+      <div className="block-panel-head">
+        <h2>{v.title}</h2>
+        <button className="close" aria-label="Close" onClick={() => game.select(null)}>
+          ×
+        </button>
+      </div>
+      {v.badges.map((b) => (
+        <p key={b.text} className={`badge-line ${b.kind}`}>
+          {b.text}
+        </p>
+      ))}
+
+      {v.mode === 'info' && (
+        <ul className="plain-list">
+          {v.info.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+      )}
+
+      {v.buy && (
+        <section>
+          <h3>1 · Buy the {v.mode === 'buy' ? 'block' : 'space'}</h3>
+          <dl className="facts">
+            <dt>Price</dt>
+            <dd>{v.buy.price}</dd>
+            <dt>Guards</dt>
+            <dd>{v.buy.guards}</dd>
+            {v.buy.earns && (
+              <>
+                <dt>Earns</dt>
+                <dd>{v.buy.earns}</dd>
+              </>
+            )}
+          </dl>
+          <button className="wide" disabled={!v.buy.preview.ok || state.over} onClick={() => game.buy(blockId)}>
+            {v.buy.label}
+          </button>
+          {!v.buy.preview.ok && <p className="muted small">{v.buy.preview.error}</p>}
+        </section>
+      )}
+
+      {canBuild && (
+        <section>
+          <h3>{v.mode === 'build' ? 'Build a business' : '2 · Build a business'}</h3>
+          <div className="business-rows" role="radiogroup">
+            {v.businesses.map((b) => (
+              <button
+                key={b.id}
+                role="radio"
+                aria-checked={choice === b.id}
+                className={`business-row ${choice === b.id ? 'chosen' : ''}`}
+                onClick={() => setChoice(b.id)}
+              >
+                <span className="row-top">
+                  <strong>{b.name}</strong>
+                  <span>{b.cost}</span>
+                </span>
+                <span className="row-facts">
+                  {b.perMonth} · {b.opens} · {b.gang}
+                </span>
+                <span className="row-facts muted">{b.suspicion}</span>
+              </button>
+            ))}
+          </div>
+          {confirm && (
+            <>
+              <button
+                className="confirm"
+                disabled={!confirm.preview.ok || state.over}
+                onClick={() => (v.mode === 'build' ? game.build(blockId, choice!) : game.buyAndBuild(blockId, choice!))}
+              >
+                {confirm.label}
+              </button>
+              {!confirm.preview.ok && <p className="muted small">{confirm.preview.error}</p>}
+            </>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

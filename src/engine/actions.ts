@@ -150,3 +150,23 @@ export function bribeAction(state: GameState, owner: Owner, data: GameData): Act
   if (state.families[owner].thisMonth.bribes >= data.bribe.maxPerMonth) return fail(err.alreadyBribed());
   return settle(state, orders.bribe(state, owner, data), owner, data, false);
 }
+
+export interface MovePreview {
+  ok: boolean;
+  error: string | null;
+  /** Everything the move costs now: land, building and any hiring. */
+  cost: number;
+  /** Gang members the move would recruit (hire-missing option). */
+  hires: number;
+}
+
+/**
+ * What a move would do, for showing on a button before the player clicks.
+ * Pass the result of calling the action on `before`; nothing is changed.
+ */
+export function previewMove(before: GameState, owner: Owner, result: ActionResult): MovePreview {
+  if (!result.ok) return { ok: false, error: result.error, cost: 0, hires: 0 };
+  const a = before.families[owner].thisMonth;
+  const b = result.state.families[owner].thisMonth;
+  return { ok: true, error: null, cost: b.spent - a.spent, hires: b.recruited - a.recruited };
+}

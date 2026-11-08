@@ -170,3 +170,8 @@
 .key-landmark {
   background: var(--landmark);
 }
+
+/* Block panel open: dim every tile except the selected one */
+.town-grid.dimmed .tile:not(.selected) {
+  opacity: 0.4;
+}

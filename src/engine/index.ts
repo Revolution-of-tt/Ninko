@@ -11,7 +11,7 @@ export type { FamilyState, GameState, LossReason, NewGameOptions, ThisMonth } fr
 export { blockPrice, businessSuspicion, isOpen, landBoomFactor } from './blockRules';
 export { freeGangMembers, workingGangMembers } from './gangMembers';
 export { bribe, bribeCost, buyBlock, recruit, setFeeLevel, startBusiness } from './orders';
-export { monthIncome, trustMultiplier, type IncomeBreakdown } from './income';
+export { earningsEstimate, monthIncome, trustMultiplier, type IncomeBreakdown } from './income';
 export { applyRaid, pickRaidTarget, type RaidResult } from './raid';
 export { resolveMonth, type MonthReport } from './resolveMonth';
 export { formatYen } from './format';
@@ -24,10 +24,14 @@ export {
   buyBlockAction,
   recruitAction,
   setFeeLevelAction,
+  previewMove,
   type ActionResult,
   type HireOption,
+  type MovePreview,
 } from './actions';
 export { forecast, type Forecast } from './forecast';
 export { ruleBasedTurn, rivalTurn } from './rival';
 export { endMonth, newGame } from './turnFlow';
 export { checkInvariants } from './invariants';
+export { gameResult, type GameOutcome, type GameResult } from './gameResult';
+export type { SuspicionParts } from './resolveMonth';

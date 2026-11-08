@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { gameData as data } from '../../data';
+import {
+  bribeAction,
+  createGame,
+  endMonth,
+  newGame,
+  resolveMonth,
+  type FamilyState,
+  type GameState,
+} from '../../engine';
+import { editBlock, normalTestTown } from '../../engine/testSupport';
+import { markSpaces } from '../../engine/townFlags';
+import { blockPanelView, buildPreview } from './blockPanelView';
+import { endView } from './endView';
+import { monthReportView, streetReportView } from './reportsView';
+
+const game = (): GameState => ({
+  ...createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true }),
+  demand: 'busy',
+});
+const withFamily = (s: GameState, who: 'player' | 'rival', change: Partial<FamilyState>): GameState => ({
+  ...s,
+  families: { ...s.families, [who]: { ...s.families[who], ...change } },
+});
+
+describe('Street Report', () => {
+  it('shows demand, each business’s multiplier, police and townspeople', () => {
+    const v = streetReportView(withFamily(game(), 'player', { trust: 62, suspicion: 18 }), data);
+    expect(v.demandBanner).toBe('▲ Busy');
+    expect(v.businessCards.map((c) => c.multiplier)).toEqual(['×1.1', '×1.15', '×1.3', '×1.4', '×1.6']);
+    expect(v.police).toBe('Suspicion 18');
+    expect(v.policeWarning).toBe(false);
+    expect(v.townspeople).toBe('Trust 62 · +4.8% income');
+    expect(v.rivalTitle).toBe('Rival last month');
+    expect(v.rivalLines).toEqual(['Nothing yet.']);
+  });
+
+  it('warns at Suspicion 80', () => {
+    expect(streetReportView(withFamily(game(), 'player', { suspicion: 80 }), data).policeWarning).toBe(true);
+  });
+
+  it('when the rival moves first: "Rival this month" and its moves', () => {
+    let seed = 1;
+    while (createGame({ seed, data }).firstMover !== 'rival') seed++;
+    const v = streetReportView(newGame({ seed, data }), data);
+    expect(v.rivalTitle).toBe('Rival this month');
+    expect(v.turnOrder).toBe('Rival picks first');
+    expect(v.rivalLines[0]).toMatch(/^Bought /);
+    expect(v.landBoom).toMatch(/^Land boom: prices \+\d/);
+  });
+});
+
+describe('Month Report', () => {
+  it('breaks down income, salaries, net and why Suspicion changed', () => {
+    let s = editBlock(game(), 'A2', { owner: 'player', business: { type: 'bar', startedMonth: 1 } });
+    s = withFamily({ ...s, month: 3, demand: 'normal' }, 'player', { suspicion: 40 });
+    const paid = bribeAction(s, 'player', data);
+    if (!paid.ok) throw new Error(paid.error);
+    const v = monthReportView(resolveMonth(paid.state, data).lastReports!.player, data);
+    expect(v.title).toBe('Month 3 results');
+    expect(v.monthsLeft).toBe('9 months left');
+    expect(v.incomeLines[0]).toEqual({ label: 'Protection fees', value: '¥800', note: '2 Village blocks' });
+    expect(v.incomeLines[1]).toMatchObject({ label: 'Bar (A2)', value: '¥1,600', note: 'Normal ×1' });
+    expect(v.income).toBe('¥2,400');
+    expect(v.salaries).toEqual({ label: 'Salaries', value: '−¥600', note: '6 gang members' });
+    expect(v.net).toBe('¥1,800');
+    expect(v.suspicion).toBe('Suspicion 40 → 13');
+    expect(v.suspicionWhy).toBe('−5 cooling · +3 bar · −25 bribe');
+    expect(v.raid).toBeNull();
+  });
+});
+
+describe('Block panel', () => {
+  it('a free bonus Empty space: buy + build with the wireframe’s ¥5,500', () => {
+    let s = editBlock(game(), 'D3', { zone: 'SHR' });
+    s = withFamily({ ...s, town: markSpaces(s.town) }, 'player', { gangMembers: 7 });
+    const v = blockPanelView(s, 'D2', data);
+    expect(v.title).toBe('D2 · Empty space');
+    expect(v.badges).toEqual([{ kind: 'bonus', text: 'Bonus · next to the Shrine · ×1.3 income' }]);
+    expect(v.mode).toBe('buyBuild');
+    expect(v.buy).toMatchObject({ price: '¥1,500', guards: '1 gang member', label: 'Buy · ¥1,500' });
+    expect(v.businesses.find((b) => b.id === 'bar')).toMatchObject({ perMonth: 'about ¥2,080 a month', opens: 'Opens in 1 month' });
+    expect(buildPreview(s, 'D2', 'bar', data).label).toBe('Buy + build Bar · ¥5,500');
+  });
+
+  it('spells out hiring on the button', () => {
+    const s = withFamily(game(), 'player', { gangMembers: 4 }); // 0 free
+    expect(buildPreview(s, 'A2', 'bar', data).label).toBe('Buy + build Bar · ¥5,600 (incl. 2 new gang members, ¥600)');
+  });
+
+  it('free Village: buy only, with what it earns', () => {
+    const v = blockPanelView(game(), 'D1', data);
+    expect(v.mode).toBe('buy');
+    expect(v.buy?.earns).toBe('about ¥400 a month');
+  });
+
+  it('your own Empty space: build only; other blocks: what’s there', () => {
+    const own = editBlock(game(), 'A2', { owner: 'player' });
+    expect(blockPanelView(own, 'A2', data).mode).toBe('build');
+    const rival = blockPanelView(game(), 'A5', data);
+    expect(rival.mode).toBe('info');
+    expect(rival.info).toEqual(['Owner: The rival’s', 'Guards: 1 gang member']);
+  });
+});
+
+describe('End screen', () => {
+  it('shows the headline, bars for every month and the comparison table', () => {
+    let s = newGame({ seed: 3, data });
+    while (!s.over) s = endMonth(s, data);
+    const v = endView(s, data);
+    expect(v.label).toBe('YEAR END · MONTH 12');
+    expect(['You win', 'Rival wins', 'Draw']).toContain(v.headline);
+    expect(v.bars).toHaveLength(12);
+    expect(v.table.map((r) => r.label)).toEqual([
+      'Net Worth', 'Trust', 'Suspicion', 'Businesses', 'Gang members (working/total)', 'Police raids',
+    ]);
+    expect(v.months).toHaveLength(12);
+  });
+
+  it('an early loss says why', () => {
+    const s = { ...withFamily(game(), 'player', { lost: 'trust' }), over: true, month: 5 };
+    expect(endView(s, data)).toMatchObject({ label: 'GAME OVER · MONTH 4', headline: 'The town turned on you', outcome: 'lose' });
+    const r = { ...withFamily(game(), 'rival', { lost: 'bankrupt' }), over: true, month: 7 };
+    expect(endView(r, data)).toMatchObject({ headline: 'You win', subline: 'The rival family went bankrupt.' });
+  });
+});

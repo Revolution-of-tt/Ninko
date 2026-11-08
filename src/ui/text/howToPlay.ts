@@ -1,0 +1,21 @@
+// "How to play" text (from GDD v1.9). Edit the wording freely; numbers come from the data file.
+
+import type { GameData } from '../../data';
+import { formatYen } from '../../engine';
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+export function howToPlay(data: GameData): string[] {
+  const lot = data.town.zones.find((z) => z.code === 'LOT');
+  return [
+    `You run a yakuza family in Hanabishi-chō for ${data.game.months} months. Finish richer (higher Net Worth) than the rival family, without making the townspeople suffer.`,
+    `Each month: read the Street Report (this month's demand), plan, then press End month. Income, salaries, Trust and Suspicion are worked out at the end of the month.`,
+    `Buy any free block on the map: pay its price and post its guards. Gang members cost ${formatYen(data.gangMembers.recruitCost)} to recruit and ${formatYen(data.gangMembers.salaryPerMonth)} a month each, working or free.`,
+    `Build businesses on your Empty spaces${lot ? ` (from ${formatYen(lot.price ?? 0)})` : ''}. Riskier businesses earn more but raise Suspicion and can hurt Trust. Spaces next to the Station or Shrine earn ×${data.bonusSpace.incomeMultiplier}.`,
+    `Village blocks pay protection fees. Higher fees earn more but lower Trust. Trust changes all your income by up to ±${pct(data.trust.incomeEffectAtExtremes)}.`,
+    `Suspicion cools by ${data.suspicion.cooldownPerMonth} a month. At ${data.suspicion.raidAt} the police raid you and take your most suspicious business. Bribes and restaurants help.`,
+    `Land boom: every block bought makes the remaining free blocks ${pct(data.land.priceRisePerBlockSold)} dearer. Buy early, but keep enough cash.`,
+    `A coin flip decides who picks first every month. The first mover starts with ${formatYen(data.turnOrder.firstMoverStartCash)} instead of ${formatYen(data.start.cash)}.`,
+    `You lose at once if your cash is below ¥0 at the end of a month, Trust reaches 0, or you lose your HQ.`,
+  ];
+}
