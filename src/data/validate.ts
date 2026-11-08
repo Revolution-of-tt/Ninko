@@ -128,6 +128,9 @@ export function validateGameData(raw: unknown): string[] {
   if (!isObj(raw)) return ['the file is not a JSON object'];
 
   if (typeof raw.version !== 'string') problems.push('version: should be text');
+  if (isObj(raw.start) && !FEE_LEVEL_IDS.includes(raw.start.feeLevel as never)) {
+    problems.push(`start.feeLevel: should be one of ${FEE_LEVEL_IDS.join(', ')}, found ${JSON.stringify(raw.start.feeLevel)}`);
+  }
   if (isObj(raw.turnOrder) && typeof raw.turnOrder.coinFlip !== 'boolean') {
     problems.push('turnOrder.coinFlip: should be true or false');
   }

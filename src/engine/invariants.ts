@@ -2,7 +2,6 @@
 // Used by the 100-game tests (M5) and the auto-play test (M9). Empty list = all good.
 
 import type { GameData } from '../data';
-import { forecast } from './forecast';
 import { workingGangMembers } from './gangMembers';
 import type { GameState } from './state';
 import type { Owner } from './town';
@@ -10,7 +9,7 @@ import type { Owner } from './town';
 const FAMILIES: Owner[] = ['player', 'rival'];
 
 /**
- * @param phase 'planning' = during or right after planning (month-end cash must be ≥ ¥0);
+ * @param phase 'planning' = during or right after planning;
  *              'resolved' = right after a month was resolved (cash ≥ ¥0 unless bankrupt).
  */
 export function checkInvariants(state: GameState, data: GameData, phase: 'planning' | 'resolved'): string[] {
@@ -27,13 +26,11 @@ export function checkInvariants(state: GameState, data: GameData, phase: 'planni
     if (f.thisMonth.bribes > data.bribe.maxPerMonth) say(owner, `${f.thisMonth.bribes} bribes this month`);
     if (!data.protectionFees.levels.some((l) => l.id === f.feeLevel)) say(owner, `unknown fee level ${f.feeLevel}`);
 
-    // A family that has already planned this month (e.g. a rival moving first, which plays right
-    // after the previous month ends) may be below ¥0 now; only its month-end cash must be ≥ ¥0.
+    // Cash: right after a month is worked out, cash below ¥0 means bankrupt. While planning
+    // (incl. a rival moving first, which plans right after the month ends) cash may dip below ¥0;
+    // the cash rule for moves is checked move by move (see actions.ts and the auto-play test),
+    // because a month can START with month-end cash below ¥0 (e.g. a Slow month).
     const planning = phase === 'planning' || f.thisMonth.log.length > 0;
-    if (planning && !state.over) {
-      const end = forecast(state, owner, data).cashAtMonthEnd;
-      if (end < -1e-6) say(owner, `month-end cash would be ${end.toFixed(2)}`);
-    }
     if (!planning && f.cash < 0 && f.lost !== 'bankrupt') say(owner, `cash ${f.cash} but not marked bankrupt`);
 
     const hqs = state.town.blocks.filter((b) => b.owner === owner && b.zone === 'HQ').length;

@@ -70,12 +70,6 @@ export interface GameState {
   history: Record<Owner, MonthReport[]>;
 }
 
-/**
- * Starting fee level for both families: Mid (decided by the designer, 2026-11-07).
- * Not in game-data.json yet; move it to start.feeLevel if the sheet gets that column.
- */
-const START_FEE_LEVEL: FeeLevelId = 'M';
-
 export function emptyThisMonth(): ThisMonth {
   return { landBought: 0, trustOnBuild: 0, bribes: 0, spent: 0, boughtBlocks: [], builtBlocks: [], recruited: 0, log: [] };
 }
@@ -90,7 +84,7 @@ function startFamily(town: Town, owner: Owner, cash: number, data: GameData): Fa
     trust: s.trust,
     suspicion: s.suspicion,
     gangMembers: s.gangMembers,
-    feeLevel: START_FEE_LEVEL,
+    feeLevel: s.feeLevel,
     bribesSoFar: 0,
     landValue: s.hqValue + villages * villagePrice,
     businessValue: 0,

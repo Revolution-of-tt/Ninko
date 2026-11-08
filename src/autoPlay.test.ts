@@ -1,0 +1,197 @@
+// M9 auto-play: 100 full games with random moves (legal and illegal) under the real rules
+// (coin flip, rival, land boom, random demand). Checks for crashes, impossible states,
+// broken numbers, and that every screen's text helper copes with every state.
+
+import { describe, expect, it } from 'vitest';
+import { BUSINESS_IDS, FEE_LEVEL_IDS, gameData as data, type BusinessId, type FeeLevelId } from './data';
+import {
+  bribeAction,
+  buildAction,
+  buyAndBuildAction,
+  buyBlockAction,
+  checkInvariants,
+  createRng,
+  endMonthSteps,
+  forecast,
+  gameResult,
+  netWorth,
+  newGame,
+  recruitAction,
+  setFeeLevelAction,
+  type ActionResult,
+  type GameState,
+  type Rng,
+} from './engine';
+import { streetLifeSettings } from './ui/animationSettings';
+import { blockPanelView, buildPreview } from './ui/view/blockPanelView';
+import { coinFlipView } from './ui/view/coinFlipView';
+import { endView } from './ui/view/endView';
+import { monthReportView, streetReportView } from './ui/view/reportsView';
+import { streetLifePlan } from './ui/view/streetLifeView';
+import { tileView } from './ui/view/tileView';
+import { topBarView } from './ui/view/topBarView';
+
+const GAMES = 100;
+
+interface Tally {
+  problems: string[];
+  movesTried: number;
+  movesDone: number;
+  refusals: Map<string, number>;
+  endings: Map<string, number>;
+  raids: number;
+  playerNW: number[];
+  rivalNW: number[];
+  /** Months that began with the player's month-end cash already below ¥0. */
+  startedBelowZero: Set<string>;
+}
+
+/** Every number in both families must be a real, finite number. */
+function brokenNumbers(s: GameState): string[] {
+  const out: string[] = [];
+  for (const who of ['player', 'rival'] as const) {
+    const f = s.families[who];
+    for (const [k, v] of Object.entries(f)) {
+      if (typeof v === 'number' && !Number.isFinite(v)) out.push(`${who}.${k} = ${v}`);
+    }
+    if (!Number.isFinite(forecast(s, who, data).cashAtMonthEnd)) out.push(`${who} forecast is not a number`);
+  }
+  return out;
+}
+
+/** One random move: any block, any business, any amount — often illegal on purpose. */
+function randomMove(s: GameState, rng: Rng): ActionResult {
+  const blocks = s.town.blocks;
+  const block = blocks[rng.int(blocks.length)].id;
+  const business: BusinessId = BUSINESS_IDS[rng.int(BUSINESS_IDS.length)];
+  const hire = { hireMissing: rng.next() < 0.6 };
+  switch (rng.int(7)) {
+    case 0:
+      return buyBlockAction(s, 'player', block, data, hire);
+    case 1:
+      return buildAction(s, 'player', block, business, data, hire);
+    case 2:
+      return buyAndBuildAction(s, 'player', block, business, data, hire);
+    case 3:
+      return recruitAction(s, 'player', rng.int(4), data); // 0 is illegal on purpose
+    case 4: {
+      const level = (rng.next() < 0.1 ? 'X' : FEE_LEVEL_IDS[rng.int(3)]) as FeeLevelId;
+      return setFeeLevelAction(s, 'player', level, data);
+    }
+    case 5:
+      return bribeAction(s, 'player', data);
+    default: {
+      // Prefer a sensible move now and then: buy + build on a free Empty space.
+      const free = blocks.filter((b) => b.owner === null && b.zone === 'LOT');
+      if (free.length === 0) return bribeAction(s, 'player', data);
+      return buyAndBuildAction(s, 'player', free[rng.int(free.length)].id, business, data, { hireMissing: true });
+    }
+  }
+}
+
+/** Run every screen's text helper on this state; any crash is a problem. */
+function screensCope(s: GameState, rng: Rng, t: Tally, where: string) {
+  try {
+    for (const b of s.town.blocks) tileView(b, s, data);
+    topBarView(s, data);
+    if (!s.over) {
+      streetReportView(s, data);
+      const b = s.town.blocks[rng.int(s.town.blocks.length)];
+      blockPanelView(s, b.id, data);
+      buildPreview(s, b.id, BUSINESS_IDS[rng.int(BUSINESS_IDS.length)], data);
+    }
+    if (s.lastReports) monthReportView(s.lastReports.player, data);
+  } catch (e) {
+    t.problems.push(`${where}: a screen crashed: ${(e as Error).message}`);
+  }
+}
+
+function playGame(seed: number, t: Tally) {
+  const rng = createRng(seed * 977 + 1);
+  let s = newGame({ seed, data });
+  coinFlipView(s, data);
+  const say = (msg: string) => t.problems.push(`game ${seed}, month ${s.month}: ${msg}`);
+
+  for (let guard = 0; guard < 50 && !s.over; guard++) {
+    const moves = rng.int(9); // 0–8 tries this month
+    for (let m = 0; m < moves; m++) {
+      const before = JSON.stringify(s);
+      t.movesTried++;
+      let r: ActionResult;
+      try {
+        r = randomMove(s, rng);
+      } catch (e) {
+        say(`a move crashed: ${(e as Error).message}`);
+        continue;
+      }
+      if (JSON.stringify(s) !== before) say('a move changed the old state in place');
+      if (!r.ok) {
+        const kind = r.error.split(':')[0].replace(/[A-H][1-5]/g, '…').replace(/"[^"]*"/g, '…');
+        t.refusals.set(kind, (t.refusals.get(kind) ?? 0) + 1);
+        continue;
+      }
+      t.movesDone++;
+      // Cash rule: an allowed move never leaves month-end cash below ¥0 AND worse than before.
+      // (A month can start below ¥0, e.g. in a Slow month; moves that help are still allowed.)
+      const endBefore = forecast(s, 'player', data).cashAtMonthEnd;
+      const endAfter = forecast(r.state, 'player', data).cashAtMonthEnd;
+      if (endAfter < -1e-6 && endAfter < endBefore - 1e-6) {
+        say(`an allowed move made month-end cash worse: ${endBefore.toFixed(0)} → ${endAfter.toFixed(0)}`);
+      }
+      if (endBefore < 0 && t.movesDone > 0) t.startedBelowZero.add(`${seed}-${s.month}`);
+      s = r.state;
+      for (const p of [...checkInvariants(s, data, 'planning'), ...brokenNumbers(s)]) say(p);
+    }
+
+    const steps = endMonthSteps(s, data);
+    s = steps.after;
+    for (const p of [...checkInvariants(s, data, 'resolved'), ...brokenNumbers(s)]) say(p);
+    if (s.lastReports?.player.raid) t.raids++;
+    try {
+      streetLifePlan(steps.beforeResults, s, streetLifeSettings);
+    } catch (e) {
+      say(`Street Life crashed: ${(e as Error).message}`);
+    }
+    screensCope(s, rng, t, `game ${seed}, month ${s.month}`);
+  }
+
+  const result = gameResult(s, data);
+  if (!s.over || !result) return say('the game never ended');
+  const months = s.history.player.length;
+  if (months !== result.month) say(`history has ${months} months but the game ended in month ${result.month}`);
+  if (!result.early && months !== data.game.months) say(`a full game should have ${data.game.months} months`);
+  endView(s, data);
+  const key = result.reason === 'netWorth' ? result.outcome : `${result.lostBy} ${result.reason}`;
+  t.endings.set(key, (t.endings.get(key) ?? 0) + 1);
+  t.playerNW.push(netWorth(s.families.player));
+  t.rivalNW.push(netWorth(s.families.rival));
+}
+
+describe(`auto-play: ${GAMES} games with random moves`, () => {
+  const t: Tally = { problems: [], movesTried: 0, movesDone: 0, refusals: new Map(), endings: new Map(), raids: 0, playerNW: [], rivalNW: [], startedBelowZero: new Set() };
+  for (let seed = 1; seed <= GAMES; seed++) playGame(seed, t);
+  const avg = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) / xs.length);
+
+  it('prints a summary', () => {
+    console.log(
+      [
+        `\n=== Auto-play: ${GAMES} games, random moves vs the rival ===`,
+        `Moves tried: ${t.movesTried} · done: ${t.movesDone} · refused: ${t.movesTried - t.movesDone}`,
+        `Refused because: ${[...t.refusals].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n})`).join(' · ')}`,
+        `Endings: ${[...t.endings].map(([k, n]) => `${k} ${n}`).join(' · ')}`,
+        `Avg Net Worth: random player ¥${avg(t.playerNW).toLocaleString('en-US')} · rival ¥${avg(t.rivalNW).toLocaleString('en-US')}`,
+        `Police raids on the random player: ${t.raids}`,
+        `Months where the player was already heading below ¥0 while planning: ${t.startedBelowZero.size}`,
+        `Problems found: ${t.problems.length}`,
+      ].join('\n'),
+    );
+  });
+
+  it('finds no crashes, impossible states or broken numbers', () => {
+    expect(t.problems.slice(0, 20)).toEqual([]);
+  });
+
+  it('every game ended properly', () => {
+    expect([...t.endings.values()].reduce((a, b) => a + b, 0)).toBe(GAMES);
+  });
+});

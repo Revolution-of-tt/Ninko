@@ -23,6 +23,8 @@ export interface StartSettings {
   villageBlocks: number;
   hqValue: number;
   hqGuards: number;
+  /** Protection fee level both families start with. */
+  feeLevel: FeeLevelId;
 }
 
 export interface GangMemberSettings {

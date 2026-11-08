@@ -12,7 +12,8 @@
     "suspicion": 10,
     "villageBlocks": 2,
     "hqValue": 5000,
-    "hqGuards": 2
+    "hqGuards": 2,
+    "feeLevel": "M"
   },
   "gangMembers": {
     "recruitCost": 300,

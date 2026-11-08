@@ -94,6 +94,12 @@ describe('the checker catches a broken file', () => {
     expect(problems).toContain('land.priceRisePerBlockSold: should be a number, found undefined');
   });
 
+  it('a missing or wrong starting fee level', () => {
+    const data = copy();
+    data.start.feeLevel = 'X';
+    expect(validateGameData(data)).toContain('start.feeLevel: should be one of L, M, H, found "X"');
+  });
+
   it('a missing section', () => {
     const data = copy();
     delete data.bribe;
