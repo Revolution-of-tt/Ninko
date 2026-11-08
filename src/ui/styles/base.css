@@ -9,6 +9,8 @@
   --select: #2457c5;
   --landmark: #e4e4e0;
   --bonus: #2e7d32;
+  --road: #dcd8cd;
+  --road-width: 15px;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   color: var(--text);
   background: var(--bg);

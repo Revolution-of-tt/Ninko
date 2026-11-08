@@ -1,14 +1,16 @@
 // Street Life animation layer, drawn over the map (M8). Visual only.
-// Dots on a <canvas>; income numbers are HTML with a CSS float-up animation.
+// Dots walk along the roads between tiles (see streetRoutes.ts) on a <canvas>;
+// income numbers are HTML with a CSS float-up animation.
 // Skip: the Skip button, a click anywhere on the map, or the Space / Esc key.
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { streetLifeSettings as S } from '../animationSettings';
 import type { StreetLifePlan } from '../view/streetLifeView';
+import { measureGrid, pixelPath, pointAlong, toPixels, type GridLayout } from './streetLayout';
 
 interface Props {
   plan: StreetLifePlan;
-  /** Town size in tiles, to turn grid units into pixels. */
+  /** Town size in tiles. */
   cols: number;
   rows: number;
   onDone: () => void;
@@ -18,12 +20,25 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 export default function StreetLife({ plan, cols, rows, onDone }: Props) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [layout, setLayout] = useState<GridLayout | null>(null);
   const still = reducedMotion();
   // Keep the latest callback without restarting the timer when it changes.
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
   const finish = () => doneRef.current();
+
+  // Measure the map grid (tiles and roads), and again if the window changes size.
+  useEffect(() => {
+    const grid = rootRef.current?.parentElement?.querySelector<HTMLElement>('.town-grid');
+    if (!grid) return;
+    const update = () => setLayout(measureGrid(grid, cols, rows));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [cols, rows]);
 
   // Finish by itself, or on Space / Esc.
   useEffect(() => {
@@ -42,61 +57,71 @@ export default function StreetLife({ plan, cols, rows, onDone }: Props) {
     };
   }, [plan, still]);
 
+  // Each dot's path in pixels, along the roads.
+  const paths = useMemo(
+    () => (layout ? plan.dots.map((d) => pixelPath(d, d.lane, S.laneSpread, layout)) : []),
+    [plan, layout],
+  );
+
   // Draw the walking dots.
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || still) return;
+    if (!canvas || still || !layout) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     let frame = 0;
     const start = performance.now();
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = layout.width * ratio;
+    canvas.height = layout.height * ratio;
 
     const draw = (now: number) => {
-      const ratio = window.devicePixelRatio || 1;
-      const { clientWidth: w, clientHeight: h } = canvas;
-      if (canvas.width !== w * ratio || canvas.height !== h * ratio) {
-        canvas.width = w * ratio;
-        canvas.height = h * ratio;
-      }
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ctx.clearRect(0, 0, w, h);
+      ctx.clearRect(0, 0, layout.width, layout.height);
       const t = (now - start) / 1000;
-      for (const d of plan.dots) {
+      plan.dots.forEach((d, i) => {
         const p = (t - d.delay) / d.walk;
-        if (p < 0 || p > 1) continue;
-        const e = ease(p);
-        const x = ((d.from.x + (d.to.x - d.from.x) * e) / cols) * w;
-        const y = ((d.from.y + (d.to.y - d.from.y) * e) / rows) * h;
-        ctx.globalAlpha = p > 0.85 ? (1 - p) / 0.15 : 1; // fade as it walks in
+        if (p < 0 || p > 1) return;
+        const { x, y } = pointAlong(paths[i], ease(p));
+        ctx.globalAlpha = p > 0.9 ? (1 - p) / 0.1 : 1; // fade as it steps inside
         ctx.fillStyle = S.customers[d.kind].color;
         ctx.beginPath();
         ctx.arc(x, y, S.dotRadius, 0, Math.PI * 2);
         ctx.fill();
-      }
+      });
       ctx.globalAlpha = 1;
       frame = requestAnimationFrame(draw);
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [plan, cols, rows, still]);
+  }, [plan, paths, layout, still]);
 
   return (
-    <div className="street-life" onClick={finish} role="presentation">
-      <canvas ref={canvasRef} className="street-life-canvas" aria-hidden="true" />
-      {plan.floats.map((f) => (
-        <span
-          key={f.blockId}
-          className={`float-number ${f.owner === 'player' ? 'mine' : 'theirs'} ${still ? 'still' : ''}`}
-          style={{
-            left: `${(f.at.x / cols) * 100}%`,
-            top: `${(f.at.y / rows) * 100}%`,
-            animationDelay: still ? undefined : `${f.showAt}s`,
-            animationDuration: `${S.floatSeconds}s`,
-          }}
-        >
-          {f.text}
-        </span>
-      ))}
+    <div ref={rootRef} className="street-life" onClick={finish} role="presentation">
+      <canvas
+        ref={canvasRef}
+        className="street-life-canvas"
+        style={layout ? { width: layout.width, height: layout.height } : undefined}
+        aria-hidden="true"
+      />
+      {layout &&
+        plan.floats.map((f) => {
+          const at = toPixels(f.at, layout);
+          return (
+            <span
+              key={f.blockId}
+              className={`float-number ${f.owner === 'player' ? 'mine' : 'theirs'} ${still ? 'still' : ''}`}
+              style={{
+                left: at.x,
+                top: at.y,
+                animationDelay: still ? undefined : `${f.showAt}s`,
+                animationDuration: `${S.floatSeconds}s`,
+              }}
+            >
+              {f.text}
+            </span>
+          );
+        })}
       <div className="street-life-key" aria-hidden="true">
         {Object.values(S.customers).map((c) => (
           <span key={c.label}>

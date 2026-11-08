@@ -1,24 +1,23 @@
 // Plans the Street Life animation for the month that just ended: which customer dots walk
-// from where to where and when, and which income numbers float up. It only READS the game.
-// Positions are in grid units (a tile's centre is col + 0.5, row + 0.5).
+// along which streets, when, and which income numbers float up. It only READS the game.
+// Positions are in street units (see streetRoutes.ts; a tile's centre is col + 0.5, row + 0.5).
 
 import { createRng, formatYen, type Block, type GameState, type Owner } from '../../engine';
 import type { CustomerKind, StreetLifeSettings } from '../animationSettings';
+import { routeLength, streetRoute, type Point, type Route } from './streetRoutes';
 
-export interface Point {
-  x: number;
-  y: number;
-}
+export type { Point } from './streetRoutes';
 
-export interface Dot {
+export interface Dot extends Route {
   kind: CustomerKind;
-  from: Point;
-  to: Point;
+  /** The block it walks out of and the block it walks into. */
+  source: string;
+  target: string;
   /** Seconds after the start when it sets off, and how long it walks. */
   delay: number;
   walk: number;
-  /** The block it walks into. */
-  target: string;
+  /** Which side of the road it walks on, from −1 to 1 (so dots don't overlap). */
+  lane: number;
 }
 
 export interface FloatingNumber {
@@ -38,6 +37,7 @@ export interface StreetLifePlan {
 }
 
 const centre = (b: Block): Point => ({ x: b.x + 0.5, y: b.y + 0.5 });
+const distance = (a: Block, b: Block) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 
 /** How many dots a business gets for its income this month. */
 export function dotsFor(amount: number, s: StreetLifeSettings): number {
@@ -46,34 +46,42 @@ export function dotsFor(amount: number, s: StreetLifeSettings): number {
 }
 
 /**
+ * Where a kind of customer can come from: the blocks whose zone sends that kind
+ * (settings.sources). If none is on the map, the scenery block or Station nearest the destination.
+ */
+export function sourcesFor(kind: CustomerKind, town: Block[], target: Block, s: StreetLifeSettings): Block[] {
+  const own = town.filter((b) => s.sources[b.zone]?.includes(kind));
+  if (own.length > 0) return own;
+  const fallback = town.filter((b) => s.fallbackSources.includes(b.zone));
+  if (fallback.length === 0) return [];
+  const best = Math.min(...fallback.map((b) => distance(b, target)));
+  return fallback.filter((b) => distance(b, target) === best);
+}
+
+/**
  * @param before the town just before the month was worked out (endMonthSteps().beforeResults)
  * @param after the state after End month (its lastReports hold this month's income)
  */
 export function streetLifePlan(before: GameState, after: GameState, s: StreetLifeSettings): StreetLifePlan {
   const rng = createRng(before.seed * 31 + before.month * 7919);
-  const sources = before.town.blocks.filter((b) => s.sources[b.zone]?.length);
-  const byId = new Map(before.town.blocks.map((b) => [b.id, b]));
+  const blocks = before.town.blocks;
+  const byId = new Map(blocks.map((b) => [b.id, b]));
+  const kinds = Object.keys(s.customers) as CustomerKind[];
   const dots: Dot[] = [];
   const floats: FloatingNumber[] = [];
-  const jitter = () => (rng.next() - 0.5) * 0.5;
 
   const walkInto = (target: Block, count: number): number => {
     let lastArrival = 0;
-    for (let i = 0; i < count && sources.length > 0; i++) {
-      const src = sources[rng.int(sources.length)];
-      const kinds = s.sources[src.zone];
+    for (let i = 0; i < count; i++) {
+      const kind = kinds[rng.int(kinds.length)];
+      const options = sourcesFor(kind, blocks, target, s);
+      if (options.length === 0) continue;
+      const src = options[rng.int(options.length)];
+      const route = streetRoute(src, target);
+      const speed = s.walkSpeed * (0.85 + rng.next() * 0.3);
+      const walk = Math.min(s.walkSeconds[1], Math.max(s.walkSeconds[0], routeLength(route.points) / speed));
       const delay = rng.next() * s.launchSeconds;
-      const walk = s.walkSeconds[0] + rng.next() * (s.walkSeconds[1] - s.walkSeconds[0]);
-      const from = centre(src);
-      const to = centre(target);
-      dots.push({
-        kind: kinds[rng.int(kinds.length)],
-        from: { x: from.x + jitter(), y: from.y + jitter() },
-        to: { x: to.x + jitter() * 0.6, y: to.y + jitter() * 0.6 },
-        delay,
-        walk,
-        target: target.id,
-      });
+      dots.push({ ...route, kind, source: src.id, target: target.id, delay, walk, lane: rng.next() * 2 - 1 });
       lastArrival = Math.max(lastArrival, delay + walk);
     }
     return lastArrival;
@@ -89,7 +97,7 @@ export function streetLifePlan(before: GameState, after: GameState, s: StreetLif
   }
 
   // The shopping street: a few dots into every Shops block. Visual only.
-  for (const shop of before.town.blocks.filter((b) => b.zone === 'SHO')) {
+  for (const shop of blocks.filter((b) => b.zone === 'SHO')) {
     walkInto(shop, s.shopDots[0] + rng.int(s.shopDots[1] - s.shopDots[0] + 1));
   }
 

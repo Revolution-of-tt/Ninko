@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { gameData as data } from '../../data';
 import { createGame, endMonth, endMonthSteps, newGame, type GameState } from '../../engine';
 import { streetLifeSettings as settings } from '../animationSettings';
-import { dotsFor, streetLifePlan } from './streetLifeView';
+import { dotsFor, sourcesFor, streetLifePlan } from './streetLifeView';
 
 /** A game a few months in, so both families have open businesses. */
 function midGame(seed: number): GameState {
@@ -37,15 +37,55 @@ describe('Street Life plan', () => {
     }
   });
 
-  it('dots start only at the Station, Shrine and scenery, as that source’s customers', () => {
+  it('each kind of customer comes from its own source block', () => {
     const { beforeResults, after } = endMonthSteps(midGame(5), data);
     const plan = streetLifePlan(beforeResults, after, settings);
     expect(plan.dots.length).toBeGreaterThan(0);
     for (const d of plan.dots) {
-      const src = beforeResults.town.blocks.find(
-        (b) => Math.abs(b.x + 0.5 - d.from.x) <= 0.25 && Math.abs(b.y + 0.5 - d.from.y) <= 0.25,
-      )!;
+      const src = beforeResults.town.blocks.find((b) => b.id === d.source)!;
       expect(settings.sources[src.zone]).toContain(d.kind);
+    }
+  });
+
+  it('dots walk only along streets: out of the source’s side, along road lines, into the destination’s side', () => {
+    const { beforeResults, after } = endMonthSteps(midGame(8), data);
+    const plan = streetLifePlan(beforeResults, after, settings);
+    const block = (id: string) => beforeResults.town.blocks.find((b) => b.id === id)!;
+    const inside = (p: { x: number; y: number }, id: string) => {
+      const b = block(id);
+      return p.x > b.x && p.x < b.x + 1 && p.y > b.y && p.y < b.y + 1;
+    };
+    for (const d of plan.dots) {
+      const pts = d.points;
+      // Every segment runs along a road line (a whole-number x or y), so it never crosses a tile.
+      for (let i = 1; i < pts.length; i++) {
+        const [a, b] = [pts[i - 1], pts[i]];
+        const onVerticalRoad = a.x === b.x && Number.isInteger(a.x);
+        const onHorizontalRoad = a.y === b.y && Number.isInteger(a.y);
+        const nothing = a.x === b.x && a.y === b.y;
+        expect(onVerticalRoad || onHorizontalRoad || nothing).toBe(true);
+      }
+      // It starts right beside the source and ends right beside the destination.
+      const first = pts[0];
+      const last = pts[pts.length - 1];
+      expect(inside({ x: first.x + d.startInto.x * 0.5, y: first.y + d.startInto.y * 0.5 }, d.source)).toBe(true);
+      expect(inside({ x: last.x + d.endInto.x * 0.5, y: last.y + d.endInto.y * 0.5 }, d.target)).toBe(true);
+    }
+  });
+
+  it('a missing source is replaced by the nearest scenery block or Station', () => {
+    const s = midGame(9);
+    const factory = s.town.blocks.find((b) => b.zone === 'FAC')!;
+    const noFactory = { ...s, town: { ...s.town, blocks: s.town.blocks.map((b) => (b.id === factory.id ? { ...b, zone: 'LOT' as const } : b)) } };
+    const target = noFactory.town.blocks.find((b) => b.zone === 'SHO')!;
+    const options = sourcesFor('workers', noFactory.town.blocks, target, settings);
+    const candidates = noFactory.town.blocks.filter((b) => settings.fallbackSources.includes(b.zone));
+    const dist = (b: { x: number; y: number }) => Math.abs(b.x - target.x) + Math.abs(b.y - target.y);
+    const nearest = Math.min(...candidates.map(dist));
+    expect(options.length).toBeGreaterThan(0);
+    for (const o of options) {
+      expect(settings.fallbackSources).toContain(o.zone);
+      expect(dist(o)).toBe(nearest);
     }
   });
 

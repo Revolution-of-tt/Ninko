@@ -5,10 +5,14 @@
   min-width: 0;
 }
 
+/* The gaps between tiles are the town's streets (Street Life dots walk along them). */
 .town-grid {
   display: grid;
-  grid-auto-rows: minmax(104px, 1fr);
-  gap: 6px;
+  grid-auto-rows: minmax(92px, 1fr);
+  gap: var(--road-width);
+  padding: var(--road-width);
+  background: var(--road);
+  border-radius: 10px;
   flex: 1;
 }
 
