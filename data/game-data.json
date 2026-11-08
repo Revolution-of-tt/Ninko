@@ -1,6 +1,6 @@
 {
-  "_about": "Ninkyō Stage 1 game data. Exported from Ninkyo_Numbers_v4_2026-11-07.xlsx (GDD v1.7). Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
-  "version": "v4-2026-11-07",
+  "_about": "Ninkyō Stage 1 game data. Exported from Ninkyo_Numbers_v6_2026-11-07.xlsx (GDD v1.8). Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
+  "version": "v6-2026-11-07",
   "game": {
     "months": 12,
     "currency": "¥"
@@ -274,8 +274,8 @@
     ]
   },
   "rival": {
-    "note": "Generic rule-based rival. Same start and rules as the player. Runs the list top-down each month, up to maxActionsPerMonth actions.",
-    "maxActionsPerMonth": 2,
+    "note": "Generic rule-based rival. Same start and rules as the player. No limit on actions per month: after each action it re-reads the list from the top and keeps going while it can afford moves and keep its reserve. maxActionsPerMonth is a difficulty knob (99 = no limit).",
+    "maxActionsPerMonth": 99,
     "rules": [
       {
         "priority": 1,

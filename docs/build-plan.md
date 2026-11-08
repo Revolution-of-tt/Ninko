@@ -53,7 +53,7 @@ Month order (this is how the sheet calculates; match it):
 **Goal:** the rival plays its own turn by the rules in the data file.
 **You'll see:** in 100 seeded games the rival never breaks a rule, never goes bankrupt, and its final Net Worth is in the same range as a reasonable player.
 
-> Milestone M5: implement the rival family in src/engine following rival.rules in game-data.json (same start and rules as the player, up to maxActionsPerMonth actions). It must keep a cash reserve and never break a rule. Add a test that runs 100 seeded games with a simple bot player and reports the rival's average Net Worth, bankruptcies (must be 0) and rule violations (must be 0). Plan first.
+> Milestone M5: implement the rival family in src/engine following rival.rules in game-data.json (same start and rules as the player, no limit on actions per month; maxActionsPerMonth = 99 is only a difficulty knob). See GDD v1.8 §10 for what counts as an action, the reserve and the block order. It must keep a cash reserve and never break a rule. Add a test that runs 100 seeded games with a simple bot player and reports the rival's average Net Worth, bankruptcies (must be 0) and rule violations (must be 0). Plan first.
 
 ## M6 · Main screen
 **Goal:** the Main screen from docs/screens.md, connected to the engine.
