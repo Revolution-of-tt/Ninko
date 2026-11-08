@@ -9,7 +9,7 @@ We are building **Stage 1: the first playable build** with placeholder visuals. 
 
 ## Sources of truth (in this order)
 1. `data/game-data.json` — **every number** in the game. Exported from the designer's numbers sheet.
-2. `docs/GDD_v1.8.md` — the rules (current version). Sections 4–10, 13 and 14 matter for Stage 1. Older GDD files in docs/ are history only.
+2. `docs/GDD_v1.9.md` — the rules (current version). Sections 4–10, 13 and 14 matter for Stage 1. Older GDD files in docs/ are history only.
 3. `docs/Stage1_Definition_of_Done.md` — the checklist that decides when Stage 1 is finished.
 4. `docs/screens.md` — layout and flow of the 6 screens.
 5. `docs/build-plan.md` — milestones, in order. Work on one milestone at a time.
@@ -35,11 +35,12 @@ Village (not homes) · Shops · Empty space (not lot) · HQ · Station · Shrine
 
 ## Key rules (summary — the GDD wins if different)
 - Turn = 1 month, 12 months. Phases: Street Report → Plan → Street Life animation → rival turn → Month Report.
-- Taking any block = pay its price + assign its guards. Buy any number of free blocks anywhere, cash permitting.
+- Taking any block = pay its price + assign its guards. Buy any number of free blocks anywhere, cash permitting. **Land boom:** every block bought by either family multiplies remaining free block prices by (1 + `land.priceRisePerBlockSold`).
+- **Turn order:** a coin flip at game start decides who moves first every month; the first mover starts with `turnOrder.firstMoverStartCash`. Run `npm run balance` after any rule or number change and report the first-mover win %.
 - A business's gang members also guard its block. Members are hired from the month construction starts.
 - Demand: **one town roll per month** (Slow 25% / Normal 50% / Busy 25%) shared by everyone; each business type uses its own multiplier. Shown before planning.
 - Trust changes all income by up to ±20%. Fees are one level for all Village blocks.
-- Lose instantly: cash below ¥0, Trust 0, or HQ lost. Suspicion 100 = raid (lose the most suspicious business, Suspicion → 50).
+- Lose instantly: month-end cash below ¥0, Trust 0, or HQ lost. Suspicion 100 = raid (lose the most suspicious business, Suspicion → 50); warn from `suspicion.warnAt`. The watched-space ×1.5 applies only to Suspicion going up.
 - Rival: same start, same rules, follows `rival.rules` in the data file, **no limit on actions per month** (keeps its reserve). Rival cash is hidden from the player.
 
 ## How to work with me (the designer, Tata — new to coding)

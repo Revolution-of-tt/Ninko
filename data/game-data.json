@@ -1,6 +1,6 @@
 {
-  "_about": "Ninkyō Stage 1 game data. Exported from Ninkyo_Numbers_v6_2026-11-07.xlsx (GDD v1.8). Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
-  "version": "v6-2026-11-07",
+  "_about": "Ninkyō Stage 1 game data. Exported from Ninkyo_Numbers_v7_2026-11-07.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
+  "version": "v7-2026-11-07",
   "game": {
     "months": 12,
     "currency": "¥"
@@ -35,7 +35,7 @@
   "watchedSpace": {
     "suspicionMultiplier": 1.5,
     "priceMultiplier": 0.7,
-    "rule": "Empty space within 1 block (incl. diagonal) of the Police box"
+    "rule": "Empty space within 1 block (incl. diagonal) of the Police box. The multiplier applies only to Suspicion going up."
   },
   "suspicion": {
     "cooldownPerMonth": 5,
@@ -58,7 +58,14 @@
   },
   "land": {
     "valueGrowthPerMonth": 0.02,
-    "businessValueShareOfBuildCost": 0.7
+    "businessValueShareOfBuildCost": 0.7,
+    "priceRisePerBlockSold": 0.05,
+    "priceRiseRule": "Each block bought by either family multiplies the price of every remaining free block by (1 + priceRisePerBlockSold). Starting blocks don't count."
+  },
+  "turnOrder": {
+    "coinFlip": true,
+    "firstMoverStartCash": 9350,
+    "rule": "A coin flip at the start decides who moves first every month for the whole game. The first mover starts with firstMoverStartCash; the other family starts with start.cash."
   },
   "shops": {
     "rentPerMonth": 900,
@@ -69,8 +76,6 @@
     "width": 8,
     "height": 5,
     "random": true,
-    "minBonusSpaces": 4,
-    "minHqDistance": 2,
     "zones": [
       {
         "code": "R",
@@ -174,6 +179,8 @@
       }
     ],
     "startOwnership": "Each family: HQ + 2 Village blocks, placed at random",
+    "minBonusSpaces": 4,
+    "minHqDistance": 2,
     "suggestedGuarantees": [
       "At least 4 bonus spaces",
       "HQs not next to each other"

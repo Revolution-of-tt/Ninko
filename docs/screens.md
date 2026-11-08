@@ -14,6 +14,7 @@ The wireframes live on a private design canvas ("Ninkyō Stage 1 Wireframes"). S
 Title → **Street Report** (start of month) → **Main screen** (plan; click blocks → **Block panel**) → End month → *Street Life animation* → **Month Report** → next month's Street Report … → after month 12 → **End screen** → Play again → Title.
 
 ## 1. Title
+- **New game → coin flip:** a short coin-flip moment shows who moves first this game and each side's starting cash ("You go first · you start with ¥9,350" / "The rival goes first · you start with ¥10,000"), then the first Street Report.
 - Left: "STAGE 1 PROTOTYPE", big title **NINKYŌ** and **任俠**, one-line pitch ("Run Hanabishi-chō for one year. Grow richer than the rival family without making the townspeople suffer."), buttons **New game** and **How to play**, "12 months · about 25 minutes · single player".
 - Right: placeholder grid / key-art box.
 
@@ -22,7 +23,8 @@ Title → **Street Report** (start of month) → **Main screen** (plan; click bl
 - **THIS MONTH IN TOWN:** big banner, e.g. "▲ Busy", with "Same for every business and both families".
 - Five small cards with each business type's multiplier for this month (e.g. Busy: stall ×1.10, restaurant ×1.15, bar ×1.30, entertainment ×1.40, gambling ×1.60).
 - Small note: riskier businesses swing more.
-- Three cards: **Rival last month** (its actions), **Police** ("Suspicion 18" — number only), **Townspeople** ("Trust 62 · +4.8% income").
+- Three cards: **Rival last month** (its actions — or, when the rival moves first, **"Rival this month"** with what it just bought), **Police** ("Suspicion 18" — number only; red with "Raid at 100!" from `warnAt`), **Townspeople** ("Trust 62 · +4.8% income").
+- A line under the cards: **"Land boom: prices +X% since January"** and **who moves first** ("You pick first" / "Rival picks first").
 - Button **Start planning →**.
 
 ## 3. Main screen
@@ -30,7 +32,7 @@ Title → **Street Report** (start of month) → **Main screen** (plan; click bl
 
 **Map (left, ~990px):** 8×5 grid of tiles (~112px tall). Tile shows block id (A1…H5), name, and a sub-line:
 - Owned: business or zone name + "1 gang member" / "Under construction".
-- Free: zone name + price; empty spaces show "×1.3 income" and/or "Suspicion ×1.5" tags.
+- Free: zone name + **current** price (it rises with the land boom); empty spaces show "×1.3 income" and/or "Suspicion ×1.5" tags.
 - Landmarks: grey, name, short effect ("×1.3 income nearby", "Suspicion ×1.5 nearby", "Scenery") and a **"?" button** with a hover tooltip on Station, Shrine and Police box.
 - Below the map: a KEY strip explaining borders, tags and zones.
 

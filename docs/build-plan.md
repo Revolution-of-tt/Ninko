@@ -61,6 +61,12 @@ Month order (this is how the sheet calculates; match it):
 
 > Milestone M6: build the Main screen described in docs/screens.md section 3 (top bar, 8×5 map with tile states and "?" tooltips on Station, Shrine and Police box, side panel with tabs Overview, Gang, Fees, Police, Property and a disabled "Fight · later", forecast, End month button). Placeholder visuals only, using the colors in screens.md. Connect it to the engine. Plan first.
 
+## R1 · Rules update (between M6 and M7)
+**Goal:** the coin flip, first-mover cash and land boom from GDD v1.9 work in the engine and on the Main screen.
+**You'll see:** `npm run balance` reports the first mover winning about 50% (target 47–53%) and the town filling around month 11–12; tile prices rise as blocks are bought; when the rival moves first, its moves happen before your planning.
+
+> Milestone R1: add the GDD v1.9 rules to the engine and the Main screen: coin flip at game start (seeded) decides who moves first every month; the first mover starts with turnOrder.firstMoverStartCash; every block bought by either family multiplies the price of all remaining free blocks by (1 + land.priceRisePerBlockSold); the watched ×1.5 only applies to Suspicion going up. The scripted-plan tests keep running in "solo economy" mode (no rival, no coin flip, no land boom) so they still match the sheet. Then run npm run balance and report. Plan first.
+
 ## M7 · The other screens and the full flow
 **Goal:** a complete game from Title to End screen.
 **You'll see:** Title → Street Report → Main → Block panel → End month → Month Report → … → End screen → Play again.
