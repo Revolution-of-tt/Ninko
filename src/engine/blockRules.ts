@@ -21,14 +21,15 @@ export function openBusinessBlocks(town: Town, owner: Owner, month: number, data
 }
 
 /**
- * Suspicion a business adds per month (×1.5 on a watched space).
- * The ×1.5 also applies to negative values: a watched restaurant calms −3 instead of −2
- * (confirmed by the designer, 2026-11-07).
+ * Suspicion a business adds per month.
+ * On a watched space the ×1.5 applies only to Suspicion going UP: a restaurant calms −2
+ * everywhere, even next to the Police box (designer rule fix, 2026-11-07).
  */
 export function businessSuspicion(block: Block, data: GameData): number {
   const b = businessData(block, data);
   if (!b) return 0;
-  return b.suspicionPerMonth * (block.watched ? data.watchedSpace.suspicionMultiplier : 1);
+  const watched = block.watched && b.suspicionPerMonth > 0;
+  return b.suspicionPerMonth * (watched ? data.watchedSpace.suspicionMultiplier : 1);
 }
 
 /** Land price of a free block (bonus ×1.5, watched ×0.7; both apply if both). */
