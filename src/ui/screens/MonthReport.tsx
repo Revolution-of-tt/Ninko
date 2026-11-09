@@ -53,6 +53,15 @@ export default function MonthReport({ state, onNext }: { state: GameState; onNex
           </div>
         </div>
 
+        {(v.landBoom || v.moves.length > 0) && (
+          <ul className="plain-list report-notes">
+            {v.landBoom && <li>{v.landBoom}</li>}
+            {v.moves.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        )}
+
         <button className="primary wide big" onClick={onNext}>
           {state.over ? 'See results →' : 'Next month →'}
         </button>

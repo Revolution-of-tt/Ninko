@@ -1,5 +1,6 @@
 // How many gang members a family has working, and how many are free.
 // Each owned block needs its guards; a business's staff also guard its block.
+// A business only needs its gang members once it is staffed; until then, just the zone's guards.
 
 import type { GameData } from '../data';
 import { businessData } from './blockRules';
@@ -10,7 +11,7 @@ export function workingGangMembers(town: Town, owner: Owner, data: GameData): nu
   for (const block of town.blocks) {
     if (block.owner !== owner) continue;
     const business = businessData(block, data);
-    if (business) needed += business.gangMembers;
+    if (business && block.business!.staffed) needed += business.gangMembers;
     else if (block.zone === 'HQ') needed += data.start.hqGuards;
     else needed += data.town.zones.find((z) => z.code === block.zone)?.guards ?? 0;
   }

@@ -37,14 +37,14 @@ function headline(state: GameState, data: GameData): [string, string, EndView['o
     return [h, sub, r.outcome];
   }
   if (r.outcome === 'win') return ['You win', 'Your family is the richest in town.', 'win'];
-  if (r.outcome === 'lose') return ['Rival wins', 'The rival family ended the year richer.', 'lose'];
+  if (r.outcome === 'lose') return ['Rival wins', 'The rival family ended the game richer.', 'lose'];
   return ['Draw', 'Both families ended with the same Net Worth.', 'draw'];
 }
 
 function familyFacts(state: GameState, who: Owner, data: GameData) {
   const f = state.families[who];
   return {
-    netWorth: formatYen(netWorth(f)),
+    netWorth: formatYen(netWorth(state, who, data)),
     trust: String(Math.round(f.trust)),
     suspicion: String(Math.round(f.suspicion)),
     businesses: String(state.town.blocks.filter((b) => b.owner === who && b.business).length),
@@ -65,7 +65,7 @@ export function endView(state: GameState, data: GameData): EndView {
     rival: state.history.rival[i]?.netWorth ?? 0,
   }));
   return {
-    label: r?.early ? `GAME OVER · MONTH ${month}` : `YEAR END · MONTH ${month}`,
+    label: r?.early ? `GAME OVER · MONTH ${month}` : `GAME END · MONTH ${month}`,
     headline: h,
     subline: sub,
     outcome,

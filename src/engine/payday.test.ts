@@ -42,19 +42,19 @@ const error = (r: ActionResult): string => {
 describe('payday', () => {
   it('happens when a month starts, before planning', () => {
     const s = newGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true });
-    expect(you(s).cash).toBe(10200);
+    expect(you(s).cash).toBe(12200);
     expect(you(s).payday).toEqual({ income: 800, salaries: 600 });
   });
 
   it('uses this month’s demand and last month’s Trust, for businesses already open', () => {
-    let s = editBlock(before({ trust: 75 }), 'A2', { owner: 'player', business: { type: 'bar', startedMonth: 1 } });
+    let s = editBlock(before({ trust: 75 }), 'A2', { owner: 'player', business: { type: 'bar', startedMonth: 1, staffed: true } });
     s = { ...s, month: 3, demand: 'busy' };
     const p = you(startPayday(s, 'player', data)).payday!;
     expect(p.income).toBeCloseTo((800 + 1600 * 1.3) * 1.1, 6);
   });
 
   it('a business still being built pays nothing', () => {
-    const s = editBlock(before(), 'A2', { owner: 'player', business: { type: 'bar', startedMonth: 1 } });
+    const s = editBlock(before(), 'A2', { owner: 'player', business: { type: 'bar', startedMonth: 1, staffed: true } });
     expect(you(startPayday(s, 'player', data)).payday!.income).toBe(800);
   });
 
@@ -86,17 +86,17 @@ describe('payday', () => {
 describe('anything that earns this month pays the moment you get it', () => {
   it('a Village block pays when bought', () => {
     const s = ok(buyBlockAction(paid(), 'player', 'D1', data));
-    expect(you(s).cash).toBe(10200 - 1500 + 400);
+    expect(you(s).cash).toBe(12200 - 1500 + 400);
   });
 
   it('a Shops block pays when bought', () => {
     const s = ok(buyBlockAction(paid(), 'player', 'F1', data, { hireMissing: true }));
-    expect(you(s).cash).toBe(10200 - 4000 + 900);
+    expect(you(s).cash).toBe(12200 - 4000 + 900);
   });
 
   it('a Street stall pays when built, and nothing more comes at month end', () => {
     const s = ok(buildAction(paidOwning('A2'), 'player', 'A2', 'stall', data));
-    expect(you(s).cash).toBe(10200 - 500 + 400);
+    expect(you(s).cash).toBe(12200 - 500 + 400);
     expect(resolveMonth(s, data).lastReports!.player.cashAfter).toBe(you(s).cash);
   });
 
@@ -135,7 +135,7 @@ describe('cash can never go below ¥0 from a purchase', () => {
     const s = paid({ cash: 150 }); // ¥350 after payday
     expect(error(recruitAction(s, 'player', 1, data))).toBe('Not enough cash: this costs ¥400 and you have ¥350.');
     const r = ok(recruitAction(paid(), 'player', 1, data));
-    expect(you(r).cash).toBe(10200 - 400);
+    expect(you(r).cash).toBe(12200 - 400);
   });
 
   it('bribing', () => {
@@ -152,9 +152,9 @@ describe('cash can never go below ¥0 from a purchase', () => {
 describe('payday is recalculated during planning', () => {
   it('raising and lowering fees moves cash at once', () => {
     let s = ok(setFeeLevelAction(paid(), 'player', 'H', data));
-    expect(you(s).cash).toBe(10200 + 400);
+    expect(you(s).cash).toBe(12200 + 400);
     s = ok(setFeeLevelAction(s, 'player', 'L', data));
-    expect(you(s).cash).toBe(10200 - 300);
+    expect(you(s).cash).toBe(12200 - 300);
   });
 
   it('lowering fees is refused if it would put cash below ¥0', () => {
@@ -167,7 +167,7 @@ describe('Dismiss', () => {
   it('only free gang members; this month’s salary comes back', () => {
     const s = ok(dismissAction(paid(), 'player', 2, data)); // 2 free of 6
     expect(you(s).gangMembers).toBe(4);
-    expect(you(s).cash).toBe(10200 + 200);
+    expect(you(s).cash).toBe(12200 + 200);
     expect(you(s).payday!.salaries).toBe(400);
   });
 
@@ -189,7 +189,7 @@ describe('Dismiss', () => {
   it('the recruit cost is not refunded', () => {
     let s = ok(recruitAction(paid(), 'player', 1, data));
     s = ok(dismissAction(s, 'player', 1, data));
-    expect(you(s).cash).toBe(10200 - 300); // the ¥100 salary came back, the ¥300 didn't
+    expect(you(s).cash).toBe(12200 - 300); // the ¥100 salary came back, the ¥300 didn't
   });
 
   it('the rival never dismisses', () => {
@@ -204,7 +204,7 @@ describe('payday warning', () => {
 
   it('shows the exact amount when payday leaves cash below ¥0', () => {
     expect(paydayWarning(broke())).toBe(
-      'Payday left you at ¥-300. Dismiss free gang members or raise fees before ending the month, or you go bankrupt.',
+      'Payday left you at ¥-300. Dismiss free gang members, raise fees or sell land before ending the month, or you go bankrupt.',
     );
   });
 
@@ -231,13 +231,14 @@ describe('payday warning', () => {
 });
 
 describe('the rival and payday', () => {
-  const rivalGame = (cash: number, suspicion = 10): GameState => {
+  const rivalGame = (cash: number, suspicion = 10, trust = 50): GameState => {
     const s = before();
-    return startPayday({ ...s, families: { ...s.families, rival: { ...s.families.rival, cash, suspicion } } }, 'rival', data);
+    return startPayday({ ...s, families: { ...s.families, rival: { ...s.families.rival, cash, suspicion, trust } } }, 'rival', data);
   };
 
   it('spends only cash it has and keeps its reserve', () => {
-    const s = rivalTurn(rivalGame(5000), data);
+    // Trust 85: no fee change, which moves cash after the last purchase.
+    const s = rivalTurn(rivalGame(5000, 10, 85), data);
     const f = s.families.rival;
     expect(f.thisMonth.log.length).toBeGreaterThan(0);
     expect(f.cash).toBeGreaterThanOrEqual(2 * f.gangMembers * data.gangMembers.salaryPerMonth);

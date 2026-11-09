@@ -2,6 +2,7 @@
 // Used by the 100-game tests (M5) and the auto-play test (M9). Empty list = all good.
 
 import type { GameData } from '../data';
+import { isReady } from './blockRules';
 import { workingGangMembers } from './gangMembers';
 import { paydayDue } from './payday';
 import type { GameState } from './state';
@@ -45,11 +46,11 @@ export function checkInvariants(state: GameState, data: GameData, phase: 'planni
     if (hqs !== 1 && f.lost !== 'hqLost') say(owner, `owns ${hqs} HQs`);
   }
 
-  // Blocks sold = blocks owned now minus the starting ones (HQ + Village blocks per family).
+  // Net blocks bought = blocks owned now minus the starting ones (HQ + Village blocks per family).
   const owned = state.town.blocks.filter((b) => b.owner !== null).length;
   const starting = FAMILIES.length * (1 + data.start.villageBlocks);
-  if (owned - starting !== state.blocksSold) {
-    problems.push(`blocks sold is ${state.blocksSold} but the map shows ${owned - starting}`);
+  if (owned - starting !== state.netBlocksBought) {
+    problems.push(`net blocks bought is ${state.netBlocksBought} but the map shows ${owned - starting}`);
   }
 
   for (const b of state.town.blocks) {
@@ -57,8 +58,11 @@ export function checkInvariants(state: GameState, data: GameData, phase: 'planni
     if (b.business) {
       if (!zone?.canBuild) problems.push(`${b.id}: business on ${b.zone}, which can't be built on`);
       if (b.owner === null) problems.push(`${b.id}: business on a block nobody owns`);
-      if (b.business.startedMonth > state.month) problems.push(`${b.id}: business started in the future`);
+      // A converted business starts building after the demolition months.
+      if (b.business.startedMonth > state.month + data.converting.demolishMonths) problems.push(`${b.id}: business started in the future`);
+      if (b.business.staffed && !isReady(b, state.month, data)) problems.push(`${b.id}: staffed before it was ready`);
     }
+    if (b.owner === null && b.bought) problems.push(`${b.id}: nobody owns it but it has a book value`);
     if (b.owner !== null && !zone?.canTake && b.zone !== 'HQ') problems.push(`${b.id}: ${b.zone} has an owner`);
   }
   return problems;

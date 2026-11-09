@@ -22,6 +22,16 @@ export const actionErrors = {
   dismissAtLeastOne: () => 'Dismiss at least 1 gang member.',
   notEnoughToDismiss: (free: number) =>
     `You can only dismiss free gang members, and you have ${free} free.`,
+  sellingOff: () => 'Selling land is switched off.',
+  convertingOff: () => 'Converting businesses is switched off.',
+  onlySellEmptySpace: () => 'Only Empty spaces can be sold.',
+  notYourSpace: () => 'You can only do that on your own block.',
+  builtThisMonth: () => 'Can sell from next month.',
+  soldLandThisMonth: () => 'No buying land after a sale this month.',
+  noBusiness: () => "There's no business here.",
+  sameBusiness: (name: string) => `This is already a ${name}.`,
+  alreadyStaffed: () => 'This business already has its gang members.',
+  notReadyToStaff: (month: number) => `This business isn't ready yet. It can be staffed from month ${month}.`,
   notEnoughGangMembers: (needed: number, free: number) =>
     `Not enough free gang members: this needs ${needed} and you have ${free} free. Recruit more in the Gang tab.`,
 };

@@ -10,11 +10,15 @@ import {
   buildAction,
   buyAndBuildAction,
   buyBlockAction,
+  convertAction,
   dismissAction,
   endMonthSteps,
   newGame,
   recruitAction,
+  sellAction,
   setFeeLevelAction,
+  staffAction,
+  staffAllAction,
   type ActionResult,
   type GameState,
 } from '../engine';
@@ -48,6 +52,10 @@ export interface GameApi {
   buy: (blockId: string) => void;
   build: (blockId: string, type: BusinessId) => void;
   buyAndBuild: (blockId: string, type: BusinessId) => void;
+  sell: (blockId: string) => void;
+  staff: (blockId: string) => void;
+  staffAll: () => void;
+  convert: (blockId: string, type: BusinessId) => void;
   endMonth: () => void;
   finishStreetLife: () => void;
   nextMonth: () => void;
@@ -100,6 +108,10 @@ export function useGame(): GameApi {
     buy: (id) => apply((s) => buyBlockAction(s, 'player', id, gameData, HIRE)),
     build: (id, type) => apply((s) => buildAction(s, 'player', id, type, gameData, HIRE)),
     buyAndBuild: (id, type) => apply((s) => buyAndBuildAction(s, 'player', id, type, gameData, HIRE)),
+    sell: (id) => apply((s) => sellAction(s, 'player', id, gameData)),
+    staff: (id) => apply((s) => staffAction(s, 'player', id, gameData, HIRE)),
+    staffAll: () => apply((s) => staffAllAction(s, 'player', gameData, HIRE)),
+    convert: (id, type) => apply((s) => convertAction(s, 'player', id, type, gameData, HIRE)),
     endMonth: () => {
       // The animation only reads these; the game state is final as soon as End month is pressed.
       const steps = endMonthSteps(state, gameData);

@@ -25,7 +25,7 @@ function Tile({ v, selected, onSelect }: { v: TileView; selected: boolean; onSel
         )}
       </div>
       <div className="tile-title">{v.title}</div>
-      <div className="tile-sub">{v.subline}</div>
+      <div className={`tile-sub ${v.needsStaff ? 'needs-staff' : ''}`}>{v.subline}</div>
       {v.tags.length > 0 && (
         <div className="tile-tags">
           {v.tags.map((t) => (

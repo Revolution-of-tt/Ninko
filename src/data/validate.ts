@@ -23,6 +23,9 @@ const SECTION_NUMBERS: Record<string, string[]> = {
   shops: ['rentPerMonth', 'unsafeAboveSuspicion', 'unsafeRentMultiplier'],
   town: ['width', 'height', 'minBonusSpaces', 'minHqDistance'],
   rival: ['maxActionsPerMonth'],
+  selling: ['agentFee'],
+  converting: ['demolishFeeShareOfOldBuildCost', 'demolishMonths'],
+  balanceTest: ['reserveSpreadMonths', 'bribeSpread'],
   testAnchors: ['honestFinalNetWorth', 'greedyFinalNetWorth'],
 };
 
@@ -113,6 +116,40 @@ function checkFees(data: Obj, problems: string[]): void {
   }
 }
 
+function checkFlags(obj: unknown, fields: string[], where: string, problems: string[]): void {
+  if (!isObj(obj)) return; // a missing section is reported elsewhere
+  for (const f of fields) {
+    if (typeof obj[f] !== 'boolean') problems.push(`${where}.${f}: should be true or false`);
+  }
+}
+
+/** Rule names the engine knows. Anything else in the sheet would silently do the wrong thing. */
+function checkChoice(obj: unknown, field: string, allowed: string, where: string, problems: string[]): void {
+  if (isObj(obj) && obj[field] !== allowed) {
+    problems.push(`${where}.${field}: should be "${allowed}", found ${JSON.stringify(obj[field])}`);
+  }
+}
+
+function checkV10Sections(data: Obj, problems: string[]): void {
+  checkFlags(data.selling, ['allowed'], 'selling', problems);
+  checkFlags(data.converting, ['allowed'], 'converting', problems);
+  checkFlags(data.balanceTest, ['variedHabits'], 'balanceTest', problems);
+  if (!isObj(data.staffing)) problems.push('staffing: section is missing');
+  else checkFlags(data.staffing, ['onOpening'], 'staffing', problems);
+  if (!isObj(data.netWorth)) problems.push('netWorth: section is missing');
+  checkChoice(data.selling, 'marketDrop', 'undoOneBoom', 'selling', problems);
+  checkChoice(data.netWorth, 'emptySpaces', 'saleValue', 'netWorth', problems);
+  checkChoice(isObj(data.rival) ? data.rival.v10 : undefined, 'convertWhen', 'afterBuy', 'rival.v10', problems);
+
+  const v10 = isObj(data.rival) ? data.rival.v10 : undefined;
+  if (!isObj(v10)) {
+    problems.push('rival.v10: section is missing');
+    return;
+  }
+  checkNumbers(v10, ['minEarnMonthsToBuild', 'convertMinIncomeGain', 'convertMinEarnMonths'], 'rival.v10', problems);
+  checkFlags(v10, ['staffFirst', 'sellsLand'], 'rival.v10', problems);
+}
+
 function checkRival(data: Obj, problems: string[]): void {
   const rules = getList(data, ['rival', 'rules'], problems);
   if (!rules) return;
@@ -146,6 +183,7 @@ export function validateGameData(raw: unknown): string[] {
   checkBusinesses(raw, problems);
   checkFees(raw, problems);
   checkRival(raw, problems);
+  checkV10Sections(raw, problems);
   return problems;
 }
 

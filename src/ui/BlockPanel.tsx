@@ -1,16 +1,22 @@
 import { useEffect, useState } from 'react';
 import { gameData, type BusinessId } from '../data';
 import { blockPanelView, buildPreview } from './view/blockPanelView';
+import { convertPreview } from './view/ownBlockView';
 import type { GameApi } from './useGame';
 
 export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: string }) {
   const { state } = game;
   const v = blockPanelView(state, blockId, gameData);
   const [choice, setChoice] = useState<BusinessId | null>(null);
-  useEffect(() => setChoice(null), [blockId]);
+  const [convertTo, setConvertTo] = useState<BusinessId | null>(null);
+  useEffect(() => {
+    setChoice(null);
+    setConvertTo(null);
+  }, [blockId]);
 
   const confirm = choice ? buildPreview(state, blockId, choice, gameData) : null;
   const canBuild = v.mode === 'buyBuild' || v.mode === 'build';
+  const convertConfirm = convertTo && v.convert.length > 0 ? convertPreview(state, blockId, convertTo, gameData) : null;
 
   return (
     <div className="block-panel">
@@ -26,7 +32,7 @@ export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: 
         </p>
       ))}
 
-      {v.mode === 'info' && (
+      {(v.mode === 'info' || v.mode === 'business') && (
         <ul className="plain-list">
           {v.info.map((l) => (
             <li key={l}>{l}</li>
@@ -53,6 +59,16 @@ export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: 
             {v.buy.label}
           </button>
           {!v.buy.preview.ok && <p className="muted small">{v.buy.preview.error}</p>}
+        </section>
+      )}
+
+      {v.staff && (
+        <section>
+          <h3>Staff</h3>
+          <button className="wide primary" disabled={!v.staff.preview.ok || state.over} onClick={() => game.staff(blockId)}>
+            {v.staff.label}
+          </button>
+          <p className="muted small">{v.staff.preview.ok ? v.staff.note : v.staff.preview.error}</p>
         </section>
       )}
 
@@ -91,6 +107,52 @@ export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: 
               {!confirm.preview.ok && <p className="muted small">{confirm.preview.error}</p>}
             </>
           )}
+        </section>
+      )}
+
+      {v.convert.length > 0 && (
+        <section>
+          <h3>Convert to…</h3>
+          <div className="business-rows" role="radiogroup">
+            {v.convert.map((b) => (
+              <button
+                key={b.id}
+                role="radio"
+                aria-checked={convertTo === b.id}
+                disabled={b.current}
+                className={`business-row ${convertTo === b.id ? 'chosen' : ''}`}
+                onClick={() => setConvertTo(b.id)}
+              >
+                <span className="row-top">
+                  <strong>{b.name}</strong>
+                  <span>{b.cost}</span>
+                </span>
+                <span className="row-facts">{b.costNote}</span>
+                <span className="row-facts">
+                  {b.perMonth} · {b.opens} · {b.gang}
+                </span>
+                <span className="row-facts muted">{b.suspicion}</span>
+              </button>
+            ))}
+          </div>
+          {convertConfirm && (
+            <>
+              <button className="confirm" disabled={!convertConfirm.preview.ok || state.over} onClick={() => { game.convert(blockId, convertTo!); setConvertTo(null); }}>
+                {convertConfirm.label}
+              </button>
+              {!convertConfirm.preview.ok && <p className="muted small">{convertConfirm.preview.error}</p>}
+            </>
+          )}
+        </section>
+      )}
+
+      {v.sell && (
+        <section>
+          <h3>Sell</h3>
+          <button className="wide" disabled={!v.sell.ok || state.over} onClick={() => game.sell(blockId)}>
+            {v.sell.label}
+          </button>
+          <p className="muted small">{v.sell.error ?? v.sell.note}</p>
         </section>
       )}
     </div>

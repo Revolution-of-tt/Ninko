@@ -10,10 +10,20 @@ export function businessData(block: Block, data: GameData): Business | null {
   return data.businesses.find((b) => b.id === type) ?? null;
 }
 
-/** A business opens when month ≥ month started + buildMonths. */
-export function isOpen(block: Block, month: number, data: GameData): boolean {
+/** Build time has passed (month ≥ month started + buildMonths). */
+export function isReady(block: Block, month: number, data: GameData): boolean {
   const b = businessData(block, data);
   return b !== null && block.business !== null && month >= block.business.startedMonth + b.buildMonths;
+}
+
+/** Open = built and staffed: only then it earns, adds Suspicion and monthly Trust, and can be raided. */
+export function isOpen(block: Block, month: number, data: GameData): boolean {
+  return isReady(block, month, data) && block.business!.staffed;
+}
+
+/** Ready but still waiting for its gang members. */
+export function needsStaff(block: Block, month: number, data: GameData): boolean {
+  return isReady(block, month, data) && !block.business!.staffed;
 }
 
 /** Open businesses owned by a family this month. */
@@ -34,17 +44,17 @@ export function businessSuspicion(block: Block, data: GameData): number {
 }
 
 /**
- * Land boom (GDD v1.9): each block bought by either family multiplies every remaining free
- * block's price by (1 + priceRisePerBlockSold). Compounds; starting blocks don't count.
- * Off in solo-economy mode.
+ * Land boom: each block bought by either family multiplies block prices by
+ * (1 + priceRisePerBlockSold) and each sale undoes one such step, so one counter of NET blocks
+ * bought is enough. Compounds; starting blocks don't count. Off in solo-economy mode.
  */
-export function landBoomFactor(state: Pick<GameState, 'blocksSold' | 'soloEconomy'>, data: GameData): number {
+export function landBoomFactor(state: Pick<GameState, 'netBlocksBought' | 'soloEconomy'>, data: GameData): number {
   if (state.soloEconomy) return 1;
-  return (1 + data.land.priceRisePerBlockSold) ** state.blocksSold;
+  return (1 + data.land.priceRisePerBlockSold) ** state.netBlocksBought;
 }
 
-/** Current land price of a free block: base × bonus ×1.5 × watched ×0.7 (both if both) × land boom. */
-export function blockPrice(block: Block, data: GameData, state: Pick<GameState, 'blocksSold' | 'soloEconomy'>): number {
+/** Current land price of a block: base × bonus ×1.5 × watched ×0.7 (both if both) × land boom. */
+export function blockPrice(block: Block, data: GameData, state: Pick<GameState, 'netBlocksBought' | 'soloEconomy'>): number {
   const zone = data.town.zones.find((z) => z.code === block.zone);
   let price = (zone?.price ?? 0) * landBoomFactor(state, data);
   if (block.bonus) price *= data.bonusSpace.priceMultiplier;

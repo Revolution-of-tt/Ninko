@@ -155,12 +155,64 @@ export interface RivalRule {
   unit: string | null;
 }
 
+/** The rival's v10 additions (staff first, no late builds, converting). */
+export interface RivalV10Settings {
+  /** Only builds a business that would earn for at least this many months. */
+  minEarnMonthsToBuild: number;
+  /** Converts only into a type earning at least this × the old income. */
+  convertMinIncomeGain: number;
+  /** Converts only if the new business would earn this many months (demolition counted). */
+  convertMinEarnMonths: number;
+  convertWhen: string;
+  staffFirst: boolean;
+  sellsLand: boolean;
+  rule: string;
+}
+
 export interface RivalSettings {
   note: string;
   maxActionsPerMonth: number;
   rules: RivalRule[];
+  v10: RivalV10Settings;
   /** Stage 2 only — not used in Stage 1. */
   stage2FightRules: unknown[];
+}
+
+export interface SellingSettings {
+  allowed: boolean;
+  /** Share of the price kept by the agent on every sale. */
+  agentFee: number;
+  marketDrop: 'undoOneBoom';
+  rule: string;
+}
+
+export interface ConvertingSettings {
+  allowed: boolean;
+  /** Demolition fee as a share of the OLD business's build cost. */
+  demolishFeeShareOfOldBuildCost: number;
+  /** Months before the new business starts building. */
+  demolishMonths: number;
+  rule: string;
+}
+
+export interface StaffingSettings {
+  /** true: building hires nobody; a business opens once staffed. */
+  onOpening: boolean;
+  rule: string;
+}
+
+export interface NetWorthSettings {
+  emptySpaces: 'saleValue';
+  rule: string;
+}
+
+export interface BalanceTestSettings {
+  variedHabits: boolean;
+  /** Each family's cash reserve varies by up to this many months per game. */
+  reserveSpreadMonths: number;
+  /** Each family's bribe threshold varies by up to this much per game. */
+  bribeSpread: number;
+  rule: string;
 }
 
 export interface TestAnchors {
@@ -185,6 +237,11 @@ export interface GameData {
   land: LandSettings;
   turnOrder: TurnOrderSettings;
   shops: ShopSettings;
+  selling: SellingSettings;
+  converting: ConvertingSettings;
+  staffing: StaffingSettings;
+  netWorth: NetWorthSettings;
+  balanceTest: BalanceTestSettings;
   town: TownSettings;
   businesses: Business[];
   protectionFees: ProtectionFeeSettings;

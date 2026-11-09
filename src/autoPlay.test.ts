@@ -1,4 +1,4 @@
-// M9 auto-play: 100 full games with random moves (legal and illegal) under the real rules
+// Auto-play: 100 full games with random moves (legal and illegal, incl. Sell, Convert, Staff) under the real rules
 // (coin flip, rival, land boom, random demand). Checks for crashes, impossible states,
 // broken numbers, and that every screen's text helper copes with every state.
 
@@ -10,6 +10,7 @@ import {
   buyAndBuildAction,
   buyBlockAction,
   checkInvariants,
+  convertAction,
   createRng,
   dismissAction,
   endMonthSteps,
@@ -18,13 +19,16 @@ import {
   netWorth,
   newGame,
   recruitAction,
+  sellAction,
   setFeeLevelAction,
+  staffAction,
   type ActionResult,
   type GameState,
   type Rng,
 } from './engine';
 import { streetLifeSettings } from './ui/animationSettings';
 import { blockPanelView, buildPreview } from './ui/view/blockPanelView';
+import { convertPreview } from './ui/view/ownBlockView';
 import { coinFlipView } from './ui/view/coinFlipView';
 import { endView } from './ui/view/endView';
 import { monthReportView, streetReportView } from './ui/view/reportsView';
@@ -66,7 +70,9 @@ function randomMove(s: GameState, rng: Rng): ActionResult {
   const block = blocks[rng.int(blocks.length)].id;
   const business: BusinessId = BUSINESS_IDS[rng.int(BUSINESS_IDS.length)];
   const hire = { hireMissing: rng.next() < 0.6 };
-  switch (rng.int(8)) {
+  const own = blocks.filter((b) => b.owner === 'player' && b.zone === 'LOT');
+  const ownBlock = own.length > 0 && rng.next() < 0.8 ? own[rng.int(own.length)].id : block;
+  switch (rng.int(11)) {
     case 0:
       return buyBlockAction(s, 'player', block, data, hire);
     case 1:
@@ -83,6 +89,12 @@ function randomMove(s: GameState, rng: Rng): ActionResult {
       return bribeAction(s, 'player', data);
     case 6:
       return dismissAction(s, 'player', rng.int(4), data); // 0 or too many is illegal on purpose
+    case 7:
+      return sellAction(s, 'player', ownBlock, data);
+    case 8:
+      return convertAction(s, 'player', ownBlock, business, data, hire);
+    case 9:
+      return staffAction(s, 'player', ownBlock, data, hire);
     default: {
       // Prefer a sensible move now and then: buy + build on a free Empty space.
       const free = blocks.filter((b) => b.owner === null && b.zone === 'LOT');
@@ -102,6 +114,7 @@ function screensCope(s: GameState, rng: Rng, t: Tally, where: string) {
       const b = s.town.blocks[rng.int(s.town.blocks.length)];
       blockPanelView(s, b.id, data);
       buildPreview(s, b.id, BUSINESS_IDS[rng.int(BUSINESS_IDS.length)], data);
+      convertPreview(s, b.id, BUSINESS_IDS[rng.int(BUSINESS_IDS.length)], data);
     }
     if (s.lastReports) monthReportView(s.lastReports.player, data);
   } catch (e) {
@@ -165,8 +178,8 @@ function playGame(seed: number, t: Tally) {
   endView(s, data);
   const key = result.reason === 'netWorth' ? result.outcome : `${result.lostBy} ${result.reason}`;
   t.endings.set(key, (t.endings.get(key) ?? 0) + 1);
-  t.playerNW.push(netWorth(s.families.player));
-  t.rivalNW.push(netWorth(s.families.rival));
+  t.playerNW.push(netWorth(s, 'player', data));
+  t.rivalNW.push(netWorth(s, 'rival', data));
 }
 
 describe(`auto-play: ${GAMES} games with random moves`, () => {

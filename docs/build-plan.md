@@ -1,6 +1,6 @@
 # Ninkyō — Stage 1 Build Plan
 
-10 milestones, done **in order**. Each one ends with something you can test. Engine first (the rules, tested), then screens.
+10 milestones plus rules updates R1 and R2, done **in order**. Each one ends with something you can test. Engine first (the rules, tested), then screens.
 
 **How to use:** start a Claude Code session in the `ninkyo-game` folder, paste the milestone's prompt, read Claude's plan, reply **OK** (or change it), then let it build. When it says done, check the **"You'll see"** line yourself before moving on.
 
@@ -85,4 +85,10 @@ Month order (this is how the sheet calculates; match it):
 
 > Milestone M9: add an auto-play test that plays 100 full games with random legal moves and checks there are no crashes or impossible states. Then go through docs/Stage1_Definition_of_Done.md item by item, tell me what passes and what doesn't, and propose fixes. Don't change game numbers without asking. Plan first.
 
-**After M9:** playtest with 2–3 people (does a first game finish in 30 minutes without help?), then decide on Stage 2 (fights).
+## R2 · Rules update v2.2 / v2.3 (after the first playtest)
+**Goal:** 18 months, selling land, converting businesses, no guard on empty land, staff on opening, Net Worth with Empty spaces at sale value (GDD v2.3, data v11).
+**You'll see:** "Ready to open" on the Street Report with Staff buttons; "Ready · needs N" and "Sell ¥X" on tiles; Sell, Staff and Convert in the Block panel; "Land boom: your empty spaces +¥X" on the Month Report; an 18-bar chart on the End screen.
+**Check:** `npm test` (18-month scripted plans within 1%, rule tests, auto-play with Sell / Convert / Staff) and `npm run balance` (varied habits: first mover 47–53%; identical bots are info only).
+**Added while building:** three selling fixes that close two money loops (GDD v2.3 §6.5): a block sold in the month it was bought returns its price − 3%; no buying land after a sale that month; a business started this month can't be sold until next month. Rival convert minimum 4 months (data v11).
+
+**After R2:** playtest with 2–3 people (does a first game finish in 40 minutes without help?), then decide on Stage 2 (fights).

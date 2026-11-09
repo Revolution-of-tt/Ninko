@@ -18,12 +18,12 @@ const game = (): GameState => ({
 
 describe('forecast', () => {
   it('shows this month’s payday and the cash you have', () => {
-    expect(forecast(game(), 'player', data)).toEqual({ income: 800, salaries: 600, cashNow: 10000 });
+    expect(forecast(game(), 'player', data)).toEqual({ income: 800, salaries: 600, cashNow: 12000 });
   });
 
   it('includes new recruits in the salaries', () => {
     const f = forecast(ok(recruitAction(game(), 'player', 2, data)), 'player', data);
-    expect(f).toMatchObject({ salaries: 800, cashNow: 9400 });
+    expect(f).toMatchObject({ salaries: 800, cashNow: 11400 });
   });
 
   it('matches what the month really pays, on random towns and demand', () => {

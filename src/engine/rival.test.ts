@@ -21,8 +21,8 @@ describe('rival turn', () => {
     const s = rivalTurn(game(), data);
     expect(kinds(s)[0]).toBe('buy');
     expect(kinds(s)).toContain('build');
-    // With ¥10,000 its best affordable first business is a bar (an entertainment venue breaks the reserve).
-    expect(s.town.blocks.find((b) => b.business?.type === 'bar' && b.owner === 'rival')).toBeTruthy();
+    // With ¥12,000 its best affordable first business is a venue (a gambling den breaks the reserve).
+    expect(s.town.blocks.find((b) => b.business?.type === 'ent' && b.owner === 'rival')).toBeTruthy();
     expect(rival(s).cash).toBeGreaterThanOrEqual(reserve(s));
   });
 
@@ -75,10 +75,11 @@ describe('rival turn', () => {
     expect(first).toMatchObject({ kind: 'buy', blockId: 'F1' });
   });
 
-  it('rules 6–7: fees High at Trust 70+, Low at Trust 30 or less, unchanged between', () => {
-    expect(rival(rivalTurn(withRival(game(), { trust: 70 }), data)).feeLevel).toBe('H');
-    expect(rival(rivalTurn(withRival(game(), { trust: 30 }), data)).feeLevel).toBe('L');
-    expect(rival(rivalTurn(withRival(game(), { trust: 50 }), data)).feeLevel).toBe('M');
+  it('rules 6–7: fees High at Trust 95+, Low at Trust 80 or less, unchanged between', () => {
+    expect(rival(rivalTurn(withRival(game(), { trust: 95 }), data)).feeLevel).toBe('H');
+    expect(rival(rivalTurn(withRival(game(), { trust: 80 }), data)).feeLevel).toBe('L');
+    expect(rival(rivalTurn(withRival(game(), { trust: 81 }), data)).feeLevel).toBe('M');
+    expect(rival(rivalTurn(withRival(game(), { trust: 94 }), data)).feeLevel).toBe('M');
   });
 
   it('is the same every time for the same game', () => {

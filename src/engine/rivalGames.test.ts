@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { gameData as data } from '../data';
 import { formatYen } from './format';
 import { checkInvariants } from './invariants';
-import { netWorth, type LossReason } from './state';
+import { netWorth } from './landValue';
+import { type LossReason } from './state';
 import { endMonth, newGame } from './turnFlow';
 import { simpleBotTurn } from './testBots';
 
@@ -34,8 +35,8 @@ function playGame(seed: number): GameResult {
     if (s.lastReports?.rival.raid) raids++;
   }
   return {
-    rivalNetWorth: netWorth(s.families.rival),
-    botNetWorth: netWorth(s.families.player),
+    rivalNetWorth: netWorth(s, 'rival', data),
+    botNetWorth: netWorth(s, 'player', data),
     rivalLost: s.families.rival.lost,
     botLost: s.families.player.lost,
     monthsPlayed: s.month - 1,

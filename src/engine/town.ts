@@ -8,6 +8,15 @@ export interface BlockBusiness {
   type: BusinessId;
   /** The month construction started (it opens when month ≥ startedMonth + buildMonths). */
   startedMonth: number;
+  /** Has its gang members. A business opens once it is built AND staffed. */
+  staffed: boolean;
+}
+
+/** A block bought during the game (starting blocks don't have this). */
+export interface BoughtLand {
+  /** Price paid, +land.valueGrowthPerMonth each month after the month it was bought. */
+  bookValue: number;
+  month: number;
 }
 
 export interface Block {
@@ -23,6 +32,8 @@ export interface Block {
   watched: boolean;
   /** The business built on this block (Empty space only), or null. */
   business: BlockBusiness | null;
+  /** Set when a family buys this block; cleared when it is sold. */
+  bought: BoughtLand | null;
 }
 
 export interface Town {
@@ -44,7 +55,7 @@ export function makeTown(width: number, height: number, zones: readonly ZoneCode
   const blocks = zones.map((zone, i) => {
     const x = i % width;
     const y = Math.floor(i / width);
-    return { id: blockId(x, y), x, y, zone, owner: null, bonus: false, watched: false, business: null };
+    return { id: blockId(x, y), x, y, zone, owner: null, bonus: false, watched: false, business: null, bought: null };
   });
   return { width, height, blocks };
 }

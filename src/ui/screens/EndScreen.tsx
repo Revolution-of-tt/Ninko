@@ -13,7 +13,7 @@ export default function EndScreen({ state, onPlayAgain }: { state: GameState; on
       <p className="muted">{v.subline}</p>
 
       <section className="card">
-        <h3>Net Worth over the year</h3>
+        <h3>Net Worth over {gameData.game.months} months</h3>
         <div className="bars" role="img" aria-label="Net Worth each month, you and the rival">
           {v.bars.map((b) => (
             <div key={b.month} className="bar-pair">

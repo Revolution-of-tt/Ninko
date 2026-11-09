@@ -24,11 +24,11 @@ describe('map tiles', () => {
   it('free blocks show the price and space tags', () => {
     expect(tile(game(), 'D1')).toMatchObject({ kind: 'free', title: 'Village', subline: '¥1,500', tags: [] });
     const s = editBlock(game(), 'A2', { bonus: true, watched: true });
-    expect(tile(s, 'A2')).toMatchObject({ subline: '¥1,050', tags: ['×1.3 income', 'Suspicion ×1.5'] });
+    expect(tile(s, 'A2')).toMatchObject({ subline: '¥1,575', tags: ['×1.3 income', 'Suspicion ×1.5'] });
   });
 
   it('a business under construction says when it opens', () => {
-    const s = editBlock(game(), 'A2', { owner: 'player', business: { type: 'ent', startedMonth: 1 } });
+    const s = editBlock(game(), 'A2', { owner: 'player', business: { type: 'ent', startedMonth: 1, staffed: false } });
     expect(tile(s, 'A2')).toMatchObject({ title: 'Entertainment venue', subline: 'Under construction · opens month 3' });
   });
 
@@ -45,9 +45,9 @@ describe('top bar', () => {
   it('shows your numbers and the rival’s, without the rival’s cash', () => {
     const v = topBarView(game(), data);
     expect(v).toMatchObject({
-      monthText: 'Month 1 of 12',
-      cash: '¥10,000',
-      netWorth: '¥18,000', // ¥10,000 cash + ¥5,000 HQ + 2 × ¥1,500 Village
+      monthText: 'Month 1 of 18',
+      cash: '¥12,000',
+      netWorth: '¥20,000', // ¥12,000 cash + ¥5,000 HQ + 2 × ¥1,500 Village
       gang: '4/6 · 2 free',
       rivalGang: '4/6 · 2 free',
       suspicionWarning: false,

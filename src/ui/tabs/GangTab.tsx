@@ -18,7 +18,7 @@ export default function GangTab({ state, onRecruit, onDismiss }: Props) {
   const free = freeGangMembers(state.town, 'player', you.gangMembers, gameData);
   const toDismiss = Math.max(1, Math.min(dismissCount, free));
   const posts = state.town.blocks
-    .filter((b) => b.owner === 'player')
+    .filter((b) => b.owner === 'player' && (b.zone !== 'LOT' || b.business?.staffed))
     .map((b) => ({ id: b.id, view: tileView(b, state, gameData) }));
 
   return (
@@ -34,6 +34,8 @@ export default function GangTab({ state, onRecruit, onDismiss }: Props) {
           </li>
         ))}
       </ul>
+
+      {gameData.staffing.onOpening && <p className="muted">Hired when a business opens, not while it's being built.</p>}
 
       <h3>Recruit</h3>
       <div className="stepper">

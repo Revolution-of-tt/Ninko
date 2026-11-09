@@ -56,7 +56,7 @@ export default function App() {
         <TownMap state={state} selected={game.selected} onSelect={game.select} />
         <SidePanel game={game} />
       </div>
-      {screen === 'street' && <StreetReport state={state} onStart={game.startPlanning} />}
+      {screen === 'street' && <StreetReport game={game} onStart={game.startPlanning} />}
       {screen === 'monthReport' && <MonthReport state={state} onNext={game.nextMonth} />}
     </div>
   );

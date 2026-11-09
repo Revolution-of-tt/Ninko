@@ -28,11 +28,11 @@ describe('month history and report details', () => {
     while (!s.over) s = endMonth(s, data);
     expect(s.history.player).toHaveLength(data.game.months);
     expect(s.history.rival).toHaveLength(data.game.months);
-    expect(s.history.player.map((r) => r.month)).toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
+    expect(s.history.player.map((r) => r.month)).toEqual(Array.from({ length: data.game.months }, (_, i) => i + 1));
   });
 
   it('records before → after and why Suspicion changed', () => {
-    let s = editBlock(game(), 'A2', { owner: 'player', business: { type: 'bar', startedMonth: 1 } });
+    let s = editBlock(game(), 'A2', { owner: 'player', business: { type: 'bar', startedMonth: 1, staffed: true } });
     s = { ...withFamily(s, 'player', { suspicion: 40 }), month: 3 };
     const paid = bribeAction(s, 'player', data);
     if (!paid.ok) throw new Error(paid.error);
@@ -41,19 +41,20 @@ describe('month history and report details', () => {
     expect(r.suspicionParts).toEqual({ businesses: [{ type: 'bar', amount: 3 }], cooling: -5, bribes: -25 });
     expect(r.suspicionAfter).toBe(40 + 3 - 5 - 25);
     expect(r.trustBefore).toBe(50);
-    expect(r.landAfter).toBeCloseTo(r.landBefore * 1.02, 6);
+    const empty = 1500 * 0.97; // A2 counts at sale value, which doesn't grow by itself
+    expect(r.landAfter - empty).toBeCloseTo(r.landBefore * 1.02, 6);
     expect(r.gangMembers).toBe(6);
   });
 });
 
 describe('game result', () => {
-  const over = (s: GameState, month = 13): GameState => ({ ...s, over: true, month });
+  const over = (s: GameState, month = data.game.months + 1): GameState => ({ ...s, over: true, month });
 
   it('is null while the game is going', () => {
     expect(gameResult(game(), data)).toBeNull();
   });
 
-  it('richer Net Worth wins after month 12; equal is a draw', () => {
+  it('richer Net Worth wins after the last month; equal is a draw', () => {
     expect(gameResult(over(withFamily(game(), 'player', { cash: 20000 })), data)).toMatchObject({ outcome: 'win', reason: 'netWorth', early: false });
     expect(gameResult(over(withFamily(game(), 'rival', { cash: 20000 })), data)).toMatchObject({ outcome: 'lose', reason: 'netWorth' });
     expect(gameResult(over(game()), data)).toMatchObject({ outcome: 'draw' });
@@ -74,10 +75,10 @@ describe('game result', () => {
 
 describe('move preview', () => {
   it('shows the full cost including hiring, without changing anything', () => {
-    const s = startPayday(withFamily(game(), 'player', { gangMembers: 5 }), 'player', data); // 1 free
+    const s = startPayday(withFamily(game(), 'player', { gangMembers: 4 }), 'player', data); // 0 free
     const cash = s.families.player.cash;
-    const p = previewMove(s, 'player', buyAndBuildAction(s, 'player', 'A2', 'bar', data, { hireMissing: true }));
-    expect(p).toEqual({ ok: true, error: null, cost: 1000 + 4000 + 400, hires: 1, hireCost: 400 });
+    const p = previewMove(s, 'player', buyAndBuildAction(s, 'player', 'A2', 'stall', data, { hireMissing: true }));
+    expect(p).toEqual({ ok: true, error: null, cost: 1500 + 500 + 400, hires: 1, hireCost: 400 });
     expect(s.families.player.cash).toBe(cash);
   });
 

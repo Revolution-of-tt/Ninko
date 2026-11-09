@@ -1,9 +1,10 @@
 import { gameData } from '../../data';
-import type { GameState } from '../../engine';
+import type { GameApi } from '../useGame';
 import { paydayWarning } from '../view/paydayWarning';
 import { streetReportView } from '../view/reportsView';
 
-export default function StreetReport({ state, onStart }: { state: GameState; onStart: () => void }) {
+export default function StreetReport({ game, onStart }: { game: GameApi; onStart: () => void }) {
+  const { state } = game;
   const v = streetReportView(state, gameData);
   const warning = paydayWarning(state);
   return (
@@ -57,6 +58,28 @@ export default function StreetReport({ state, onStart }: { state: GameState; onS
         <p className="muted">
           {v.landBoom} · {v.turnOrder}
         </p>
+
+        {v.ready.items.length > 0 && (
+          <div className="ready-box">
+            <h3>Ready to open</h3>
+            {v.ready.items.map((r) => (
+              <div key={r.blockId} className="ready-row">
+                <span>
+                  {r.text}
+                  {r.error && <span className="muted small"> · {r.error}</span>}
+                </span>
+                <button disabled={r.error !== null} onClick={() => game.staff(r.blockId)}>
+                  {r.label}
+                </button>
+              </div>
+            ))}
+            {v.ready.all && (
+              <button className="wide" disabled={v.ready.all.error !== null} onClick={game.staffAll}>
+                {v.ready.all.label}
+              </button>
+            )}
+          </div>
+        )}
 
         <button className="primary wide big" onClick={onStart}>
           Start planning →

@@ -1,0 +1,104 @@
+// What the screens show for Sell, Staff, Convert and the v2.3 report lines.
+
+import { describe, expect, it } from 'vitest';
+import { gameData as data } from '../../data';
+import { blockPanelView } from './blockPanelView';
+import { convertPreview, readyToOpen } from './ownBlockView';
+import { monthReportView, streetReportView } from './reportsView';
+import { paydayWarning } from './paydayWarning';
+import { tileView } from './tileView';
+import { endView } from './endView';
+import { endMonth, newGame } from '../../engine';
+import { block, build, buy, game, nextMonth, sell, staff } from '../../engine/landTestSupport';
+import { resolveMonth } from '../../engine/resolveMonth';
+import { editBlock } from '../../engine/testSupport';
+
+const panel = (s: ReturnType<typeof game>, id: string) => blockPanelView(s, id, data);
+const tile = (s: ReturnType<typeof game>, id: string) => tileView(block(s, id), s, data);
+const readyBar = () => nextMonth(build(buy(game(), 'A2'), 'A2', 'bar'));
+
+describe('map tiles', () => {
+  it('a business waiting for staff says "Ready · needs N"', () => {
+    expect(tile(readyBar(), 'A2')).toMatchObject({ title: 'Bar', subline: 'Ready · needs 2', needsStaff: true });
+  });
+
+  it('your Empty space shows what a sale pays; the rival’s needs no guard', () => {
+    const s = nextMonth(buy(buy(game(), 'A2'), 'B2'));
+    expect(tile(s, 'A2').subline).toBe('Sell ¥1,586'); // 1,500 × 1.09 × 0.97
+    expect(tile(editBlock(game(), 'C3', { owner: 'rival' }), 'C3').subline).toBe('No guard needed');
+  });
+});
+
+describe('Block panel', () => {
+  it('own Empty space: Build rows + Sell with the fee and market note', () => {
+    const v = panel(nextMonth(buy(buy(game(), 'A2'), 'B2')), 'A2');
+    expect(v.mode).toBe('build');
+    expect(v.sell).toMatchObject({ ok: true, label: 'Sell · ¥1,586', note: 'Price ¥1,635 − 3% fee · land prices drop back one step after a sale' });
+    expect(v.businesses.find((b) => b.id === 'bar')!.gang).toBe('2 gang members when it opens');
+    expect(v.businesses.find((b) => b.id === 'stall')!.gang).toBe('1 gang member');
+  });
+
+  it('bought this month: returns the price paid less the fee', () => {
+    expect(panel(buy(game(), 'A2'), 'A2').sell).toMatchObject({ label: 'Sell · ¥1,455', note: 'Returns ¥1,455: price paid − 3%' });
+  });
+
+  it('after a sale, Buy is disabled with the reason', () => {
+    const s = sell(nextMonth(buy(game(), 'A2')), 'A2');
+    expect(panel(s, 'B2').buy!.preview).toMatchObject({ ok: false, error: 'No buying land after a sale this month.' });
+  });
+
+  it('own business: Staff when ready, Convert rows, Sell (the business is lost)', () => {
+    const v = panel(readyBar(), 'A2');
+    expect(v.mode).toBe('business');
+    expect(v.staff).toMatchObject({ label: 'Staff (2 gang members)', preview: { ok: true, cost: 0 } });
+    expect(v.sell!.label).toMatch(/^Sell · ¥[\d,]+ \(the business is lost\)$/);
+    expect(v.convert).toHaveLength(5);
+    expect(v.convert.find((r) => r.id === 'bar')!.current).toBe(true);
+    expect(v.convert.find((r) => r.id === 'ent')).toMatchObject({ cost: '¥9,000', costNote: '¥8,000 build + ¥1,000 demolition', opens: 'Opens month 5' });
+    expect(convertPreview(readyBar(), 'A2', 'ent', data).label).toBe('Convert to Entertainment venue · ¥9,000 · opens month 5');
+  });
+
+  it('a business started this month: "Can sell from next month"', () => {
+    expect(panel(build(buy(game(), 'A2'), 'A2', 'stall'), 'A2').sell).toMatchObject({ ok: false, error: 'Can sell from next month.' });
+  });
+});
+
+describe('Street Report', () => {
+  it('lists what’s ready, with Staff buttons and Staff all', () => {
+    let s = buy(buy(game(0 + 200000, 4), 'A2'), 'B2');
+    s = build(build(s, 'A2', 'bar'), 'B2', 'rest');
+    s = nextMonth(s);
+    const v = readyToOpen(s, data);
+    expect(v.items.map((i) => [i.text, i.label])).toEqual([
+      ['Bar on A2 (needs 2)', 'Staff ¥800'],
+      ['Restaurant on B2 (needs 1)', 'Staff ¥400'],
+    ]);
+    expect(v.all).toEqual({ label: 'Staff all · ¥1,200', error: null });
+    expect(readyToOpen(staff(s, 'A2'), data).items).toHaveLength(1);
+    expect(streetReportView(s, data).ready.items).toHaveLength(2);
+  });
+});
+
+describe('Month Report', () => {
+  it('shows the land boom on your empty spaces, and Sold / Converted lines', () => {
+    let s = nextMonth(buy(game(), 'A2'));
+    s = buy(buy(s, 'C3'), 'D3', 'rival');
+    const v = monthReportView(resolveMonth(s, data).lastReports!.player, data);
+    expect(v.landBoom).toMatch(/^Land boom: your empty spaces \+¥[\d,]+$/);
+    const sold = monthReportView(resolveMonth(sell(s, 'A2'), data).lastReports!.player, data);
+    expect(sold.moves[0]).toMatch(/^Sold A2 \(¥[\d,]+\)$/);
+  });
+});
+
+describe('18 months', () => {
+  it('the payday warning mentions selling land', () => {
+    const s = { ...game(-300), over: false };
+    expect(paydayWarning(s)).toContain('or sell land');
+  });
+
+  it('the End screen has one bar per month', () => {
+    let s = newGame({ seed: 4, data });
+    while (!s.over) s = endMonth(s, data);
+    expect(endView(s, data).bars).toHaveLength(18);
+  });
+});

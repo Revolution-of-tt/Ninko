@@ -6,6 +6,7 @@
 // pays at once, a recruit pays a first salary when hired, and changing the fee level or
 // dismissing gang members recalculates it. The month's money totals stay the same as the
 // numbers sheet; only the moment the money moves is different.
+// Income already paid for a business that is then sold or converted is kept (keptIncome).
 
 import type { GameData } from '../data';
 import { monthIncome } from './income';
@@ -15,7 +16,7 @@ import type { Owner } from './town';
 /** What this month's payday should be right now. */
 export function paydayDue(state: GameState, owner: Owner, data: GameData): Payday {
   return {
-    income: monthIncome(state, owner, data).total,
+    income: monthIncome(state, owner, data).total + state.families[owner].thisMonth.keptIncome,
     salaries: state.families[owner].gangMembers * data.gangMembers.salaryPerMonth,
   };
 }

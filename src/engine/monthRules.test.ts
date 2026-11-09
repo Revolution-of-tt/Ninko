@@ -10,7 +10,8 @@ import { monthIncome } from './income';
 import { bribeCost, setFeeLevel } from './orders';
 import { resolveMonth } from './resolveMonth';
 import { endMonth, newGame } from './turnFlow';
-import { createGame, netWorth, type FamilyState, type GameState } from './state';
+import { netWorth } from './landValue';
+import { createGame, type FamilyState, type GameState } from './state';
 import { editBlock, normalTestTown } from './testSupport';
 
 /** A test game in month `month` with normal demand. */
@@ -24,7 +25,7 @@ function withPlayer(state: GameState, change: Partial<FamilyState>): GameState {
 
 /** Gives the player an Empty space with a business that started in `startedMonth`. */
 function withBusiness(state: GameState, id: string, type: 'stall' | 'rest' | 'bar' | 'ent' | 'gam', startedMonth: number) {
-  return editBlock(state, id, { owner: 'player', business: { type, startedMonth } });
+  return editBlock(state, id, { owner: 'player', business: { type, startedMonth, staffed: true } });
 }
 
 describe('demand', () => {
@@ -93,9 +94,9 @@ describe('suspicion and bribes', () => {
 
 describe('police raid at Suspicion 100', () => {
   it('loses the most suspicious open business; the block stays yours', () => {
-    let s = withBusiness(game(5), 'A2', 'gam', 1); // open, +15/month
+    let s = withBusiness(game(5), 'A2', 'gam', 1); // open, +12/month
     s = withBusiness(s, 'B2', 'stall', 4);
-    s = withPlayer(s, { suspicion: 95, businessValue: 0.7 * 12000 + 0.7 * 500, gangMembers: 10 });
+    s = withPlayer(s, { suspicion: 95, businessValue: 0.7 * 10000 + 0.7 * 500, gangMembers: 10 });
     const freeBefore = freeGangMembers(s.town, 'player', 10, data);
 
     const after = resolveMonth(s, data);
@@ -105,8 +106,8 @@ describe('police raid at Suspicion 100', () => {
     expect(a2.owner).toBe('player');
     expect(a2.business).toBeNull();
     expect(after.families.player.businessValue).toBeCloseTo(0.7 * 500, 10);
-    // 4 den staff become free, the empty space needs 1 guard again: +3 free.
-    expect(freeGangMembers(after.town, 'player', 10, data)).toBe(freeBefore + 3);
+    // 4 den staff become free and an empty space needs no guard: +4 free.
+    expect(freeGangMembers(after.town, 'player', 10, data)).toBe(freeBefore + 4);
   });
 
   it('the raided business no longer counts toward Trust', () => {
@@ -141,7 +142,7 @@ describe('police raid at Suspicion 100', () => {
   });
 
   it('applies to the rival too', () => {
-    let s = editBlock(game(5), 'A4', { owner: 'rival', business: { type: 'gam', startedMonth: 1 } });
+    let s = editBlock(game(5), 'A4', { owner: 'rival', business: { type: 'gam', startedMonth: 1, staffed: true } });
     s = { ...s, families: { ...s.families, rival: { ...s.families.rival, suspicion: 95 } } };
     expect(resolveMonth(s, data).lastReports!.rival.raid?.blockId).toBe('A4');
   });
@@ -179,7 +180,7 @@ describe('limits and losses', () => {
     let s = createGame({ seed: 3, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true });
     for (let m = 1; m <= data.game.months; m++) s = resolveMonth(s, data);
     expect(s.over).toBe(true);
-    expect(netWorth(s.families.player)).toBeGreaterThan(0);
+    expect(netWorth(s, 'player', data)).toBeGreaterThan(0);
   });
 });
 

@@ -17,6 +17,16 @@ export function gangMembersText(n: number): string {
   return n === 1 ? '1 gang member' : `${n} gang members`;
 }
 
+/** Guards on a block: an Empty space needs none. */
+export function guardsText(n: number): string {
+  return n === 0 ? 'None needed' : gangMembersText(n);
+}
+
+/** 0.03 → "3%" */
+export function shareText(fraction: number): string {
+  return `${Number((fraction * 100).toFixed(1))}%`;
+}
+
 /** 1.3 → "×1.3" */
 export function multiplierText(m: number): string {
   return `×${Number(m.toFixed(2))}`;

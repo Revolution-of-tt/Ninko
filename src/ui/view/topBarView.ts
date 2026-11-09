@@ -28,14 +28,14 @@ export function topBarView(state: GameState, data: GameData): TopBarView {
   return {
     monthText: `Month ${month} of ${data.game.months}`,
     cash: formatYen(you.cash),
-    netWorth: formatYen(netWorth(you)),
+    netWorth: formatYen(netWorth(state, 'player', data)),
     trust: Math.round(you.trust),
     trustMax: data.trust.max,
     suspicion: Math.round(you.suspicion),
     raidAt: data.suspicion.raidAt,
     suspicionWarning: you.suspicion >= data.suspicion.warnAt,
     gang: gang(state, 'player', data),
-    rivalNetWorth: formatYen(netWorth(state.families.rival)),
+    rivalNetWorth: formatYen(netWorth(state, 'rival', data)),
     rivalGang: gang(state, 'rival', data),
   };
 }

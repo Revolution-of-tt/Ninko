@@ -10,7 +10,8 @@ import { rollDemand, type DemandLevel } from './demand';
 import { monthIncome, type IncomeBreakdown } from './income';
 import { createRng } from './random';
 import { applyRaid, type RaidResult } from './raid';
-import { emptyThisMonth, netWorth, type FamilyState, type GameState, type LossReason } from './state';
+import { emptySpaceBoom, growBookValues, landWorth, netWorth } from './landValue';
+import { emptyThisMonth, type FamilyState, type GameState, type LossReason } from './state';
 import type { Block, Owner, Town } from './town';
 
 export interface SuspicionParts {
@@ -27,6 +28,8 @@ export interface MonthReport {
   log: LogEntry[];
   spent: number;
   income: IncomeBreakdown;
+  /** Income already paid this month for businesses since sold or converted. */
+  keptIncome: number;
   gangMembers: number;
   salaries: number;
   suspicionGain: number;
@@ -40,6 +43,10 @@ export interface MonthReport {
   landBefore: number;
   landAfter: number;
   landBought: number;
+  /** Change in your Empty spaces' sale value from land prices moving this month. */
+  emptySpaceBoom: number;
+  /** Net blocks bought in town at the end of this month (baseline for next month's boom line). */
+  netBlocksBought: number;
   cashAfter: number;
   netWorth: number;
 }
@@ -73,7 +80,8 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
   const income = monthIncome(state, owner, data);
   const salaries = f.gangMembers * data.gangMembers.salaryPerMonth;
   const paid = f.payday ?? { income: 0, salaries: 0 };
-  const cash = f.cash + (income.total - paid.income) - (salaries - paid.salaries);
+  const keptIncome = f.thisMonth.keptIncome;
+  const cash = f.cash + (income.total + keptIncome - paid.income) - (salaries - paid.salaries);
 
   // 5. Suspicion, then a raid at 100.
   const openBefore = openBusinessBlocks(state.town, owner, month, data);
@@ -100,8 +108,9 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
   const trustChange = f.thisMonth.trustOnBuild + businessTrust + villages * feeTrust;
   const trust = clamp(f.trust + trustChange, 0, data.trust.max);
 
-  // 7. Land value grows, plus land bought this month. (Business value was added at build time.)
-  const landValue = f.landValue * (1 + data.land.valueGrowthPerMonth) + f.thisMonth.landBought;
+  // 7. Book values grow, except blocks bought this month. (Business value was added at build time.)
+  town = growBookValues(town, owner, month, data);
+  const startingLand = f.startingLand * (1 + data.land.valueGrowthPerMonth);
 
   const family: FamilyState = {
     ...f,
@@ -109,13 +118,14 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
     payday: null,
     suspicion,
     trust,
-    landValue,
+    startingLand,
     businessValue,
     bribesSoFar: f.bribesSoFar + f.thisMonth.bribes,
     thisMonth: emptyThisMonth(),
   };
   // 8. Net Worth and losses.
   family.lost = checkLoss(family, town, owner, data);
+  const resolved: GameState = { ...state, town, families: { ...state.families, [owner]: family } };
 
   const report: MonthReport = {
     month,
@@ -123,6 +133,7 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
     log: f.thisMonth.log,
     spent: f.thisMonth.spent,
     income,
+    keptIncome,
     gangMembers: f.gangMembers,
     salaries,
     suspicionGain,
@@ -133,11 +144,13 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
     trustChange,
     trustBefore: f.trust,
     trustAfter: trust,
-    landBefore: f.landValue,
-    landAfter: landValue,
+    landBefore: state.lastReports?.[owner].landAfter ?? f.startingLand,
+    landAfter: landWorth(resolved, owner, data),
     landBought: f.thisMonth.landBought,
+    emptySpaceBoom: emptySpaceBoom(resolved, owner, data, state.lastReports?.[owner].netBlocksBought ?? 0),
+    netBlocksBought: state.netBlocksBought,
     cashAfter: cash,
-    netWorth: netWorth(family),
+    netWorth: netWorth(resolved, owner, data),
   };
   return { town, family, report };
 }

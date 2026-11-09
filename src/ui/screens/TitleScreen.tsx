@@ -11,7 +11,7 @@ export default function TitleScreen({ onNewGame }: { onNewGame: () => void }) {
         <h1>NINKYŌ</h1>
         <p className="kanji-big">任俠</p>
         <p className="pitch">
-          Run Hanabishi-chō for one year. Grow richer than the rival family without making the townspeople suffer.
+          Run Hanabishi-chō for a year and a half. Grow richer than the rival family without making the townspeople suffer.
         </p>
         <div className="title-buttons">
           <button className="primary big" onClick={onNewGame}>
@@ -21,7 +21,7 @@ export default function TitleScreen({ onNewGame }: { onNewGame: () => void }) {
             How to play
           </button>
         </div>
-        <p className="muted">{gameData.game.months} months · about 25 minutes · single player</p>
+        <p className="muted">{gameData.game.months} months · about 40 minutes · single player</p>
       </div>
       <div className="title-art" aria-hidden="true">
         {Array.from({ length: gameData.town.width * gameData.town.height }, (_, i) => (

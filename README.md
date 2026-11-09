@@ -1,6 +1,6 @@
 # Ninkyō 任俠
 
-A single-player, turn-based management game in the browser. You run a yakuza family in Showa-era Japan. Over 12 months you buy blocks, hire gang members and build businesses, racing a rival family to the higher Net Worth without losing the town's Trust.
+A single-player, turn-based management game in the browser. You run a yakuza family in Showa-era Japan. Over 18 months you buy and sell blocks, hire gang members and build and convert businesses, racing a rival family to the higher Net Worth without losing the town's Trust.
 
 This is **Stage 1**: the first playable build with placeholder visuals.
 

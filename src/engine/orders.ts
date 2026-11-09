@@ -1,10 +1,11 @@
 // Inner "just do it" moves: each pays at once and is written to the month's log.
 // No checks here. Game code must call the checked versions in actions.ts.
 
-import type { BusinessId, FeeLevelId, GameData } from '../data';
+import type { Business, BusinessId, FeeLevelId, GameData } from '../data';
 import type { LogEntry } from './actionLog';
-import { blockPrice } from './blockRules';
-import { syncPayday } from './payday';
+import { blockPrice, businessData } from './blockRules';
+import { salePrice } from './landValue';
+import { paydayDue, syncPayday } from './payday';
 import type { FamilyState, GameState } from './state';
 import type { Owner, Town } from './town';
 
@@ -29,8 +30,8 @@ function editBlock(town: Town, blockId: string, change: Partial<Town['blocks'][n
 export function buyBlock(state: GameState, owner: Owner, blockId: string, data: GameData): GameState {
   const block = state.town.blocks.find((b) => b.id === blockId)!;
   const price = blockPrice(block, data, state);
-  const town = editBlock(state.town, blockId, { owner });
-  const bought = updateFamily({ ...state, town, blocksSold: state.blocksSold + 1 }, owner, (f) => {
+  const town = editBlock(state.town, blockId, { owner, bought: { bookValue: price, month: state.month } });
+  const bought = updateFamily({ ...state, town, netBlocksBought: state.netBlocksBought + 1 }, owner, (f) => {
     const paid = pay(f, price, { kind: 'buy', blockId, cost: price });
     return {
       ...paid,
@@ -44,6 +45,35 @@ export function buyBlock(state: GameState, owner: Owner, blockId: string, data: 
   return syncPayday(bought, owner, data);
 }
 
+/** Puts a business on the block: pays `cost`, writes `entry`, and swaps `valueOut` of business value for the new one's. */
+function placeBusiness(
+  state: GameState,
+  owner: Owner,
+  blockId: string,
+  business: Business,
+  data: GameData,
+  place: { delay: number; cost: number; entry: LogEntry; valueOut: number },
+): GameState {
+  const startedMonth = state.month + place.delay;
+  // Building hires nobody, except a business that opens at once (Street stall): that's staffed in the same move.
+  const opensNow = state.month >= startedMonth + business.buildMonths;
+  const staffed = !data.staffing.onOpening || opensNow;
+  const town = editBlock(state.town, blockId, { business: { type: business.id, startedMonth, staffed } });
+  const built = updateFamily({ ...state, town }, owner, (f) => {
+    const paid = pay(f, place.cost, place.entry);
+    return {
+      ...paid,
+      businessValue: paid.businessValue - place.valueOut + business.buildCost * data.land.businessValueShareOfBuildCost,
+      thisMonth: {
+        ...paid.thisMonth,
+        trustOnBuild: paid.thisMonth.trustOnBuild + business.trustOnBuild,
+        builtBlocks: [...paid.thisMonth.builtBlocks, blockId],
+      },
+    };
+  });
+  return syncPayday(built, owner, data);
+}
+
 /** A business that opens the same month (Street stall) pays its first income the moment it's built. */
 export function startBusiness(
   state: GameState,
@@ -53,20 +83,64 @@ export function startBusiness(
   data: GameData,
 ): GameState {
   const business = data.businesses.find((b) => b.id === type)!;
-  const town = editBlock(state.town, blockId, { business: { type, startedMonth: state.month } });
-  const built = updateFamily({ ...state, town }, owner, (f) => {
-    const paid = pay(f, business.buildCost, { kind: 'build', blockId, business: type, cost: business.buildCost });
-    return {
-      ...paid,
-      businessValue: paid.businessValue + business.buildCost * data.land.businessValueShareOfBuildCost,
-      thisMonth: {
-        ...paid.thisMonth,
-        trustOnBuild: paid.thisMonth.trustOnBuild + business.trustOnBuild,
-        builtBlocks: [...paid.thisMonth.builtBlocks, blockId],
-      },
-    };
+  const entry: LogEntry = { kind: 'build', blockId, business: type, cost: business.buildCost };
+  return placeBusiness(state, owner, blockId, business, data, { delay: 0, cost: business.buildCost, entry, valueOut: 0 });
+}
+
+/** Income this month that would disappear with `after` is kept, so the next payday recalculation can't take it back. */
+function keepPaidIncome(before: GameState, after: GameState, owner: Owner, data: GameData): GameState {
+  if (!before.families[owner].payday) return after;
+  const lost = paydayDue(before, owner, data).income - paydayDue(after, owner, data).income;
+  if (lost <= 0) return after;
+  return updateFamily(after, owner, (f) => ({ ...f, thisMonth: { ...f.thisMonth, keptIncome: f.thisMonth.keptIncome + lost } }));
+}
+
+/** Sells an owned Empty space (price rule: landValue.ts). A business on it is lost; its staff become free. */
+export function sellBlock(state: GameState, owner: Owner, blockId: string, data: GameData): GameState {
+  const block = state.town.blocks.find((b) => b.id === blockId)!;
+  const price = salePrice(block, state, data);
+  const business = businessData(block, data);
+  const paidThisMonth = block.bought?.month === state.month ? block.bought.bookValue : 0;
+  const town = editBlock(state.town, blockId, { owner: null, business: null, bought: null });
+  const after = updateFamily({ ...state, town, netBlocksBought: state.netBlocksBought - 1 }, owner, (f) => ({
+    ...f,
+    cash: f.cash + price,
+    businessValue: f.businessValue - (business ? business.buildCost * data.land.businessValueShareOfBuildCost : 0),
+    thisMonth: {
+      ...f.thisMonth,
+      landBought: f.thisMonth.landBought - paidThisMonth,
+      boughtBlocks: f.thisMonth.boughtBlocks.filter((id) => id !== blockId),
+      soldBlocks: [...f.thisMonth.soldBlocks, blockId],
+      log: [...f.thisMonth.log, { kind: 'sell', blockId, price, businessLost: business?.id ?? null }],
+    },
+  }));
+  return syncPayday(keepPaidIncome(state, after, owner, data), owner, data);
+}
+
+/** The old business goes; pay demolition + the new build cost; the new one starts after demolishMonths. */
+export function convertBusiness(state: GameState, owner: Owner, blockId: string, type: BusinessId, data: GameData): GameState {
+  const block = state.town.blocks.find((b) => b.id === blockId)!;
+  const old = businessData(block, data)!;
+  const business = data.businesses.find((b) => b.id === type)!;
+  const cost = old.buildCost * data.converting.demolishFeeShareOfOldBuildCost + business.buildCost;
+  const cleared = { ...state, town: editBlock(state.town, blockId, { business: null }) };
+  return placeBusiness(keepPaidIncome(state, cleared, owner, data), owner, blockId, business, data, {
+    delay: data.converting.demolishMonths,
+    cost,
+    entry: { kind: 'convert', blockId, from: old.id, to: type, cost },
+    valueOut: old.buildCost * data.land.businessValueShareOfBuildCost,
   });
-  return syncPayday(built, owner, data);
+}
+
+/** Assigns the business's gang members: it opens at once and pays this month's income. */
+export function staffBusiness(state: GameState, owner: Owner, blockId: string, data: GameData): GameState {
+  const block = state.town.blocks.find((b) => b.id === blockId)!;
+  const town = editBlock(state.town, blockId, { business: { ...block.business!, staffed: true } });
+  const staffed = updateFamily({ ...state, town }, owner, (f) => ({
+    ...f,
+    thisMonth: { ...f.thisMonth, log: [...f.thisMonth.log, { kind: 'staff', blockId, business: block.business!.type }] },
+  }));
+  return syncPayday(staffed, owner, data);
 }
 
 /** New recruits pay their first salary when hired (through the payday). */

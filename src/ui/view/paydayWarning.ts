@@ -7,5 +7,5 @@ export function paydayWarning(state: GameState): string | null {
   const cash = state.families.player.cash;
   if (state.over || cash >= 0) return null;
   const amount = Math.max(1, Math.round(-cash)).toLocaleString('en-US');
-  return `Payday left you at ¥-${amount}. Dismiss free gang members or raise fees before ending the month, or you go bankrupt.`;
+  return `Payday left you at ¥-${amount}. Dismiss free gang members, raise fees or sell land before ending the month, or you go bankrupt.`;
 }

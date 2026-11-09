@@ -18,35 +18,35 @@ const price = (s: GameState, id: string) => blockPrice(block(s, id), data, s);
 const game = (): GameState => createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected' });
 
 describe('land boom', () => {
-  it('compounds: after 10 sales a ¥1,000 space costs about ¥1,629', () => {
-    expect(price({ ...game(), blocksSold: 10 }, 'A2')).toBeCloseTo(1000 * 1.05 ** 10, 6);
-    expect(Math.round(price({ ...game(), blocksSold: 10 }, 'A2'))).toBe(1629);
+  it('compounds: after 10 sales a ¥1,500 space costs about ¥3,551', () => {
+    expect(price({ ...game(), netBlocksBought: 10 }, 'A2')).toBeCloseTo(1500 * 1.09 ** 10, 6);
+    expect(Math.round(price({ ...game(), netBlocksBought: 10 }, 'A2'))).toBe(3551);
   });
 
   it('starting blocks don’t count; every purchase by either family does, straight away', () => {
     let s = game();
-    expect(s.blocksSold).toBe(0);
-    expect(price(s, 'A3')).toBe(1000);
+    expect(s.netBlocksBought).toBe(0);
+    expect(price(s, 'A3')).toBe(1500);
     s = ok(buyBlockAction(s, 'player', 'A2', data));
-    expect(price(s, 'A3')).toBeCloseTo(1050, 6);
+    expect(price(s, 'A3')).toBeCloseTo(1635, 6);
     s = ok(buyBlockAction(s, 'rival', 'B2', data));
-    expect(s.blocksSold).toBe(2);
-    expect(price(s, 'A3')).toBeCloseTo(1102.5, 6);
+    expect(s.netBlocksBought).toBe(2);
+    expect(price(s, 'A3')).toBeCloseTo(1782.15, 6);
   });
 
   it('you pay the boomed price, and it goes into land value', () => {
-    const s = ok(buyBlockAction({ ...game(), blocksSold: 4 }, 'player', 'A2', data));
-    const paid = 1000 * 1.05 ** 4;
+    const s = ok(buyBlockAction({ ...game(), netBlocksBought: 4 }, 'player', 'A2', data));
+    const paid = 1500 * 1.09 ** 4;
     expect(s.families.player.thisMonth.landBought).toBeCloseTo(paid, 6);
   });
 
   it('stacks with bonus ×1.5 and watched ×0.7', () => {
-    const s = editBlock({ ...game(), blocksSold: 2 }, 'A2', { bonus: true, watched: true });
-    expect(price(s, 'A2')).toBeCloseTo(1000 * 1.5 * 0.7 * 1.05 ** 2, 6);
+    const s = editBlock({ ...game(), netBlocksBought: 2 }, 'A2', { bonus: true, watched: true });
+    expect(price(s, 'A2')).toBeCloseTo(1500 * 1.5 * 0.7 * 1.09 ** 2, 6);
   });
 
   it('is off in solo economy mode', () => {
-    expect(landBoomFactor({ blocksSold: 10, soloEconomy: true }, data)).toBe(1);
+    expect(landBoomFactor({ netBlocksBought: 10, soloEconomy: true }, data)).toBe(1);
   });
 });
 
@@ -92,7 +92,7 @@ describe('turn order', () => {
     const s = newGame({ seed: seedWhere('rival'), data });
     const month1 = s.families.rival.thisMonth.log;
     expect(month1.length).toBeGreaterThan(0);
-    expect(s.blocksSold).toBeGreaterThan(0);
+    expect(s.netBlocksBought).toBeGreaterThan(0);
 
     const next = endMonth(s, data);
     expect(next.lastReports!.rival.log).toEqual(month1); // no extra moves at End month
@@ -102,7 +102,7 @@ describe('turn order', () => {
   it('you first: the rival moves after you, at End month', () => {
     const s = newGame({ seed: seedWhere('player'), data });
     expect(s.families.rival.thisMonth.log).toEqual([]);
-    expect(s.blocksSold).toBe(0);
+    expect(s.netBlocksBought).toBe(0);
     const next = endMonth(s, data);
     expect(next.lastReports!.rival.log.length).toBeGreaterThan(0);
     expect(next.families.rival.thisMonth.log).toEqual([]);

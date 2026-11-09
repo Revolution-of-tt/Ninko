@@ -22,14 +22,14 @@ export interface HireOption {
   hireMissing?: boolean;
 }
 
-const fail = (error: string): ActionResult => ({ ok: false, error });
+export const fail = (error: string): ActionResult => ({ ok: false, error });
 
 function zoneName(code: string, data: GameData): string {
   return data.town.zones.find((z) => z.code === code)?.name ?? code;
 }
 
 /** Checks a tried move: optionally hires the shortfall, then checks gang members and cash. */
-function settle(before: GameState, tried: GameState, owner: Owner, data: GameData, hire: boolean): ActionResult {
+export function settle(before: GameState, tried: GameState, owner: Owner, data: GameData, hire: boolean): ActionResult {
   let after = tried;
   const total = after.families[owner].gangMembers;
   const short = workingGangMembers(after.town, owner, data) - total;
@@ -44,7 +44,8 @@ function settle(before: GameState, tried: GameState, owner: Owner, data: GameDat
   const { cost } = moveCost(before, after, owner);
   const cash = before.families[owner].cash;
   // Small tolerance so fractions of a yen from the Trust effect never block a move.
-  if (cost > cash + 1e-6) return fail(err.notEnoughCash(cost, cash));
+  // A move that costs nothing (staffing with free gang members) is allowed even below ¥0.
+  if (cost > 0 && cost > cash + 1e-6) return fail(err.notEnoughCash(cost, cash));
   return { ok: true, state: after };
 }
 
@@ -63,6 +64,7 @@ function checkBuy(state: GameState, owner: Owner, blockId: string, data: GameDat
   if (block.owner !== null) return err.ownedByOther(owner === 'player');
   const zone = data.town.zones.find((z) => z.code === block.zone);
   if (!zone?.canTake) return err.cantBuy(zoneName(block.zone, data));
+  if (state.families[owner].thisMonth.soldBlocks.length > 0) return err.soldLandThisMonth();
   return null;
 }
 

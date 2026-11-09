@@ -12,6 +12,7 @@ import {
   type GameState,
   type MonthReport,
 } from '../../engine';
+import { readyToOpen, type ReadyToOpenView } from './ownBlockView';
 import { businessName, demandName, gangMembersText, multiplierText, percentText } from './words';
 
 export interface Line {
@@ -40,6 +41,7 @@ export interface StreetReportView {
   townspeople: string;
   landBoom: string;
   turnOrder: string;
+  ready: ReadyToOpenView;
 }
 
 export function streetReportView(state: GameState, data: GameData): StreetReportView {
@@ -61,6 +63,7 @@ export function streetReportView(state: GameState, data: GameData): StreetReport
     townspeople: `Trust ${Math.round(you.trust)} · ${percentText(effect)} income`,
     landBoom: `Land boom: prices ${percentText(landBoomFactor(state, data) - 1)} since January`,
     turnOrder: rivalFirst ? 'Rival picks first' : 'You pick first',
+    ready: readyToOpen(state, data),
   };
 }
 
@@ -77,6 +80,10 @@ export interface MonthReportView {
   suspicion: string;
   suspicionWhy: string;
   land: string;
+  /** "Land boom: your empty spaces +¥X", when your Empty spaces changed in value. */
+  landBoom: string | null;
+  /** "Sold …" and "Converted …" lines, when used. */
+  moves: string[];
   raid: string | null;
 }
 
@@ -92,6 +99,7 @@ export function monthReportView(report: MonthReport, data: GameData): MonthRepor
     lines.push({ label: `${businessName(b.type, data)} (${b.blockId})`, value: formatYen(b.amount), note: notes.join(' · ') });
   }
   lines.push({ label: 'Trust bonus', value: formatYen(inc.total - inc.subtotal), note: `${percentText(inc.trustMultiplier - 1)}` });
+  if (report.keptIncome > 0) lines.push({ label: 'Kept', value: formatYen(report.keptIncome), note: 'already paid for sold or converted businesses' });
 
   const parts = report.suspicionParts;
   const why = [
@@ -102,18 +110,22 @@ export function monthReportView(report: MonthReport, data: GameData): MonthRepor
   ];
   const left = data.game.months - report.month;
   const growth = percentText(data.land.valueGrowthPerMonth);
+  const income = inc.total + report.keptIncome;
+  const boom = Math.round(report.emptySpaceBoom);
 
   return {
     title: `Month ${report.month} results`,
     monthsLeft: left === 0 ? 'Last month' : left === 1 ? '1 month left' : `${left} months left`,
     incomeLines: lines,
-    income: formatYen(inc.total),
+    income: formatYen(income),
     salaries: { label: 'Salaries', value: formatYen(-report.salaries), note: gangMembersText(report.gangMembers) },
-    net: formatYen(inc.total - report.salaries),
+    net: formatYen(income - report.salaries),
     trust: `Trust ${Math.round(report.trustBefore)} → ${Math.round(report.trustAfter)}`,
     suspicion: `Suspicion ${Math.round(report.suspicionBefore)} → ${Math.round(report.suspicionAfter)}`,
     suspicionWhy: why.join(' · '),
     land: `Land value ${formatYen(report.landBefore)} → ${formatYen(report.landAfter)} (${growth}${report.landBought ? `, +${formatYen(report.landBought)} bought` : ''})`,
+    landBoom: boom === 0 ? null : `Land boom: your empty spaces ${boom > 0 ? '+' : '−'}${formatYen(Math.abs(boom))}`,
+    moves: report.log.filter((e) => e.kind === 'sell' || e.kind === 'convert').map((e) => describeLogEntry(e, data)),
     raid: report.raid
       ? `Police raid! You lost your ${businessName(report.raid.type, data)} on ${report.raid.blockId}.`
       : null,

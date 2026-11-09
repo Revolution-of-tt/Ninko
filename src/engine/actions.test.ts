@@ -40,7 +40,7 @@ describe('buy a block', () => {
   it('pays the price, posts the guard and logs it', () => {
     const s = ok(buyBlockAction(game(), 'player', 'D1', data));
     expect(s.town.blocks.find((b) => b.id === 'D1')!.owner).toBe('player');
-    expect(player(s).cash).toBe(10000 - 1500);
+    expect(player(s).cash).toBe(12000 - 1500);
     expect(free(s)).toBe(1);
     expect(log(s)).toEqual(['Bought D1 (¥1,500)']);
   });
@@ -63,7 +63,7 @@ describe('buy a block', () => {
   it('can hire the missing gang members as part of the move', () => {
     const s = ok(buyBlockAction(withPlayer(game(), { gangMembers: 4 }), 'player', 'D1', data, { hireMissing: true }));
     expect(player(s).gangMembers).toBe(5);
-    expect(player(s).cash).toBe(10000 - 1500 - 300);
+    expect(player(s).cash).toBe(12000 - 1500 - 300);
     expect(log(s)).toEqual(['Bought D1 (¥1,500)', 'Recruited 1 (¥300)']);
   });
 
@@ -77,10 +77,11 @@ describe('buy a block', () => {
 describe('build a business', () => {
   const owned = (s: GameState, id: string) => editBlock(s, id, { owner: 'player' });
 
-  it('counts the block’s guard as one of the staff', () => {
-    // Owns A2 (1 guard): 5 working of 5. A bar needs 2 staff → only 1 more.
-    const s = withPlayer(owned(game(), 'A2'), { gangMembers: 5 });
-    expect(error(buildAction(s, 'player', 'A2', 'bar', data))).toBe(
+  it('building hires nobody, except a Street stall (staffed in the same move)', () => {
+    // No free gang members at all: a bar can still be built, a stall can't.
+    const s = withPlayer(owned(game(), 'A2'), { gangMembers: 4 });
+    expect(player(ok(buildAction(s, 'player', 'A2', 'bar', data))).gangMembers).toBe(4);
+    expect(error(buildAction(s, 'player', 'A2', 'stall', data))).toBe(
       'Not enough free gang members: this needs 1 and you have 0 free. Recruit more in the Gang tab.',
     );
   });
@@ -96,25 +97,25 @@ describe('build a business', () => {
 });
 
 describe('buy + build in one click (Block panel)', () => {
-  // The wireframe example: D2 is a bonus space next to the Shrine (¥1,500); 3 free gang members.
+  // The wireframe example: D2 is a bonus space next to the Shrine (¥2,250).
   function wireframe(gang: number) {
     const s = editBlock(game(), 'D3', { zone: 'SHR' });
     return withPlayer({ ...s, town: markSpaces(s.town) }, { gangMembers: gang });
   }
 
-  it('costs ¥5,500 with no hiring', () => {
+  it('costs ¥6,250 with no hiring', () => {
     const s = ok(buyAndBuildAction(wireframe(7), 'player', 'D2', 'bar', data));
-    expect(player(s).thisMonth.spent).toBe(5500);
+    expect(player(s).thisMonth.spent).toBe(6250);
     expect(player(s).gangMembers).toBe(7);
-    expect(free(s)).toBe(1);
+    expect(free(s)).toBe(3); // an Empty space needs no guard and the bar isn't staffed yet
   });
 
-  it('with 1 free gang member: refused, or hires 1 for ¥300', () => {
-    expect(error(buyAndBuildAction(wireframe(5), 'player', 'D2', 'bar', data))).toBe(
-      'Not enough free gang members: this needs 2 and you have 1 free. Recruit more in the Gang tab.',
+  it('a stall with no free gang member: refused, or hires 1 for ¥300', () => {
+    expect(error(buyAndBuildAction(wireframe(4), 'player', 'D2', 'stall', data))).toBe(
+      'Not enough free gang members: this needs 1 and you have 0 free. Recruit more in the Gang tab.',
     );
-    const s = ok(buyAndBuildAction(wireframe(5), 'player', 'D2', 'bar', data, { hireMissing: true }));
-    expect(player(s).thisMonth.spent).toBe(5800);
+    const s = ok(buyAndBuildAction(wireframe(4), 'player', 'D2', 'stall', data, { hireMissing: true }));
+    expect(player(s).thisMonth.spent).toBe(2250 + 500 + 300);
   });
 
   it('refuses a block that isn’t Empty space', () => {
@@ -186,7 +187,7 @@ describe('every action', () => {
   it('works the same for the rival', () => {
     const s = ok(buyBlockAction(game(), 'rival', 'A2', data));
     expect(s.town.blocks.find((b) => b.id === 'A2')!.owner).toBe('rival');
-    expect(s.families.rival.cash).toBe(9000);
+    expect(s.families.rival.cash).toBe(10500);
   });
 
   it('the log moves into the month report at month end', () => {

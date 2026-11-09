@@ -22,7 +22,10 @@ export interface ThisMonth {
   spent: number;
   boughtBlocks: string[];
   builtBlocks: string[];
+  soldBlocks: string[];
   recruited: number;
+  /** Income already paid this month for businesses since sold or converted (never taken back). */
+  keptIncome: number;
   /** Every move this month, in order ("Bought this month"). */
   log: LogEntry[];
 }
@@ -44,7 +47,8 @@ export interface FamilyState {
   feeLevel: FeeLevelId;
   /** Bribes paid in earlier months (the next one costs more). */
   bribesSoFar: number;
-  landValue: number;
+  /** Book value of the HQ and starting Village blocks. Bought blocks carry their own (Block.bought). */
+  startingLand: number;
   businessValue: number;
   thisMonth: ThisMonth;
   lost: LossReason | null;
@@ -65,8 +69,8 @@ export interface GameState {
   families: Record<Owner, FamilyState>;
   /** Who moves first every month (coin flip at game start, GDD v1.9). */
   firstMover: Owner;
-  /** Blocks bought so far by either family (starting blocks don't count). Drives the land boom. */
-  blocksSold: number;
+  /** Blocks bought minus blocks sold, by either family (starting blocks don't count). Drives the land boom. */
+  netBlocksBought: number;
   /**
    * Solo economy (scripted-plan tests): no rival turns, no coin flip, no land boom,
    * both families start with start.cash. Matches how the numbers sheet calculates.
@@ -76,10 +80,18 @@ export interface GameState {
   lastReports: Record<Owner, MonthReport> | null;
   /** Every month's report so far, per family (for the End screen). */
   history: Record<Owner, MonthReport[]>;
+  /** Balance report only: a family playing the rival rules with its own habits. */
+  habits: Partial<Record<Owner, Habits>>;
+}
+
+/** How cautious a rule-based family is (defaults come from rival.rules). */
+export interface Habits {
+  reserveMonths: number;
+  bribeAt: number;
 }
 
 export function emptyThisMonth(): ThisMonth {
-  return { landBought: 0, trustOnBuild: 0, bribes: 0, spent: 0, boughtBlocks: [], builtBlocks: [], recruited: 0, log: [] };
+  return { landBought: 0, trustOnBuild: 0, bribes: 0, spent: 0, boughtBlocks: [], builtBlocks: [], soldBlocks: [], recruited: 0, keptIncome: 0, log: [] };
 }
 
 function startFamily(town: Town, owner: Owner, cash: number, data: GameData): FamilyState {
@@ -95,7 +107,7 @@ function startFamily(town: Town, owner: Owner, cash: number, data: GameData): Fa
     gangMembers: s.gangMembers,
     feeLevel: s.feeLevel,
     bribesSoFar: 0,
-    landValue: s.hqValue + villages * villagePrice,
+    startingLand: s.hqValue + villages * villagePrice,
     businessValue: 0,
     thisMonth: emptyThisMonth(),
     lost: null,
@@ -110,13 +122,15 @@ export interface NewGameOptions {
   demandMode?: 'random' | 'expected';
   /** Solo economy mode for the scripted-plan tests (see GameState.soloEconomy). */
   soloEconomy?: boolean;
+  /** Balance report only (see GameState.habits). */
+  habits?: Partial<Record<Owner, Habits>>;
 }
 
 /**
  * A new game's state, before the first payday. The game itself uses newGame() (turnFlow.ts),
  * which also pays month 1's payday and plays a rival moving first.
  */
-export function createGame({ seed, data, town, demandMode = 'random', soloEconomy = false }: NewGameOptions): GameState {
+export function createGame({ seed, data, town, demandMode = 'random', soloEconomy = false, habits = {} }: NewGameOptions): GameState {
   const rng = createRng(seed);
   const gameTown = town ?? generateTown(rng, data);
   // Coin flip after the town is built, so each seed keeps the same town.
@@ -137,13 +151,10 @@ export function createGame({ seed, data, town, demandMode = 'random', soloEconom
       rival: startFamily(gameTown, 'rival', cashFor('rival'), data),
     },
     firstMover,
-    blocksSold: 0,
+    netBlocksBought: 0,
     soloEconomy,
     lastReports: null,
     history: { player: [], rival: [] },
+    habits,
   };
-}
-
-export function netWorth(family: FamilyState): number {
-  return family.cash + family.landValue + family.businessValue;
 }
