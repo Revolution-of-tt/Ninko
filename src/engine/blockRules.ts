@@ -1,6 +1,6 @@
 // Small rules about single blocks: price, whether a business is open, its Suspicion.
 
-import type { Business, GameData } from '../data';
+import type { Business, GameData, ZoneCode } from '../data';
 import type { GameState } from './state';
 import type { Block, Owner, Town } from './town';
 
@@ -44,19 +44,21 @@ export function businessSuspicion(block: Block, data: GameData): number {
 }
 
 /**
- * Land boom: each block bought by either family multiplies block prices by
- * (1 + priceRisePerBlockSold) and each sale undoes one such step, so one counter of NET blocks
- * bought is enough. Compounds; starting blocks don't count. Off in solo-economy mode.
+ * Land boom: each block bought by either family multiplies a zone's prices by
+ * (1 + that zone's priceRisePerBlockSold) and each sale undoes one such step at the zone's own
+ * rate, so one counter of NET blocks bought is enough. Compounds; starting blocks don't count.
+ * Off in solo-economy mode.
  */
-export function landBoomFactor(state: Pick<GameState, 'netBlocksBought' | 'soloEconomy'>, data: GameData): number {
+export function landBoomFactor(state: Pick<GameState, 'netBlocksBought' | 'soloEconomy'>, zone: ZoneCode, data: GameData): number {
   if (state.soloEconomy) return 1;
-  return (1 + data.land.priceRisePerBlockSold) ** state.netBlocksBought;
+  const rate = data.town.zones.find((z) => z.code === zone)?.priceRisePerBlockSold ?? 0;
+  return (1 + rate) ** state.netBlocksBought;
 }
 
 /** Current land price of a block: base × bonus ×1.5 × watched ×0.7 (both if both) × land boom. */
 export function blockPrice(block: Block, data: GameData, state: Pick<GameState, 'netBlocksBought' | 'soloEconomy'>): number {
   const zone = data.town.zones.find((z) => z.code === block.zone);
-  let price = (zone?.price ?? 0) * landBoomFactor(state, data);
+  let price = (zone?.price ?? 0) * landBoomFactor(state, block.zone, data);
   if (block.bonus) price *= data.bonusSpace.priceMultiplier;
   if (block.watched) price *= data.watchedSpace.priceMultiplier;
   return price;

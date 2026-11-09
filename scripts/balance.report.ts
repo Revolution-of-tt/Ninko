@@ -50,12 +50,15 @@ interface Result {
   secondNW: number;
   month90: number;
   fullMonth: number | null;
+  emptyFullMonth: number | null;
   hadLoss: boolean;
   problems: number;
   dens: number;
   venues: number;
   converts: number;
 }
+
+const allEmptySpacesOwned = (s: GameState) => s.town.blocks.every((b) => b.zone !== 'LOT' || b.owner !== null);
 
 function ownedShare(s: GameState): number {
   const blocks = s.town.blocks.filter((b) => takeable.has(b.zone));
@@ -71,6 +74,7 @@ function playGame(seed: number, habits: Partial<Record<Owner, Habits>>): Result 
   const first = s.firstMover;
   let month90: number | null = null;
   let fullMonth: number | null = null;
+  let emptyFullMonth: number | null = null;
   let problems = 0;
   while (!s.over) {
     s = ruleBasedTurn(s, 'player', data); // the player's planning, played by the rival's rules
@@ -79,6 +83,7 @@ function playGame(seed: number, habits: Partial<Record<Owner, Habits>>): Result 
     const share = ownedShare(steps.beforeResults);
     if (month90 === null && share >= OWNED_SHARE) month90 = month;
     if (fullMonth === null && share >= 1) fullMonth = month;
+    if (emptyFullMonth === null && allEmptySpacesOwned(steps.beforeResults)) emptyFullMonth = month;
     s = steps.after;
     problems += checkInvariants(s, data, 'resolved').length;
   }
@@ -90,6 +95,7 @@ function playGame(seed: number, habits: Partial<Record<Owner, Habits>>): Result 
     secondNW: netWorth(s, other(first), data),
     month90: month90 ?? s.history.player.length + 1,
     fullMonth,
+    emptyFullMonth,
     hadLoss: FAMILIES.some((o) => s.families[o].lost !== null),
     problems,
     dens: opened(logs, 'gam') / 2,
@@ -108,6 +114,7 @@ it(`balance report (${GAMES} mirror-match games, twice)`, () => {
 
   const firstPct = pct(varied.filter((r) => r.firstWon).length);
   const full = varied.filter((r) => r.fullMonth !== null);
+  const emptyFull = varied.filter((r) => r.emptyFullMonth !== null);
   const passed = firstPct >= PASS_LOW && firstPct <= PASS_HIGH;
   const noise = 1.96 * Math.sqrt(0.25 / GAMES) * 100;
 
@@ -124,6 +131,7 @@ it(`balance report (${GAMES} mirror-match games, twice)`, () => {
       `Avg Net Worth, second:  ${formatYen(avg(varied.map((r) => r.secondNW)))}`,
       `Town 90% owned:         month ${avg(varied.map((r) => r.month90)).toFixed(1)} on average`,
       `Town full:              month ${avg(full.map((r) => r.fullMonth!)).toFixed(1)} on average, in ${pct(full.length).toFixed(0)}% of games`,
+      `Empty spaces all owned: month ${avg(emptyFull.map((r) => r.emptyFullMonth!)).toFixed(1)} on average, in ${pct(emptyFull.length).toFixed(0)}% of games`,
       `Per family, per game:   ${avg(varied.map((r) => r.dens)).toFixed(2)} gambling dens · ${avg(varied.map((r) => r.venues)).toFixed(2)} venues · ${avg(varied.map((r) => r.converts)).toFixed(2)} converts`,
       `Games with a loss:      ${varied.filter((r) => r.hadLoss).length}`,
       `Rule problems found:    ${varied.reduce((a, r) => a + r.problems, 0)}`,

@@ -76,7 +76,7 @@ export interface TrustSettings {
 export interface LandSettings {
   valueGrowthPerMonth: number;
   businessValueShareOfBuildCost: number;
-  /** Land boom: each block bought multiplies remaining free block prices by (1 + this). */
+  /** Land boom rate for Empty spaces; the game reads each zone's own rate (town.zones). */
   priceRisePerBlockSold: number;
   priceRiseRule: string;
 }
@@ -105,6 +105,8 @@ export interface Zone {
   guards: number | null;
   countPerTown: number;
   role: string;
+  /** Land boom: this zone's price rise per net block bought. null for zones that can't be bought. */
+  priceRisePerBlockSold: number | null;
 }
 
 export interface TownSettings {
@@ -222,6 +224,14 @@ export interface TestAnchors {
   plans: string;
 }
 
+export interface BlockEffects {
+  /** Added to the month's Suspicion change per Village block owned (negative = calms). */
+  villageSuspicionPerBlockPerMonth: number;
+  /** Each Shops block owned adds this share to the income of all your open businesses. */
+  shopsBusinessIncomeBonusPerBlock: number;
+  rule: string;
+}
+
 export interface GameData {
   _about: string;
   version: string;
@@ -237,6 +247,7 @@ export interface GameData {
   land: LandSettings;
   turnOrder: TurnOrderSettings;
   shops: ShopSettings;
+  blockEffects: BlockEffects;
   selling: SellingSettings;
   converting: ConvertingSettings;
   staffing: StaffingSettings;

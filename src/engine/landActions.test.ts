@@ -12,6 +12,8 @@ import { resolveMonth } from './resolveMonth';
 import { editBlock } from './testSupport';
 import type { GameState } from './state';
 
+const VILLAGE_BOOM = 1 + data.town.zones.find((z) => z.code === 'R')!.priceRisePerBlockSold!;
+
 function permutations<T>(xs: T[]): T[][] {
   if (xs.length <= 1) return [xs];
   return xs.flatMap((x, i) => permutations([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p]));
@@ -173,7 +175,7 @@ describe('Net Worth at sale value', () => {
     let s = buy(game(), 'A2');
     expect(landWorth(s, 'player', data)).toBeCloseTo(5000 + 3000 + BASE * BOOM * (1 - FEE), 6);
     s = buy(s, 'D1');
-    expect(landWorth(s, 'player', data)).toBeCloseTo(5000 + 3000 + BASE * BOOM ** 2 * (1 - FEE) + BASE * BOOM, 6);
+    expect(landWorth(s, 'player', data)).toBeCloseTo(5000 + 3000 + BASE * BOOM ** 2 * (1 - FEE) + BASE * VILLAGE_BOOM, 6);
   });
 
   it('rises when anyone buys land', () => {

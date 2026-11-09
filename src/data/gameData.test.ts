@@ -94,6 +94,17 @@ describe('the checker catches a broken file', () => {
     expect(problems).toContain('land.priceRisePerBlockSold: should be a number, found undefined');
   });
 
+  it('a missing boom rate, a rate on a zone that can’t be bought, or missing block effects', () => {
+    const data = copy();
+    data.town.zones.find((z: { code: string }) => z.code === 'R').priceRisePerBlockSold = null;
+    data.town.zones.find((z: { code: string }) => z.code === 'STN').priceRisePerBlockSold = 0.03;
+    delete data.blockEffects.villageSuspicionPerBlockPerMonth;
+    const problems = validateGameData(data);
+    expect(problems).toContain('town.zones[R].priceRisePerBlockSold: should be a number, found null');
+    expect(problems).toContain('town.zones[STN].priceRisePerBlockSold: should be null, found 0.03');
+    expect(problems).toContain('blockEffects.villageSuspicionPerBlockPerMonth: should be a number, found undefined');
+  });
+
   it('a missing or wrong starting fee level', () => {
     const data = copy();
     data.start.feeLevel = 'X';
@@ -126,6 +137,14 @@ describe('the checker catches a broken file', () => {
 });
 
 describe('warnings', () => {
+  it('warns when the two Empty-space boom rates differ', () => {
+    const data = copy();
+    data.land.priceRisePerBlockSold = 0.05;
+    expect(findDataWarnings(data as never)).toEqual([
+      'Empty space boom rate (0.09) differs from land.priceRisePerBlockSold (0.05); the game uses the zone\'s rate',
+    ]);
+  });
+
   it('the real file has none', () => {
     expect(findDataWarnings(gameData)).toEqual([]);
   });

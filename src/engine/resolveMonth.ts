@@ -17,6 +17,8 @@ import type { Block, Owner, Town } from './town';
 export interface SuspicionParts {
   /** Suspicion per business type from open businesses (watched ×1.5 included). */
   businesses: { type: BusinessId; amount: number }[];
+  /** The Village blocks' effect (negative = calms). */
+  villages: number;
   cooling: number;
   bribes: number;
 }
@@ -51,7 +53,7 @@ export interface MonthReport {
   netWorth: number;
 }
 
-function suspicionParts(open: Block[], bribes: number, data: GameData): SuspicionParts {
+function suspicionParts(open: Block[], villages: number, bribes: number, data: GameData): SuspicionParts {
   const byType = new Map<BusinessId, number>();
   for (const b of open) {
     const type = b.business!.type;
@@ -59,6 +61,7 @@ function suspicionParts(open: Block[], bribes: number, data: GameData): Suspicio
   }
   return {
     businesses: [...byType].map(([type, amount]) => ({ type, amount })),
+    villages,
     cooling: -data.suspicion.cooldownPerMonth,
     bribes: -bribes * data.bribe.suspicionRemoved,
   };
@@ -86,8 +89,10 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
   // 5. Suspicion, then a raid at 100.
   const openBefore = openBusinessBlocks(state.town, owner, month, data);
   const suspicionGain = openBefore.reduce((sum, b) => sum + businessSuspicion(b, data), 0);
+  const villageSuspicion =
+    state.town.blocks.filter((b) => b.owner === owner && b.zone === 'R').length * data.blockEffects.villageSuspicionPerBlockPerMonth;
   let suspicion = clamp(
-    f.suspicion + suspicionGain - data.suspicion.cooldownPerMonth - f.thisMonth.bribes * data.bribe.suspicionRemoved,
+    f.suspicion + suspicionGain + villageSuspicion - data.suspicion.cooldownPerMonth - f.thisMonth.bribes * data.bribe.suspicionRemoved,
     0,
     data.suspicion.raidAt,
   );
@@ -137,7 +142,7 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
     gangMembers: f.gangMembers,
     salaries,
     suspicionGain,
-    suspicionParts: suspicionParts(openBefore, f.thisMonth.bribes, data),
+    suspicionParts: suspicionParts(openBefore, villageSuspicion, f.thisMonth.bribes, data),
     suspicionBefore: f.suspicion,
     suspicionAfter: suspicion,
     raid,

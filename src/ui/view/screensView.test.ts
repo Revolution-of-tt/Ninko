@@ -15,6 +15,7 @@ import { markSpaces } from '../../engine/townFlags';
 import { blockPanelView, buildPreview } from './blockPanelView';
 import { endView } from './endView';
 import { monthReportView, streetReportView } from './reportsView';
+import { tileView } from './tileView';
 
 const game = (): GameState => ({
   ...createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true }),
@@ -48,7 +49,7 @@ describe('Street Report', () => {
     expect(v.rivalTitle).toBe('Rival this month');
     expect(v.turnOrder).toBe('Rival picks first');
     expect(v.rivalLines[0]).toMatch(/^Bought /);
-    expect(v.landBoom).toMatch(/^Land boom: prices \+\d/);
+    expect(v.landBoom).toMatch(/^Land boom: Empty spaces \+[\d.]+% · Village and Shops \+[\d.]+% since January$/);
   });
 });
 
@@ -66,9 +67,28 @@ describe('Month Report', () => {
     expect(v.income).toBe('¥2,400');
     expect(v.salaries).toEqual({ label: 'Salaries', value: '−¥600', note: '6 gang members' });
     expect(v.net).toBe('¥1,800');
-    expect(v.suspicion).toBe('Suspicion 40 → 13');
-    expect(v.suspicionWhy).toBe('−5 cooling · +3 bar · −25 bribe');
+    expect(v.suspicion).toBe('Suspicion 40 → 11');
+    expect(v.suspicionWhy).toBe('−5 cooling · +3 bar · −2 villages · −25 bribe');
     expect(v.raid).toBeNull();
+  });
+});
+
+describe('Village and Shops effects on screen', () => {
+  it('the Block panel and the "?" tip show the one-liners, on free and owned blocks alike', () => {
+    const s = game();
+    for (const [id, line] of [['D1', 'Also: −1 Suspicion a month'], ['B1', 'Also: −1 Suspicion a month'], ['F1', 'Also: +5% income for all your businesses']]) {
+      expect(blockPanelView(s, id, data).badges).toContainEqual({ kind: 'effect', text: line });
+      expect(tileView(s.town.blocks.find((b) => b.id === id)!, s, data).tooltip).toBe(line);
+    }
+    expect(blockPanelView(s, 'A2', data).badges).toEqual([]);
+  });
+
+  it('Month Report: one Village is singular; the Shops bonus shows on business lines', () => {
+    let s = editBlock(editBlock(game(), 'A2', { owner: 'player', business: { type: 'bar', startedMonth: 1, staffed: true } }), 'F1', { owner: 'player' });
+    s = editBlock({ ...s, month: 3, demand: 'normal' }, 'C1', { owner: null });
+    const v = monthReportView(resolveMonth(s, data).lastReports!.player, data);
+    expect(v.incomeLines.find((l) => l.label === 'Bar (A2)')).toMatchObject({ value: '¥1,680', note: 'Normal ×1 · ×1.05 shops' });
+    expect(v.suspicionWhy).toBe('−5 cooling · +3 bar · −1 village');
   });
 });
 

@@ -75,7 +75,7 @@ for (const name of ['honest', 'greedy'] as const) {
 
     it('is raided in the months and businesses the sheet expects', () => {
       const raids = state.history.player.filter((r) => r.raid).map((r) => [r.month, r.raid!.type]);
-      expect(raids).toEqual(name === 'honest' ? [[15, 'ent']] : [[15, 'gam'], [18, 'gam']]);
+      expect(raids).toEqual(name === 'honest' ? [] : [[16, 'gam']]);
     });
 
     it('ends at the final Net Worth in the data file', () => {

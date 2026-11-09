@@ -23,6 +23,7 @@ const SECTION_NUMBERS: Record<string, string[]> = {
   shops: ['rentPerMonth', 'unsafeAboveSuspicion', 'unsafeRentMultiplier'],
   town: ['width', 'height', 'minBonusSpaces', 'minHqDistance'],
   rival: ['maxActionsPerMonth'],
+  blockEffects: ['villageSuspicionPerBlockPerMonth', 'shopsBusinessIncomeBonusPerBlock'],
   selling: ['agentFee'],
   converting: ['demolishFeeShareOfOldBuildCost', 'demolishMonths'],
   balanceTest: ['reserveSpreadMonths', 'bribeSpread'],
@@ -78,6 +79,15 @@ function checkDemand(data: Obj, problems: string[]): void {
   if (Math.abs(sum - 1) > 1e-9) problems.push(`demand.chances: add up to ${sum}, not 1`);
 }
 
+/** Zones that can be bought and so have a land boom rate. */
+const BOOM_ZONES = ['R', 'SHO', 'LOT'];
+
+function checkBoomRate(z: Obj, where: string, problems: string[]): void {
+  const rate = z.priceRisePerBlockSold;
+  if (BOOM_ZONES.includes(z.code as string)) checkNumbers(z, ['priceRisePerBlockSold'], where, problems);
+  else if (rate !== null) problems.push(`${where}.priceRisePerBlockSold: should be null, found ${JSON.stringify(rate)}`);
+}
+
 function checkZones(data: Obj, problems: string[]): void {
   const zones = getList(data, ['town', 'zones'], problems);
   if (!zones) return;
@@ -92,6 +102,7 @@ function checkZones(data: Obj, problems: string[]): void {
       if (z[f] !== null && !isNum(z[f])) problems.push(`${where}.${f}: should be a number or null`);
     }
     if (z.canTake === true) checkNumbers(z, ['price', 'guards'], where, problems);
+    checkBoomRate(z, where, problems);
     if (isNum(z.countPerTown)) total += z.countPerTown;
   }
   const town = data.town as Obj;
@@ -193,7 +204,8 @@ export function validateGameData(raw: unknown): string[] {
  */
 export function findDataWarnings(data: {
   start: { hqValue: number };
-  town: { zones: { code: string; price: number | null }[] };
+  land: { priceRisePerBlockSold: number };
+  town: { zones: { code: string; price: number | null; priceRisePerBlockSold: number | null }[] };
 }): string[] {
   const warnings: string[] = [];
   // start.hqValue is the source of truth; the HQ zone's price is a reference copy.
@@ -201,6 +213,13 @@ export function findDataWarnings(data: {
   if (hq && hq.price !== data.start.hqValue) {
     warnings.push(
       `HQ zone price (${hq.price}) differs from start.hqValue (${data.start.hqValue}); the game uses start.hqValue`,
+    );
+  }
+  // The sheet holds the Empty-space rate twice; the game uses the zone's.
+  const lot = data.town.zones.find((z) => z.code === 'LOT');
+  if (lot && lot.priceRisePerBlockSold !== data.land.priceRisePerBlockSold) {
+    warnings.push(
+      `Empty space boom rate (${lot.priceRisePerBlockSold}) differs from land.priceRisePerBlockSold (${data.land.priceRisePerBlockSold}); the game uses the zone's rate`,
     );
   }
   return warnings;

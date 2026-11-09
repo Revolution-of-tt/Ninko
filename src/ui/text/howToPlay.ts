@@ -1,4 +1,4 @@
-// "How to play" text (GDD v2.3). Edit the wording freely; numbers come from the data file.
+// "How to play" text (GDD v2.4). Edit the wording freely; numbers come from the data file.
 
 import type { GameData } from '../../data';
 import { formatYen } from '../../engine';
@@ -7,6 +7,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 export function howToPlay(data: GameData): string[] {
   const lot = data.town.zones.find((z) => z.code === 'LOT');
+  const village = data.town.zones.find((z) => z.code === 'R');
   return [
     `You run a yakuza family in Hanabishi-chō for ${data.game.months} months. Finish richer (higher Net Worth) than the rival family, without making the townspeople suffer.`,
     `Each month starts with payday: income comes in and salaries go out. Read the Street Report (this month's demand), plan with the cash you have, then press End month. Trust and Suspicion are worked out at the end of the month.`,
@@ -15,10 +16,10 @@ export function howToPlay(data: GameData): string[] {
     `Buy any free block on the map: pay its price and post its guards (Empty spaces need none). Gang members cost ${formatYen(data.gangMembers.recruitCost)} to recruit and ${formatYen(data.gangMembers.salaryPerMonth)} a month each, working or free; the first salary is paid when hired. You can dismiss free gang members in the Gang tab: this month's salary comes back, the recruit cost doesn't.`,
     `Build businesses on your Empty spaces${lot ? ` (from ${formatYen(lot.price ?? 0)})` : ''}. Riskier businesses earn more but raise Suspicion and can hurt Trust. Spaces next to the Station or Shrine earn ×${data.bonusSpace.incomeMultiplier}.`,
     `Spaces next to the Police box are ${pct(1 - data.watchedSpace.priceMultiplier)} cheaper, but businesses there get ×${data.watchedSpace.suspicionMultiplier} Suspicion.`,
-    `Shops blocks pay ${formatYen(data.shops.rentPerMonth)} rent each month (halved while your Suspicion is over ${data.shops.unsafeAboveSuspicion}).`,
-    `Village blocks pay protection fees. Higher fees earn more but lower Trust. Trust changes all your income by up to ±${pct(data.trust.incomeEffectAtExtremes)}.`,
+    `Shops blocks pay ${formatYen(data.shops.rentPerMonth)} rent each month (halved while your Suspicion is over ${data.shops.unsafeAboveSuspicion}). Each Shops block you own also adds ${pct(data.blockEffects.shopsBusinessIncomeBonusPerBlock)} income to all your businesses.`,
+    `Village blocks pay protection fees. Higher fees earn more but lower Trust. Trust changes all your income by up to ±${pct(data.trust.incomeEffectAtExtremes)}. Each Village block you own also lowers Suspicion by ${Math.abs(data.blockEffects.villageSuspicionPerBlockPerMonth)} a month.`,
     `Suspicion cools by ${data.suspicion.cooldownPerMonth} a month. At ${data.suspicion.raidAt} the police raid you and take your most suspicious business. Bribes and restaurants help.`,
-    `Land boom: every block bought makes the remaining free blocks ${pct(data.land.priceRisePerBlockSold)} dearer. Buy early, but keep enough cash.`,
+    `Land boom: every block bought makes the remaining free Empty spaces ${pct(lot?.priceRisePerBlockSold ?? 0)} dearer and Village and Shops blocks ${pct(village?.priceRisePerBlockSold ?? 0)} dearer. Buy early, but keep enough cash.`,
     `You can sell an Empty space you own for today's price minus a ${pct(data.selling.agentFee)} agent fee. Each sale brings land prices back down one step, any business on it is lost, and you can't buy land again that month. Net Worth counts your Empty spaces at what they'd sell for.`,
     `You can convert a business into another type: pay the new build cost plus ${pct(data.converting.demolishFeeShareOfOldBuildCost)} of the old one. Demolition takes ${data.converting.demolishMonths} month, then the new one is built as usual.`,
     `A coin flip decides who picks first every month. The first mover starts with ${formatYen(data.turnOrder.firstMoverStartCash)} instead of ${formatYen(data.start.cash)}.`,

@@ -126,15 +126,15 @@ describe('police raid at Suspicion 100', () => {
   });
 
   it('on a tie, loses the most recently built', () => {
-    let s = withBusiness(game(5), 'A2', 'bar', 1);
-    s = withBusiness(s, 'B2', 'bar', 3);
+    let s = withBusiness(game(5), 'A2', 'ent', 1);
+    s = withBusiness(s, 'B2', 'ent', 2);
     s = withPlayer(s, { suspicion: 100 });
     expect(resolveMonth(s, data).lastReports!.player.raid?.blockId).toBe('B2');
   });
 
   it('never raids a business under construction', () => {
     let s = withBusiness(game(5), 'A2', 'gam', 5); // still being built
-    s = withBusiness(s, 'B2', 'ent', 2); // open, +7/month → 100 + 7 − 5 reaches 100
+    s = withBusiness(s, 'B2', 'ent', 2); // open, +7/month → 100 + 7 − 2 villages − 5 reaches 100
     s = withPlayer(s, { suspicion: 100 });
     const after = resolveMonth(s, data);
     expect(after.lastReports!.player.raid?.blockId).toBe('B2');

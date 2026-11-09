@@ -12,6 +12,8 @@ export interface BusinessIncome {
   type: BusinessId;
   demandMultiplier: number;
   bonus: boolean;
+  /** Income multiplier from the family's Shops blocks (1 = no Shops). */
+  shopsMultiplier: number;
   amount: number;
 }
 
@@ -34,6 +36,12 @@ export function trustMultiplier(trust: number, data: GameData): number {
   return 1 + ((trust - middle) / middle) * data.trust.incomeEffectAtExtremes;
 }
 
+/** Shops effect: every open business earns (1 + bonus × Shops blocks owned), before the Trust effect. */
+function shopsMultiplier(state: GameState, owner: Owner, data: GameData): number {
+  const shops = state.town.blocks.filter((b) => b.owner === owner && b.zone === 'SHO').length;
+  return 1 + shops * data.blockEffects.shopsBusinessIncomeBonusPerBlock;
+}
+
 export function monthIncome(state: GameState, owner: Owner, data: GameData): IncomeBreakdown {
   const family = state.families[owner];
   const owned = state.town.blocks.filter((b) => b.owner === owner);
@@ -47,11 +55,12 @@ export function monthIncome(state: GameState, owner: Owner, data: GameData): Inc
   const rentPerShop = data.shops.rentPerMonth * (unsafe ? data.shops.unsafeRentMultiplier : 1);
   const rent = shopBlocks * rentPerShop;
 
+  const shopsMult = shopsMultiplier(state, owner, data);
   const businesses = openBusinessBlocks(state.town, owner, state.month, data).map((block) => {
     const b = businessData(block, data)!;
     const dm = demandMultiplier(b, state.demand, data);
     const bonusMult = block.bonus ? data.bonusSpace.incomeMultiplier : 1;
-    return { blockId: block.id, type: b.id, demandMultiplier: dm, bonus: block.bonus, amount: b.incomePerMonth * dm * bonusMult };
+    return { blockId: block.id, type: b.id, demandMultiplier: dm, bonus: block.bonus, shopsMultiplier: shopsMult, amount: b.incomePerMonth * dm * bonusMult * shopsMult };
   });
 
   const subtotal = fees + rent + businesses.reduce((sum, b) => sum + b.amount, 0);
@@ -61,7 +70,7 @@ export function monthIncome(state: GameState, owner: Owner, data: GameData): Inc
 
 /**
  * About how much a block earns a month, for the Block panel:
- *  - a business: base income × bonus ×1.3 (if any) × Trust effect, at Normal demand
+ *  - a business: base income × bonus ×1.3 (if any) × Shops effect × Trust effect, at Normal demand
  *    (demand can change by the time it opens, so Normal is the honest "about");
  *  - a Village block: the fee at your current level × Trust effect;
  *  - Shops: rent (halved while Suspicion is over the limit) × Trust effect.
@@ -78,7 +87,7 @@ export function earningsEstimate(
   if (businessType) {
     const b = data.businesses.find((x) => x.id === businessType);
     if (!b) return 0;
-    return b.incomePerMonth * (block.bonus ? data.bonusSpace.incomeMultiplier : 1) * tm;
+    return b.incomePerMonth * (block.bonus ? data.bonusSpace.incomeMultiplier : 1) * shopsMultiplier(state, owner, data) * tm;
   }
   if (block.zone === 'R') {
     return (data.protectionFees.levels.find((l) => l.id === f.feeLevel)?.feePerBlock ?? 0) * tm;

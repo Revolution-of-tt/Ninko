@@ -1,6 +1,7 @@
 import { gameData } from '../../data';
-import { describeLogEntry, freeGangMembers, landBoomFactor, type GameState } from '../../engine';
-import { demandName, percentText } from '../view/words';
+import { describeLogEntry, freeGangMembers, type GameState } from '../../engine';
+import { landBoomText } from '../view/reportsView';
+import { demandName } from '../view/words';
 
 export default function OverviewTab({ state }: { state: GameState }) {
   const you = state.families.player;
@@ -8,7 +9,6 @@ export default function OverviewTab({ state }: { state: GameState }) {
   const log = you.thisMonth.log.map((e) => describeLogEntry(e, gameData));
   const rivalFirst = state.firstMover === 'rival' && !state.soloEconomy;
   const rivalLog = state.families.rival.thisMonth.log.map((e) => describeLogEntry(e, gameData));
-  const boom = landBoomFactor(state, gameData) - 1;
 
   return (
     <div className="tab-body">
@@ -16,7 +16,7 @@ export default function OverviewTab({ state }: { state: GameState }) {
         This month in town: <strong>{demandName(state.demand)}</strong>
       </p>
       <p className="turn-line">
-        {rivalFirst ? 'Rival picks first' : 'You pick first'} · Land boom: prices {percentText(boom)} since January
+        {rivalFirst ? 'Rival picks first' : 'You pick first'} · {landBoomText(state, gameData)}
       </p>
       {rivalFirst && (
         <>

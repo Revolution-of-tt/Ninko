@@ -46,7 +46,7 @@ describe('land boom', () => {
   });
 
   it('is off in solo economy mode', () => {
-    expect(landBoomFactor({ netBlocksBought: 10, soloEconomy: true }, data)).toBe(1);
+    expect(landBoomFactor({ netBlocksBought: 10, soloEconomy: true }, 'LOT', data)).toBe(1);
   });
 });
 

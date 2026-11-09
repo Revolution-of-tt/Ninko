@@ -19,7 +19,7 @@
         "cash": 2400,
         "netWorth": 17615,
         "trust": 49,
-        "suspicion": 5,
+        "suspicion": 3,
         "gangMembers": 6,
         "raid": false
       }
@@ -65,7 +65,7 @@
         "cash": 3461.18,
         "netWorth": 20810.84,
         "trust": 54,
-        "suspicion": 2,
+        "suspicion": 0,
         "gangMembers": 8,
         "raid": false
       }
@@ -88,7 +88,7 @@
         "cash": 1778.9,
         "netWorth": 23553.36,
         "trust": 56,
-        "suspicion": 4,
+        "suspicion": 0,
         "gangMembers": 8,
         "raid": false
       }
@@ -111,7 +111,7 @@
         "cash": 847.86,
         "netWorth": 27500.51,
         "trust": 61,
-        "suspicion": 9,
+        "suspicion": 2,
         "gangMembers": 11,
         "raid": false
       }
@@ -134,7 +134,7 @@
         "cash": 5002.32,
         "netWorth": 33666.62,
         "trust": 66,
-        "suspicion": 12,
+        "suspicion": 2,
         "gangMembers": 13,
         "raid": false
       }
@@ -157,7 +157,7 @@
         "cash": 2411.08,
         "netWorth": 38341.17,
         "trust": 67,
-        "suspicion": 15,
+        "suspicion": 2,
         "gangMembers": 13,
         "raid": false
       }
@@ -180,7 +180,7 @@
         "cash": 5350.7,
         "netWorth": 44700.79,
         "trust": 73,
-        "suspicion": 18,
+        "suspicion": 2,
         "gangMembers": 13,
         "raid": false
       }
@@ -203,7 +203,7 @@
         "cash": 10338.62,
         "netWorth": 54163.01,
         "trust": 78,
-        "suspicion": 26,
+        "suspicion": 7,
         "gangMembers": 17,
         "raid": false
       }
@@ -226,7 +226,7 @@
         "cash": 23273.18,
         "netWorth": 67321.26,
         "trust": 83,
-        "suspicion": 37,
+        "suspicion": 15,
         "gangMembers": 19,
         "raid": false
       }
@@ -249,7 +249,7 @@
         "cash": 29968.34,
         "netWorth": 79999.58,
         "trust": 89,
-        "suspicion": 48,
+        "suspicion": 22,
         "gangMembers": 20,
         "raid": false
       }
@@ -272,7 +272,7 @@
         "cash": 45375.34,
         "netWorth": 95669.3,
         "trust": 95,
-        "suspicion": 62,
+        "suspicion": 32,
         "gangMembers": 22,
         "raid": false
       }
@@ -295,7 +295,7 @@
         "cash": 61760.34,
         "netWorth": 112322.28,
         "trust": 100,
-        "suspicion": 76,
+        "suspicion": 42,
         "gangMembers": 22,
         "raid": false
       }
@@ -318,7 +318,7 @@
         "cash": 78460.34,
         "netWorth": 129295.62,
         "trust": 100,
-        "suspicion": 90,
+        "suspicion": 52,
         "gangMembers": 22,
         "raid": false
       }
@@ -339,11 +339,11 @@
       "bribe": 0,
       "expected": {
         "cash": 95160.34,
-        "netWorth": 140674.43,
+        "netWorth": 146274.43,
         "trust": 100,
-        "suspicion": 50,
+        "suspicion": 62,
         "gangMembers": 22,
-        "raid": true
+        "raid": false
       }
     },
     {
@@ -361,10 +361,10 @@
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 107486.34,
-        "netWorth": 153284.81,
+        "cash": 111860.34,
+        "netWorth": 163258.81,
         "trust": 100,
-        "suspicion": 57,
+        "suspicion": 72,
         "gangMembers": 22,
         "raid": false
       }
@@ -384,10 +384,10 @@
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 119812.34,
-        "netWorth": 165900.88,
+        "cash": 128560.34,
+        "netWorth": 180248.88,
         "trust": 100,
-        "suspicion": 64,
+        "suspicion": 82,
         "gangMembers": 22,
         "raid": false
       }
@@ -407,10 +407,10 @@
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 132138.34,
-        "netWorth": 178522.75,
+        "cash": 145260.34,
+        "netWorth": 197244.75,
         "trust": 100,
-        "suspicion": 71,
+        "suspicion": 92,
         "gangMembers": 22,
         "raid": false
       }
@@ -435,7 +435,7 @@
         "cash": 5600,
         "netWorth": 19515,
         "trust": 50,
-        "suspicion": 5,
+        "suspicion": 2,
         "gangMembers": 6,
         "raid": false
       }
@@ -458,7 +458,7 @@
         "cash": 2520,
         "netWorth": 20883.2,
         "trust": 47,
-        "suspicion": 3,
+        "suspicion": 0,
         "gangMembers": 7,
         "raid": false
       }
@@ -481,7 +481,7 @@
         "cash": 1999.52,
         "netWorth": 23764.78,
         "trust": 46,
-        "suspicion": 4,
+        "suspicion": 0,
         "gangMembers": 9,
         "raid": false
       }
@@ -504,7 +504,7 @@
         "cash": 2544.48,
         "netWorth": 27715.75,
         "trust": 46,
-        "suspicion": 3,
+        "suspicion": 0,
         "gangMembers": 10,
         "raid": false
       }
@@ -642,7 +642,7 @@
         "cash": 15957.36,
         "netWorth": 63586.95,
         "trust": 25,
-        "suspicion": 12,
+        "suspicion": 9,
         "gangMembers": 17,
         "raid": false
       }
@@ -665,7 +665,7 @@
         "cash": 17998.61,
         "netWorth": 72914.1,
         "trust": 20,
-        "suspicion": 24,
+        "suspicion": 18,
         "gangMembers": 17,
         "raid": false
       }
@@ -688,7 +688,7 @@
         "cash": 30147.81,
         "netWorth": 85298.81,
         "trust": 17,
-        "suspicion": 23,
+        "suspicion": 14,
         "gangMembers": 21,
         "raid": false
       }
@@ -711,7 +711,7 @@
         "cash": 48209.29,
         "netWorth": 103600.51,
         "trust": 14,
-        "suspicion": 54,
+        "suspicion": 42,
         "gangMembers": 24,
         "raid": false
       }
@@ -734,7 +734,7 @@
         "cash": 66875.45,
         "netWorth": 122511.69,
         "trust": 11,
-        "suspicion": 85,
+        "suspicion": 70,
         "gangMembers": 24,
         "raid": false
       }
@@ -755,11 +755,11 @@
       "bribe": 0,
       "expected": {
         "cash": 85246.29,
-        "netWorth": 134132.45,
-        "trust": 9,
-        "suspicion": 50,
+        "netWorth": 141132.45,
+        "trust": 8,
+        "suspicion": 98,
         "gangMembers": 24,
-        "raid": true
+        "raid": false
       }
     },
     {
@@ -777,12 +777,12 @@
       "feeLevel": "H",
       "bribe": 0,
       "expected": {
-        "cash": 98193.16,
-        "netWorth": 147334.25,
-        "trust": 7,
-        "suspicion": 69,
+        "cash": 103321.81,
+        "netWorth": 152462.9,
+        "trust": 6,
+        "suspicion": 50,
         "gangMembers": 24,
-        "raid": false
+        "raid": true
       }
     },
     {
@@ -800,10 +800,10 @@
       "feeLevel": "H",
       "bribe": 0,
       "expected": {
-        "cash": 110993.17,
-        "netWorth": 160394.28,
-        "trust": 5,
-        "suspicion": 88,
+        "cash": 116048.39,
+        "netWorth": 165449.5,
+        "trust": 4,
+        "suspicion": 66,
         "gangMembers": 24,
         "raid": false
       }
@@ -823,12 +823,12 @@
       "feeLevel": "H",
       "bribe": 0,
       "expected": {
-        "cash": 123646.32,
-        "netWorth": 166312.65,
-        "trust": 4,
-        "suspicion": 50,
+        "cash": 128628.11,
+        "netWorth": 178294.44,
+        "trust": 2,
+        "suspicion": 82,
         "gangMembers": 24,
-        "raid": true
+        "raid": false
       }
     }
   ]

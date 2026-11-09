@@ -1,7 +1,7 @@
 // What the Street Report (start of month) and Month Report (end of month) show.
 // screens.md §2 and §5. Plain functions, tested in view.test.ts.
 
-import type { GameData } from '../../data';
+import type { GameData, ZoneCode } from '../../data';
 import {
   demandMultiplier,
   describeLogEntry,
@@ -13,7 +13,7 @@ import {
   type MonthReport,
 } from '../../engine';
 import { readyToOpen, type ReadyToOpenView } from './ownBlockView';
-import { businessName, demandName, gangMembersText, multiplierText, percentText } from './words';
+import { businessName, demandName, gangMembersText, multiplierText, percentText, signed } from './words';
 
 export interface Line {
   label: string;
@@ -22,11 +22,6 @@ export interface Line {
 }
 
 const ARROWS: Record<DemandLevel, string> = { slow: '▼', normal: '●', busy: '▲', expected: '●' };
-
-function signed(n: number): string {
-  const r = Math.round(n * 10) / 10;
-  return `${r >= 0 ? '+' : '−'}${Math.abs(r)}`;
-}
 
 // ---------- Street Report ----------
 
@@ -42,6 +37,13 @@ export interface StreetReportView {
   landBoom: string;
   turnOrder: string;
   ready: ReadyToOpenView;
+}
+
+/** "Land boom: Empty spaces +42% · Village and Shops +12% since January" (each zone has its own rate). */
+export function landBoomText(state: GameState, data: GameData): string {
+  const rise = (zone: ZoneCode) => percentText(landBoomFactor(state, zone, data) - 1);
+  const others = rise('R') === rise('SHO') ? `Village and Shops ${rise('R')}` : `Village ${rise('R')} · Shops ${rise('SHO')}`;
+  return `Land boom: Empty spaces ${rise('LOT')} · ${others} since January`;
 }
 
 export function streetReportView(state: GameState, data: GameData): StreetReportView {
@@ -61,7 +63,7 @@ export function streetReportView(state: GameState, data: GameData): StreetReport
     police: `Suspicion ${Math.round(you.suspicion)}`,
     policeWarning: you.suspicion >= data.suspicion.warnAt,
     townspeople: `Trust ${Math.round(you.trust)} · ${percentText(effect)} income`,
-    landBoom: `Land boom: prices ${percentText(landBoomFactor(state, data) - 1)} since January`,
+    landBoom: landBoomText(state, data),
     turnOrder: rivalFirst ? 'Rival picks first' : 'You pick first',
     ready: readyToOpen(state, data),
   };
@@ -96,6 +98,7 @@ export function monthReportView(report: MonthReport, data: GameData): MonthRepor
   for (const b of inc.businesses) {
     const notes = [`${demandName(report.demand)} ${multiplierText(b.demandMultiplier)}`];
     if (b.bonus) notes.push(`bonus ${multiplierText(data.bonusSpace.incomeMultiplier)}`);
+    if (b.shopsMultiplier !== 1) notes.push(`${multiplierText(b.shopsMultiplier)} shops`);
     lines.push({ label: `${businessName(b.type, data)} (${b.blockId})`, value: formatYen(b.amount), note: notes.join(' · ') });
   }
   lines.push({ label: 'Trust bonus', value: formatYen(inc.total - inc.subtotal), note: `${percentText(inc.trustMultiplier - 1)}` });
@@ -105,6 +108,7 @@ export function monthReportView(report: MonthReport, data: GameData): MonthRepor
   const why = [
     `${signed(parts.cooling)} cooling`,
     ...parts.businesses.filter((p) => p.amount !== 0).map((p) => `${signed(p.amount)} ${businessName(p.type, data).toLowerCase()}`),
+    ...(parts.villages ? [`${signed(parts.villages)} ${parts.villages === -1 ? 'village' : 'villages'}`] : []),
     ...(parts.bribes ? [`${signed(parts.bribes)} bribe`] : []),
     ...(report.raid ? [`raid → ${data.suspicion.afterRaid}`] : []),
   ];

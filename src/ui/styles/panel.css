@@ -182,6 +182,11 @@ button.close {
   color: var(--bonus);
 }
 
+.badge-line.effect {
+  background: #eef1f6;
+  color: inherit;
+}
+
 .badge-line.watched {
   background: #fdf1f0;
   color: var(--danger);

@@ -1,6 +1,6 @@
 // Words players see (CLAUDE.md "Words to use"). Names come from the data file.
 
-import type { BusinessId, GameData } from '../../data';
+import type { BusinessId, GameData, ZoneCode } from '../../data';
 import type { DemandLevel } from '../../engine';
 
 /** Map tiles are small: the HQ shows as "HQ"; "Headquarters" is for tooltips and the Block panel. */
@@ -25,6 +25,20 @@ export function guardsText(n: number): string {
 /** 0.03 → "3%" */
 export function shareText(fraction: number): string {
   return `${Number((fraction * 100).toFixed(1))}%`;
+}
+
+/** −1 → "−1", 3 → "+3" (one decimal at most). */
+export function signed(n: number): string {
+  const r = Math.round(n * 10) / 10;
+  return `${r >= 0 ? '+' : '−'}${Math.abs(r)}`;
+}
+
+/** The one-liner for a Village or Shops block's special effect (GDD v2.4 §23); null for other zones. */
+export function blockEffectText(zone: ZoneCode, data: GameData): string | null {
+  const { villageSuspicionPerBlockPerMonth: village, shopsBusinessIncomeBonusPerBlock: shops } = data.blockEffects;
+  if (zone === 'R') return `Also: ${signed(village)} Suspicion a month`;
+  if (zone === 'SHO') return `Also: +${shareText(shops)} income for all your businesses`;
+  return null;
 }
 
 /** 1.3 → "×1.3" */

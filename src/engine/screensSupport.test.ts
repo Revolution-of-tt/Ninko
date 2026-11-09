@@ -38,8 +38,8 @@ describe('month history and report details', () => {
     if (!paid.ok) throw new Error(paid.error);
     const r = resolveMonth(paid.state, data).lastReports!.player;
     expect(r.suspicionBefore).toBe(40);
-    expect(r.suspicionParts).toEqual({ businesses: [{ type: 'bar', amount: 3 }], cooling: -5, bribes: -25 });
-    expect(r.suspicionAfter).toBe(40 + 3 - 5 - 25);
+    expect(r.suspicionParts).toEqual({ businesses: [{ type: 'bar', amount: 3 }], villages: -2, cooling: -5, bribes: -25 });
+    expect(r.suspicionAfter).toBe(40 + 3 - 2 - 5 - 25);
     expect(r.trustBefore).toBe(50);
     const empty = 1500 * 0.97; // A2 counts at sale value, which doesn't grow by itself
     expect(r.landAfter - empty).toBeCloseTo(r.landBefore * 1.02, 6);

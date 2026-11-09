@@ -1,6 +1,6 @@
 {
-  "_about": "Ninkyō Stage 1 game data. Exported from Ninkyo_Numbers_v11_2026-11-09.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
-  "version": "v11-2026-11-09",
+  "_about": "Ninkyō Stage 1 game data. Exported from Ninkyo_Numbers_v12_2026-11-09.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
+  "version": "v12-2026-11-09",
   "game": {
     "months": 18,
     "currency": "¥"
@@ -61,7 +61,7 @@
     "valueGrowthPerMonth": 0.02,
     "businessValueShareOfBuildCost": 0.7,
     "priceRisePerBlockSold": 0.09,
-    "priceRiseRule": "Each block bought by either family multiplies the price of every remaining free block by (1 + priceRisePerBlockSold). Starting blocks don't count. Each sale divides it by the same factor (see selling)."
+    "priceRiseRule": "Each block bought by either family multiplies the price of every remaining free block by (1 + that zone's town.zones[].priceRisePerBlockSold): Empty spaces use priceRisePerBlockSold, Village and Shops their own smaller rate. Keep ONE net counter (buy +1, sale -1); a free block's price = base x (1 + its zone rate) ^ net. Starting blocks don't count."
   },
   "turnOrder": {
     "coinFlip": true,
@@ -97,6 +97,11 @@
     "emptySpaces": "saleValue",
     "rule": "Net Worth = cash + land + business value. Each owned Empty space counts at what it would sell for now (current price × (1 − selling.agentFee), no market drop). Village, Shops and HQ count at book value (price paid, +land.valueGrowthPerMonth each month)."
   },
+  "blockEffects": {
+    "villageSuspicionPerBlockPerMonth": -1,
+    "shopsBusinessIncomeBonusPerBlock": 0.05,
+    "rule": "Each owned Village block adds villageSuspicionPerBlockPerMonth to the month's Suspicion change (step 5, counted at month end, like business Suspicion). Each owned Shops block multiplies the income of all your open businesses by (1 + shopsBusinessIncomeBonusPerBlock x Shops blocks owned), before the Trust effect; it is part of payday and recalculated when a Shops block is bought."
+  },
   "balanceTest": {
     "variedHabits": true,
     "reserveSpreadMonths": 0.5,
@@ -116,7 +121,8 @@
         "price": 1500,
         "guards": 1,
         "countPerTown": 10,
-        "role": "Protection fees · each family starts with 2"
+        "role": "Protection fees · each family starts with 2 · v12: −1 Suspicion per block per month",
+        "priceRisePerBlockSold": 0.03
       },
       {
         "code": "SHO",
@@ -126,7 +132,8 @@
         "price": 4000,
         "guards": 2,
         "countPerTown": 2,
-        "role": "Shop rent"
+        "role": "Shop rent · v12: +5% income for all your businesses per block",
+        "priceRisePerBlockSold": 0.03
       },
       {
         "code": "LOT",
@@ -136,7 +143,8 @@
         "price": 1500,
         "guards": 0,
         "countPerTown": 20,
-        "role": "Build a business · bonus (×1.3) / watched by position · v10: no guard while empty or under construction"
+        "role": "Build a business · bonus (×1.3) / watched by position · v10: no guard while empty or under construction",
+        "priceRisePerBlockSold": 0.09
       },
       {
         "code": "HQ",
@@ -146,7 +154,8 @@
         "price": 5000,
         "guards": 2,
         "countPerTown": 2,
-        "role": "Start-owned. Losing it = defeat"
+        "role": "Start-owned. Losing it = defeat",
+        "priceRisePerBlockSold": null
       },
       {
         "code": "STN",
@@ -156,7 +165,8 @@
         "price": null,
         "guards": null,
         "countPerTown": 1,
-        "role": "Empty spaces sharing a side with it get ×1.3 income"
+        "role": "Empty spaces sharing a side with it get ×1.3 income",
+        "priceRisePerBlockSold": null
       },
       {
         "code": "SHR",
@@ -166,7 +176,8 @@
         "price": null,
         "guards": null,
         "countPerTown": 1,
-        "role": "Empty spaces sharing a side with it get ×1.3 income"
+        "role": "Empty spaces sharing a side with it get ×1.3 income",
+        "priceRisePerBlockSold": null
       },
       {
         "code": "KOB",
@@ -176,7 +187,8 @@
         "price": null,
         "guards": null,
         "countPerTown": 1,
-        "role": "Empty spaces within 1 block are watched (Suspicion ×1.5)"
+        "role": "Empty spaces within 1 block are watched (Suspicion ×1.5)",
+        "priceRisePerBlockSold": null
       },
       {
         "code": "FAC",
@@ -186,7 +198,8 @@
         "price": null,
         "guards": null,
         "countPerTown": 1,
-        "role": "Scenery (customer source)"
+        "role": "Scenery (customer source)",
+        "priceRisePerBlockSold": null
       },
       {
         "code": "OFF",
@@ -196,7 +209,8 @@
         "price": null,
         "guards": null,
         "countPerTown": 1,
-        "role": "Scenery (customer source)"
+        "role": "Scenery (customer source)",
+        "priceRisePerBlockSold": null
       },
       {
         "code": "PORT",
@@ -206,7 +220,8 @@
         "price": null,
         "guards": null,
         "countPerTown": 1,
-        "role": "Scenery (customer source)"
+        "role": "Scenery (customer source)",
+        "priceRisePerBlockSold": null
       }
     ],
     "startOwnership": "Each family: HQ + 2 Village blocks, placed at random",
@@ -427,8 +442,8 @@
   },
   "testAnchors": {
     "note": "Engine check: with demand fixed to its EXPECTED value, normal empty spaces (no bonus/watched), automatic hiring, businesses staffed as soon as they are ready, police raids applied, and these scripted 18-month plans, every month and the final Net Worth (Empty spaces at sale value) must match within 1%.",
-    "honestFinalNetWorth": 178523,
-    "greedyFinalNetWorth": 166313,
+    "honestFinalNetWorth": 197245,
+    "greedyFinalNetWorth": 178294,
     "plans": "See docs/test-plans.json"
   }
 }

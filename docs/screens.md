@@ -25,7 +25,7 @@ Title → **Street Report** (start of month) → **Main screen** (plan; click bl
 - Five small cards with each business type's multiplier for this month (e.g. Busy: stall ×1.10, restaurant ×1.15, bar ×1.30, entertainment ×1.40, gambling ×1.60).
 - Small note: riskier businesses swing more.
 - Three cards: **Rival last month** (its actions — or, when the rival moves first, **"Rival this month"** with what it just bought), **Police** ("Suspicion 18" — number only; red with "Raid at 100!" from `warnAt`), **Townspeople** ("Trust 62 · +4.8% income").
-- A line under the cards: **"Land boom: prices +X% since January"** and **who moves first** ("You pick first" / "Rival picks first").
+- A line under the cards: **"Land boom: Empty spaces +X% · Village and Shops +Y% since January"** and **who moves first** ("You pick first" / "Rival picks first").
 - **Ready to open** (only when a business is waiting for staff): one row per business, "Bar on D2 (needs 2)" with a button "Staff ¥800" ("Staff" when free gang members cover it), and "Staff all · ¥X" when more than one is waiting.
 - Button **Start planning →**.
 
@@ -36,13 +36,14 @@ Title → **Street Report** (start of month) → **Main screen** (plan; click bl
 - Owned: business or zone name + "1 gang member" / "Under construction · opens month N" / "Demolition · opens month N" / **"Ready · needs N"** (red: waiting for staff). Your own Empty space shows what a sale would pay now ("Sell ¥3,420"); the rival's shows "No guard needed".
 - Free: zone name + **current** price (it rises with the land boom); empty spaces show "×1.3 income" and/or "Suspicion ×1.5" tags.
 - Landmarks: grey, name, short effect ("×1.3 income nearby", "Suspicion ×1.5 nearby", "Scenery") and a **"?" button** with a hover tooltip on Station, Shrine and Police box.
+- Village and Shops tiles also have a **"?"** tip: "Also: −1 Suspicion a month" / "Also: +5% income for all your businesses" (GDD v2.4).
 - Below the map: a KEY strip explaining borders, tags and zones.
 
 **Side panel (right, 380px):** tabs **Overview · Gang · Fees · Police · Property · Fight (later, disabled)**.
 - Overview: "Bought this month" list, current fee level, free gang members, Suspicion number, hint "Click any block on the map to buy it or build on it."
 - Gang: who works where; note "Hired when a business opens, not while it's being built."; recruit stepper (− n +), "Recruit ¥300 each · Salary ¥100 each per month" (a recruit pays ¥300 + the first salary = ¥400 up front), the current free gang members count only; **Dismiss** for free gang members only ("This month's salary comes back; the recruit cost doesn't").
 - Fees: Low / Mid / High buttons for all Village blocks; note with ¥ per block and Trust change; "Trust raises or lowers all your income, up to ±20%."
-- Police: Suspicion "18 of 100", raid rule, **Bribe** button with cost and −25, next bribe cost, "Other ways to lower suspicion" (cools 5/month, restaurants −2/month, build away from the police box).
+- Police: Suspicion "18 of 100", raid rule, **Bribe** button with cost and −25, next bribe cost, "Other ways to lower suspicion" (cools 5/month, restaurants −2/month, own Village blocks −1 each per month, build away from the police box).
 - Property: list of Village blocks, **Waiting for staff**, businesses (incl. under construction), Empty spaces, shops; land value note.
 - Bottom of panel, always visible: **Payday this month** (Income, Salaries) and **Cash now**, and the big **End month N →** button. When cash is below ¥0 the button turns red and repeats the payday warning; ending the month then = Bankrupt.
 
@@ -55,14 +56,15 @@ Title → **Street Report** (start of month) → **Main screen** (plan; click bl
 - **Your Empty space (no business):** BUILD rows ("2 gang members when it opens"; the stall "1 gang member"), plus **Sell · ¥X** with "Price ¥Y − 3% fee · land prices drop back one step after a sale" (bought this month: "Returns ¥X: price paid − 3%").
 - **After a sale this month:** Buy buttons are disabled with "No buying land after a sale this month."
 - **Your business:** what's there, **Staff** (when ready), **Convert to…** (five rows like BUILD, each with new cost + demolition fee and the new opening month; the current type is greyed out; confirm button "Convert to Bar · ¥4,125 · opens month 7"), and **Sell · ¥X (the business is lost)**. A business started this month shows "Can sell from next month."
+- **Village and Shops blocks** (free, yours or the rival's) show an extra line under the title: "Also: −1 Suspicion a month" / "Also: +5% income for all your businesses".
 - For rival blocks and other blocks: show what's there (owner, business, guards) instead of buy/build.
 - *Design phase:* facts become icons/meters, not sentences.
 
 ## 5. Month Report
 - "Month N results" + months left.
-- One card: Protection fees (· N village blocks), Shop rent, each business (with demand and ×1.3 note), Trust bonus, **Income**, **Salaries** (· N gang members), **Net**.
+- One card: Protection fees (· N village blocks), Shop rent, each business (with demand, ×1.3 and "×1.05 shops" notes), Trust bonus, **Income**, **Salaries** (· N gang members), **Net**.
 - Income also has a "Kept" line when income already paid for a sold or converted business was kept.
-- Three small cards: Trust a → b, Suspicion a → b (with why: "−5 cooling · −2 restaurant"), Land value +2%.
+- Three small cards: Trust a → b, Suspicion a → b (with why: "−5 cooling · −2 restaurant · −3 villages"), Land value +2%.
 - Under the cards: **"Land boom: your empty spaces +¥X"** (sale-value change from anyone's purchases and sales) and "Sold …" / "Converted …" lines when used.
 - Button **Next month →**. (No rival comparison here — the top bar has it.)
 

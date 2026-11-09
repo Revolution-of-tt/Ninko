@@ -3,7 +3,7 @@
 
 import type { GameData } from '../../data';
 import { blockPrice, formatYen, isOpen, needsStaff, salePrice, type Block, type GameState } from '../../engine';
-import { businessName, gangMembersText, multiplierText, zoneTileName } from './words';
+import { blockEffectText, businessName, gangMembersText, multiplierText, zoneTileName } from './words';
 
 export type TileKind = 'you' | 'rival' | 'free' | 'landmark' | 'scenery';
 
@@ -14,7 +14,7 @@ export interface TileView {
   subline: string;
   /** Small tags on free empty spaces, e.g. "×1.3 income". */
   tags: string[];
-  /** "?" hover tip for Station, Shrine and Police box. */
+  /** "?" hover tip for Station, Shrine, Police box, Village and Shops. */
   tooltip: string | null;
   /** A business waiting for its gang members: hard to miss on the map. */
   needsStaff: boolean;
@@ -56,7 +56,7 @@ function ownedSubline(block: Block, state: GameState, data: GameData): string {
 
 export function tileView(block: Block, state: GameState, data: GameData): TileView {
   const zone = data.town.zones.find((z) => z.code === block.zone);
-  const base = { id: block.id, tags: [] as string[], tooltip: null as string | null, needsStaff: block.business !== null && needsStaff(block, state.month, data) };
+  const base = { id: block.id, tags: [] as string[], tooltip: blockEffectText(block.zone, data), needsStaff: block.business !== null && needsStaff(block, state.month, data) };
 
   if (LANDMARKS.includes(block.zone)) {
     return { ...base, kind: 'landmark', title: zoneTileName(block.zone, data), subline: landmarkSubline(block, data), tooltip: zone?.role ?? null };

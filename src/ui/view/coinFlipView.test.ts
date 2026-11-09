@@ -40,7 +40,7 @@ describe('How to play', () => {
     const { howToPlay } = await import('../text/howToPlay');
     const lines = howToPlay(data);
     expect(lines).toContain('Spaces next to the Police box are 30% cheaper, but businesses there get ×1.5 Suspicion.');
-    expect(lines).toContain('Shops blocks pay ¥900 rent each month (halved while your Suspicion is over 70).');
+    expect(lines).toContain('Shops blocks pay ¥900 rent each month (halved while your Suspicion is over 70). Each Shops block you own also adds 5% income to all your businesses.');
     expect(lines).toContain("You can see the rival's blocks, gang members and Net Worth, but its cash is hidden.");
   });
 });

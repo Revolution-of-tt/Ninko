@@ -1,6 +1,6 @@
 import { gameData } from '../../data';
 import { bribeCost, formatYen, type GameState } from '../../engine';
-import { businessName } from '../view/words';
+import { businessName, signed } from '../view/words';
 
 interface Props {
   state: GameState;
@@ -41,6 +41,7 @@ export default function PoliceTab({ state, onBribe }: Props) {
             {businessName(b.id, gameData)}: {b.suspicionPerMonth} per month.
           </li>
         ))}
+        <li>Own Village blocks ({signed(gameData.blockEffects.villageSuspicionPerBlockPerMonth)} each per month).</li>
         <li>Build away from the Police box.</li>
       </ul>
     </div>

@@ -20,7 +20,7 @@ import {
 } from '../../engine';
 import { businessFacts, convertRows, moveLabel, sellOption, staffOption, type ConvertRow, type SellOption, type StaffOption } from './ownBlockView';
 import { tileView } from './tileView';
-import { businessName, gangMembersText, guardsText, multiplierText } from './words';
+import { blockEffectText, businessName, gangMembersText, guardsText, multiplierText } from './words';
 
 const HIRE = { hireMissing: true };
 
@@ -36,7 +36,7 @@ export interface BusinessRow {
 
 export interface BlockPanelView {
   title: string;
-  badges: { text: string; kind: 'bonus' | 'watched' }[];
+  badges: { text: string; kind: 'bonus' | 'watched' | 'effect' }[];
   /** 'buy' = free Village/Shops; 'buyBuild' = free Empty space; 'build' = your Empty space; 'business' = your business; 'info' = anything else. */
   mode: 'buy' | 'buyBuild' | 'build' | 'business' | 'info';
   buy: { price: string; guards: string; earns: string | null; preview: MovePreview; label: string } | null;
@@ -61,6 +61,8 @@ function nextTo(block: Block, state: GameState, codes: string[], near: (a: Block
 
 function badges(block: Block, state: GameState, data: GameData): BlockPanelView['badges'] {
   const out: BlockPanelView['badges'] = [];
+  const effect = blockEffectText(block.zone, data);
+  if (effect) out.push({ kind: 'effect', text: effect });
   if (block.bonus) {
     const by = nextTo(block, state, ['STN', 'SHR'], sharesSide, data);
     out.push({ kind: 'bonus', text: `Bonus · next to the ${by} · ${multiplierText(data.bonusSpace.incomeMultiplier)} income` });
