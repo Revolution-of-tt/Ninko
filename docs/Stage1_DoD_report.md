@@ -1,14 +1,14 @@
 # Ninkyō Stage 1 — Definition of Done report (M9)
-*Nov 7, 2026 · data v7 · checked against docs/Stage1_Definition_of_Done.md*
+*Nov 8, 2026 · data v9 · GDD v2.1 · checked against docs/Stage1_Definition_of_Done.md (v4)*
 
 ## Summary
-**16 of 19 boxes pass. 3 need you:** hosting or a laptop for players, 10 manual playthroughs, and the first-time-player test.
+**19 of 22 boxes pass. 3 need you:** hosting or a laptop for players, 10 manual playthroughs, and the first-time-player test.
 
 | Check | Result |
 |---|---|
-| `npm test` | 184 tests pass |
+| `npm test` | 212 tests pass |
 | `npm run build` | passes; the build works from any web folder (relative paths) |
-| Auto-play, 100 games of random moves (`src/autoPlay.test.ts`) | **0 problems**: no crashes, impossible states or broken numbers; 2,858 illegal or unaffordable moves refused with a message |
+| Auto-play, 100 games of random moves (`src/autoPlay.test.ts`) | **0 problems**: no crashes, impossible states or broken numbers; 2,961 illegal or unaffordable moves refused with a message |
 | Scripted plans in solo mode (`testPlans.test.ts`) | Honest and Greedy match the sheet every month (within 1%) |
 | `npm run balance` (1,000 mirror-match games) | first mover wins **51.1%** (target 47–53%) · town fills at **month 11.5** (target 11 or later) · 0 losses · 0 rule problems |
 | Browser (production build, 1440×900) | two full games: every screen, all 5 businesses built with the right opening times, every side-panel action, Street Life, End screen, Play again · no console errors |
@@ -35,6 +35,9 @@
 | 17 | Auto-play 100 games, results vs the sheet | ✅ | Your pass rules: (a) solo plans within 1% ✓, (b) balance 47–53% and town fills at month 11+ ✓ |
 | 18 | 10 manual playthroughs | ⏳ **needs people** | Playtest sheet below |
 | 19 | First-time player ≤ 30 min | ⏳ **needs people** | Playtest sheet below |
+| 20 | Payday at the start of the month; purchases need cash in hand | ✅ | `payday.test.ts`; scripted plans still match the sheet; browser seed 5 (Nov 8) |
+| 21 | Dismiss free gang members | ✅ | `payday.test.ts`; auto-play also tries Dismiss at random |
+| 22 | Payday warning on the Street Report and End month button; still below ¥0 = Bankrupt | ✅ | Browser seed 5 (Nov 8): warning shown, fixed and gone; unfixed → Bankrupt screen |
 
 ### Left in code on purpose (not tunable numbers)
 - **Parts of rules:** "within 1 block" for watched spaces, "shares a side" for bonus spaces, "below ¥0" for bankruptcy, a fair 50/50 coin.
@@ -43,19 +46,17 @@
 - **Display text** such as "about 25 minutes" on the Title screen.
 
 ## Problems found and proposed fixes
-No game numbers were changed. Each of these is for you to decide.
+No game numbers were changed. Problems 1, 2 and 4 are solved. Problem 3 is still for you to decide after the playtests.
 
-1. **A month can start already heading below ¥0.**
-   - A Slow month or falling Trust can make month-end cash negative before you do anything. In the auto-play, the random player went bankrupt in 14 of 100 games this way.
-   - The engine handles it correctly: moves that make it worse are refused, and moves that help (e.g. raising fees) are allowed. Today, though, the only warning is the red line under the forecast.
-   - *Proposal:* also warn on the **Street Report** ("Careful: at this rate you'll end the month at −¥316"). A screen change only, no rule change.
-2. **No way to let gang members go.** Once hired, free gang members cost a salary every month for the rest of the game.
-   - Together with problem 1, a player who over-hires can't recover.
-   - *Options:* keep it (it's a lesson); add a "Dismiss" button (a rule change, which needs your OK); or show "free gang members cost ¥X a month" more prominently. See playtest question (b).
+1. ✅ **Solved: a month can start already heading below ¥0.**
+   - In the M9 auto-play, the random player went bankrupt in 14 of 100 games this way.
+   - *Solved by:* payday at the start of the month, plus a payday warning on the Street Report and the End month button (GDD v2.1 §6.1). See items 20 and 22.
+2. ✅ **Solved: no way to let gang members go.**
+   - *Solved by:* Dismiss in the Gang tab, for free gang members only. This month's salary comes back; the recruit cost doesn't. See item 21 and playtest question (b).
 3. **A slow buyer loses to the rival** (also noted in GDD v1.9). In M5, a bot buying one block a month lost all 100 games to the rival. With the coin flip and land boom the rival is still strong.
    - *Playtest question:* is that fair for new players? The rival's `maxActionsPerMonth` could become an Easy mode.
-4. **Long business name.** "Street stall / yatai" makes buttons and messages long ("Buy + build Street stall / yatai · ¥2,000").
-   - *Proposal:* "Street stall" in the sheet.
+4. ✅ **Solved: long business name.**
+   - *Solved by:* the business is now called "Street stall" in the sheet (data v9).
 5. **The check for "month-end cash ≥ ¥0 while planning" was too strict** (found by the auto-play). It is now checked move by move: an allowed move never makes a below-¥0 month end worse. This was a fix to the test checker, not a game change.
 
 ## Playtest sheet (2–3 people, first game, no help)
@@ -69,8 +70,8 @@ No game numbers were changed. Each of these is for you to decide.
 - whether they open How to play, and when
 
 **Watch for:**
-- **(a) Negative cash.** When the top bar shows cash below ¥0 during planning, do they think they're bankrupt? Do they notice the grey "¥… left this month" line?
-- **(b) Idle gang members.** Do they leave free gang members idle without noticing the salary cost? Do they ever look at the Salaries line in the forecast?
+- **(a) Payday.** Do they understand payday, and notice the payday warning?
+- **(b) Idle gang members.** Do they leave free gang members idle without noticing the salary cost? Do they ever look at the Salaries line in the Payday box? Do they find Dismiss?
 - Do they find the Block panel (clicking a block) without being told?
 - Do they read the Street Report's demand, and does it change what they build?
 - Do they notice the land boom (prices rising) and the coin flip result?

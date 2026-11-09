@@ -19,7 +19,8 @@ Title → **Street Report** (start of month) → **Main screen** (plan; click bl
 - Right: placeholder grid / key-art box.
 
 ## 2. Street Report (modal over the dimmed map)
-- Header "Street Report" + "Month N of 12".
+- Header "Street Report" + "Month N of 12". Payday has already happened (income in, salaries out).
+- **Payday warning** (only when payday left cash below ¥0), red, at the top: "Payday left you at ¥-X. Dismiss free gang members or raise fees before ending the month, or you go bankrupt."
 - **THIS MONTH IN TOWN:** big banner, e.g. "▲ Busy", with "Same for every business and both families".
 - Five small cards with each business type's multiplier for this month (e.g. Busy: stall ×1.10, restaurant ×1.15, bar ×1.30, entertainment ×1.40, gambling ×1.60).
 - Small note: riskier businesses swing more.
@@ -38,18 +39,18 @@ Title → **Street Report** (start of month) → **Main screen** (plan; click bl
 
 **Side panel (right, 380px):** tabs **Overview · Gang · Fees · Police · Property · Fight (later, disabled)**.
 - Overview: "Bought this month" list, current fee level, free gang members, Suspicion number, hint "Click any block on the map to buy it or build on it."
-- Gang: who works where; recruit stepper (− n +), "Recruit ¥300 each · Salary ¥100 each per month", free gang members after recruiting.
+- Gang: who works where; recruit stepper (− n +), "Recruit ¥300 each · Salary ¥100 each per month" (a recruit pays ¥300 + the first salary = ¥400 up front), the current free gang members count only; **Dismiss** for free gang members only ("This month's salary comes back; the recruit cost doesn't").
 - Fees: Low / Mid / High buttons for all Village blocks; note with ¥ per block and Trust change; "Trust raises or lowers all your income, up to ±20%."
 - Police: Suspicion "18 of 100", raid rule, **Bribe** button with cost and −25, next bribe cost, "Other ways to lower suspicion" (cools 5/month, restaurants −2/month, build away from the police box).
 - Property: list of Village blocks, businesses (incl. under construction), shops; land value note.
-- Bottom of panel, always visible: **Forecast this month** (Income, Salaries, Recruiting, Net) and the big **End month N →** button.
+- Bottom of panel, always visible: **Payday this month** (Income, Salaries) and **Cash now**, and the big **End month N →** button. When cash is below ¥0 the button turns red and repeats the payday warning; ending the month then = Bankrupt.
 
 ## 4. Block panel (side panel content when a block is selected; map dims except the selected tile)
 - Tabs row stays (Property highlighted).
 - Title "D2 · Empty space" + bonus badge "Bonus · next to the shrine · ×1.3 income" (when relevant).
 - **1 · BUY THE SPACE:** price, gang members to guard it, **Buy** button → "Bought ✓".
-- **2 · BUILD A BUSINESS:** five selectable rows — name, cost, "about ¥X a month", opening time, gang members needed, suspicion level; extra hire noted ("needs 1 more gang member (¥300)").
-- Big confirm button (64px): "Buy + build bar · ¥5,500" / "Build bar · ¥4,000".
+- **2 · BUILD A BUSINESS:** five selectable rows — name, cost, "about ¥X a month", opening time, gang members needed, suspicion level.
+- Big confirm button (64px): "Buy + build bar · ¥5,500" / "Build bar · ¥4,000". An extra hire shows on the button ("incl. 1 new gang member, ¥400": ¥300 recruit + first salary).
 - For owned or rival blocks: show what's there (owner, business, guards) instead of buy/build.
 - *Design phase:* facts become icons/meters, not sentences.
 
@@ -66,4 +67,4 @@ Title → **Street Report** (start of month) → **Main screen** (plan; click bl
 - Buttons **Month by month** and **Play again**.
 
 ## Street Life animation (between End month and Month Report, ~5–10 s, skippable)
-Colored dots walk from the station, shrine and scenery blocks into shops (yours and the rival's). More income = more dots. Income numbers float up from each business.
+Colored dots walk **along the streets between the tiles** (never through buildings) into businesses (yours and the rival's). Four kinds: Workers from the Factory, Sailors from the Port, Salarymen from the Offices and Station, Merchants from the Station and Shrine. More income = more dots; Shops blocks get a few dots too. Income numbers float up from each business. *Stage 3:* the dots become walking characters (GDD v2.0 §21).

@@ -1,6 +1,6 @@
 {
-  "_about": "Ninkyō Stage 1 game data. Exported from Ninkyo_Numbers_v7_2026-11-07.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
-  "version": "v7-2026-11-07",
+  "_about": "Ninkyō Stage 1 game data. Exported from Ninkyo_Numbers_v9_2026-11-08.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
+  "version": "v9-2026-11-08",
   "game": {
     "months": 12,
     "currency": "¥"
@@ -67,6 +67,10 @@
     "coinFlip": true,
     "firstMoverStartCash": 9350,
     "rule": "A coin flip at the start decides who moves first every month for the whole game. The first mover starts with firstMoverStartCash; the other family starts with start.cash."
+  },
+  "cashTiming": {
+    "rule": "Payday at the start of the month: this month's income comes in and all salaries go out before the Street Report. Anything that earns this month pays the moment you get it (a Village or Shops block when bought, a Street stall when built). Every purchase must be covered by cash in hand; a recruit pays the recruit cost plus the first salary. Payday is recalculated when the fee level changes or gang members are dismissed. Only payday can take cash below 0; still below 0 at End month = bankrupt.",
+    "dismiss": "Free gang members only. This month's salary comes back; the recruit cost is not refunded. The rival never dismisses."
   },
   "shops": {
     "rentPerMonth": 900,

@@ -1,5 +1,5 @@
-# NINKYŌ 任俠 — Stage 1 Definition of Done (v3)
-*Nov 7, 2026 · Based on GDD v1.7 and Numbers sheet v4 (data/game-data.json)*
+# NINKYŌ 任俠 — Stage 1 Definition of Done (v4)
+*Nov 8, 2026 · Based on GDD v2.0 and Numbers sheet v9 (data/game-data.json) · v4 adds payday, Dismiss and the payday warning; ticks carried over from Claude Code's M9 check*
 
 Stage 1 is the **first playable build**. It also replaces the paper prototype: placeholder visuals, playable in a browser, tested on 2–3 people before any art work.
 
@@ -7,7 +7,7 @@ Stage 1 is the **first playable build**. It also replaces the paper prototype: p
 | Decision | Choice |
 |---|---|
 | Device | **Laptop browser (Chrome), landscape.** Phone is out of scope |
-| Protection fees | **One level (Low / Mid / High) for all your residential blocks** |
+| Protection fees | **One level (Low / Mid / High) for all your Village blocks** |
 | Visuals | Placeholder (grey boxes, simple shapes, real labels) |
 | Fights | Not in Stage 1 (Stage 2) |
 
@@ -22,6 +22,12 @@ Stage 1 is the **first playable build**. It also replaces the paper prototype: p
   *Checked: `view.test.ts` (tiles, tags, "?" tips from the data file) and in the browser.*
 - [x] You can **buy any number of free blocks anywhere** (price + guards) and **recruit gang members** (recruit cost + monthly salary)
   *Checked: `actions.test.ts`; in the browser (Block panel buy, Gang tab recruit).*
+- [x] **Payday at the start of the month:** income in and salaries out before planning; every purchase needs cash in hand; anything that earns this month pays the moment you get it (block when bought, Street stall when built); a recruit pays ¥300 + the first salary
+  *Checked (Nov 8): `payday.test.ts`; scripted plans still match the sheet; balance unchanged (51.1%, month 11.5); browser seed 5 (stall: ¥9,550 − ¥1,500 + ¥400 = ¥8,450).*
+- [x] You can **dismiss free gang members** (Gang tab): this month's salary comes back, the recruit cost doesn't; guards and staff can't be dismissed
+  *Checked (Nov 8): `payday.test.ts`; auto-play also tries Dismiss at random.*
+- [x] If payday leaves cash below ¥0, the **Street Report and End month button warn** with the amount; fixing it removes the warning; still below ¥0 at End month = **Bankrupt** ending
+  *Checked (Nov 8): browser seed 5 (¥-1,485 → ¥-985 → ¥15, warning gone; unfixed → Bankrupt screen).*
 - [x] You can **build all 5 businesses**, with build time (stall same month · restaurant/bar 1 month · entertainment/gambling 2 months)
   *Checked: all 5 built in the browser (M9) with the right opening times; `actions.test.ts`, `monthRules.test.ts`.*
 - [x] You can **set one protection fee level** (¥ vs Trust) and **bribe the police** (max 1 per month, cost rises 50% each time)
@@ -38,7 +44,7 @@ Stage 1 is the **first playable build**. It also replaces the paper prototype: p
   *Checked: in the browser.*
 - [x] **Month Report** shows income by source, salaries, and changes to Trust, Suspicion and land value
   *Checked: `screensView.test.ts`; in the browser (Month 1 numbers checked by hand).*
-- [x] Customer dots walk into shops during Street Life (simple animation; more income = more dots)
+- [x] Customer dots walk **along the streets** into businesses during Street Life (4 kinds from Factory, Port, Offices, Station, Shrine; more income = more dots; skippable)
   *Checked: `streetLifeView.test.ts` (dots per income, streets only); screenshots partway through in the browser.*
 
 ### Quality
@@ -49,7 +55,7 @@ Stage 1 is the **first playable build**. It also replaces the paper prototype: p
 - [x] A **fixed random seed** reproduces the same game (for testing)
   *Checked: determinism tests; `?seed=123` in the address.*
 - [x] An **auto-play test** runs 100 games with no errors, and results land within ~10% of the numbers sheet
-  *Checked (M9): `src/autoPlay.test.ts` — 100 games, 0 problems. Pass rules agreed with the designer: (a) scripted plans match the sheet within 1% in solo mode ✓; (b) `npm run balance`: first mover wins 51.1% (47–53%) and the town fills at month 11.5 (11 or later) ✓.*
+  *Checked (M9): `src/autoPlay.test.ts` — 100 games, 0 problems (re-run Nov 8 with payday and Dismiss: 0 problems; no allowed move takes cash below ¥0). Pass rules agreed with the designer: (a) scripted plans match the sheet within 1% in solo mode ✓; (b) `npm run balance`: first mover wins 51.1% (47–53%) and the town fills at month 11.5 (11 or later) ✓.*
 - [ ] 10 full manual playthroughs with no crashes
   *Needs people: see the playtest sheet in docs/Stage1_DoD_report.md.*
 - [ ] A first-time player finishes a game in **30 minutes or less without help** (test with 2 people)
