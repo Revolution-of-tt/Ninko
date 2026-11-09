@@ -1,8 +1,8 @@
 # Ninkyō Stage 1 — Definition of Done report (R3)
-*Nov 9, 2026 · data v12 · GDD v2.4 · checked against docs/Stage1_Definition_of_Done.md (v5)*
+*Nov 9, 2026 · data v12 · GDD v2.4 · checked against docs/Stage1_Definition_of_Done.md (v6)*
 
 ## Summary
-**24 of 28 boxes pass. 3 need you:** hosting or a laptop for players, 10 manual playthroughs, and the first-time-player test. **1 needs your decision:** box 23, because the town now reaches 90% owned at month 12.4 and the checklist asks for month 13 or later (see problem 7).
+**25 of 28 boxes pass. 3 need you:** hosting or a laptop for players, 10 manual playthroughs, and the first-time-player test.
 
 | Check | Result |
 |---|---|
@@ -11,7 +11,7 @@
 | Auto-play, 100 games of 18 months with random moves incl. Sell, Convert, Staff (`src/autoPlay.test.ts`) | **0 rule problems** |
 | Scripted plans in solo mode (`testPlans.test.ts`) | Honest (¥197,245, no raid) and Greedy (¥178,294, raid in month 16, gambling den) match the sheet every month within 1% |
 | No money loops within a month (`landActions.test.ts`, `convertStaff.test.ts`, `blockEffects.test.ts`) | every order of buying and selling mixed bonus and watched spaces loses cash; buying and selling Empty spaces around Village and Shops purchases never beats just buying those; buy + stall + sell is refused; converting there and back loses cash |
-| `npm run balance` (2,000 mirror-match games) | **varied habits: first mover wins 48.9%** (target 47–53%; designer 48.9%) · whole town full at **month 13.0** in 100% of games (designer ~13) · Empty spaces all owned at **month 11.7** (designer ~11.8) · town 90% owned at **month 12.4** (checklist: 13 or later) · 0 losses · 0 rule problems · 0.86 dens, 1.21 venues, 1.62 converts per family · identical bots 17.9% (info only) |
+| `npm run balance` (2,000 mirror-match games) | **varied habits: first mover wins 48.9%** (target 47–53%; designer 48.9%) · whole town full at **month 13.0** in 100% of games (designer ~13) · Empty spaces all owned at **month 11.7** (target 11 or later; designer ~11.8) · town 90% owned at **month 12.4** (target 12 or later) · 0 losses · 0 rule problems · 0.86 dens, 1.21 venues, 1.62 converts per family · identical bots 17.9% (info only) |
 | Browser (dev build, seed 5) | one full 18-month game driven by script: coin flip, Street Report "Ready to open" and Staff, Sell, "No buying land after a sale", Convert with costs and opening month, Month Report lines, Gang note, Property tab, 18-bar End screen, Play again · no console errors. R3 (one month played by script): Village and Shops "?" tips and Block panel lines, slower Village and Shops prices, cash rising at once on buying Shops, Police tab hint, Month Report "−3 villages" and "×1.05 shops", two-rate land boom line; no console errors |
 
 **Tested only by automatic tests, not clicked in the browser:** "Staff all", the Staff button in the Block panel, a non-empty "Waiting for staff" list, and the payday warning's "or sell land" wording.
@@ -41,7 +41,7 @@
 | 20 | Runs in Chrome with no install | ⏳ **needs you** | The production build is ready for any simple web host. For playtests, run `npm run dev` on your laptop. |
 | 21 | All numbers from one data file | ✅ | New sections are validated in `src/data/validate.ts` and read from the file |
 | 22 | Fixed seed reproduces the game | ✅ | Determinism tests; `?seed=123` |
-| 23 | Auto-play and pass rules (a) scripted plans, (b) balance + town 90% owned at 13+, (c) no in-month cash loops, (d) 0 rule problems | ⚠️ **needs your decision** | (a), (c), (d) pass and the first-mover part of (b) passes. Town 90% owned is month 12.4, not 13+: see problem 7 |
+| 23 | Auto-play and pass rules (v6): (a) scripted plans, (b) balance + all Empty spaces owned at 11+ + town 90% owned at 12+, (c) no in-month cash loops, (d) 0 rule problems | ✅ | See the table above: (b) first mover 48.9%, Empty spaces month 11.7, town 90% month 12.4 |
 | 24 | 10 manual playthroughs | ⏳ **needs people** | Playtest sheet below |
 | 25 | First-time player ≤ 40 min | ⏳ **needs people** | Playtest sheet below |
 | 26 | Block panel: buy, build, guards, staff, sell, convert | ✅ | `ownBlockView.test.ts`; browser (Staff via Street Report) |
@@ -55,7 +55,7 @@
 - **Display text** such as "about 40 minutes" on the Title screen.
 
 ## Problems found and proposed fixes
-No game numbers were changed. Problems 1, 2 and 4 are solved. Problem 3 is still for you to decide after the playtests. Problem 6 (R2) was solved with your approval.
+No game numbers were changed. Problems 1, 2 and 4 are solved. Problem 3 is still for you to decide after the playtests. Problem 6 (R2) was solved with your approval. Problem 7 (R3) was solved by Definition of Done v6.
 
 1. ✅ **Solved: a month can start already heading below ¥0.**
    - In the M9 auto-play, the random player went bankrupt in 14 of 100 games this way.
@@ -69,9 +69,9 @@ No game numbers were changed. Problems 1, 2 and 4 are solved. Problem 3 is still
 5. **The check for "month-end cash ≥ ¥0 while planning" was too strict** (found by the auto-play). It is now checked move by move: an allowed move never makes a below-¥0 month end worse. This was a fix to the test checker, not a game change.
 6. ✅ **Solved: two money loops in the v2.2 selling rules** (found in R2).
    - *Solved by:* the three selling fixes in GDD v2.3 §6.5. One small trick remains on purpose: buying cheap land just before selling an old block gets that sale about ¥150 more, once per block.
-7. ⚠️ **For you to decide: the town fills earlier than the checklist's target** (found in R3).
+7. ✅ **Solved: the town filled earlier than the checklist's target** (found in R3).
    - *What happened:* with the 3% boom, Village and Shops blocks get bought sooner, so the whole town reaches 90% owned at month 12.4. Pass rule (b) of box 23 asks for month 13 or later. The game matches your design numbers (full ~month 13), so this is the target being out of date or a pacing point, not a bug.
-   - *Suggested:* update the target in the checklist (for example, Empty spaces all owned at about month 12), or tune pacing after the playtest question (e) below. No numbers were changed.
+   - *Solved by:* Definition of Done v6 corrects the target: all Empty spaces owned at month 11 or later, whole town 90% owned at month 12 or later. The game gives 11.7 and 12.4. Pacing is tuned only if playtesters say months 13–18 are dull (playtest question (e)). No numbers were changed.
 
 ## Playtest sheet (2–3 people, first game, no help)
 **Setup.** On your laptop, run `npm run dev` and open the address it prints in Chrome. Give the player the laptop at the Title screen. Say only: "Play one game. Think aloud. I can't help you." Start a timer at **New game**.

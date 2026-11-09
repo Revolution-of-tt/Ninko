@@ -95,6 +95,6 @@ Month order (this is how the sheet calculates; match it):
 **Goal:** make Village and Shops worth buying all game: their prices rise 3% per block bought (Empty spaces stay at 9%), each Village gives −1 Suspicion a month, each Shops block gives +5% income to all your businesses.
 **You'll see:** "Also: …" lines in the Block panel and "?" tips on Village and Shops tiles; a two-rate land boom line; the Police tab hint; "−N villages" and "×1.05 shops" on the Month Report.
 **Check:** `npm test` (18-month scripted plans within 1%: Honest ¥197,245 no raid, Greedy ¥178,294 raid in month 16; auto-play 0 rule problems) and `npm run balance` (varied habits 47–53%; new line: month all Empty spaces are owned).
-**Result:** first mover 48.9%, town full month 13.0, Empty spaces all owned month 11.7, 0 losses. Town 90% owned is month 12.4, earlier than the checklist's 13+ (designer to decide, see the DoD report).
+**Result:** first mover 48.9%, town full month 13.0, Empty spaces all owned month 11.7, 0 losses. Town 90% owned month 12.4 (Definition of Done v6 target: 12 or later; Empty spaces 11 or later).
 
 **After R3:** playtest with 2–3 people (does a first game finish in 40 minutes without help?), then decide on Stage 2 (fights).

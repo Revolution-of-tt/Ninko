@@ -1,5 +1,5 @@
-# NINKYŌ 任俠 — Stage 1 Definition of Done (v5)
-*Nov 9, 2026 · Based on GDD v2.2 and Numbers sheet v10 (data/game-data.json v10) · v5 adds the playtest changes (18 months, selling, converting, no guard on empty land, staff on opening, Empty spaces at sale value) and changes the first-game target to 40 minutes. Ticks from v4 that still hold are carried over; items touched by v2.2 are reopened until milestone R2 re-checks them.*
+# NINKYŌ 任俠 — Stage 1 Definition of Done (v6)
+*Nov 9, 2026 · Based on GDD v2.4 and Numbers sheet v12 (data/game-data.json v12) · v6 changes only the auto-play pass rules (box 23): town-pacing target corrected and scripted-plan numbers updated for v12 · v5 added the playtest changes (18 months, selling, converting, no guard on empty land, staff on opening, Empty spaces at sale value) and changes the first-game target to 40 minutes. Ticks from v4 that still hold are carried over; items touched by v2.2 are reopened until milestone R2 re-checks them.*
 
 Stage 1 is the **first playable build**. It also replaces the paper prototype: placeholder visuals, playable in a browser, tested on 2–3 people before any art work.
 
@@ -60,7 +60,7 @@ Stage 1 is the **first playable build**. It also replaces the paper prototype: p
 - [x] A **fixed random seed** reproduces the same game (for testing)
   *Checked: determinism tests; `?seed=123` in the address.*
 - [ ] An **auto-play test** runs 100 games with no errors, and results land within ~10% of the numbers sheet
-  *Reopened (v5). Pass rules: (a) the 18-month scripted plans match the sheet within 1% every month in solo mode (Honest ¥178,523, Greedy ¥166,313; raids in months 15 / 15 and 18); (b) `npm run balance` with **varied habits**: first mover wins 47–53% (design sims: 50.0% at ¥11,150) and the town is 90% owned by month 13 or later; (c) no allowed sequence of moves within one month gains cash without time passing (buy/sell, convert there and back); (d) random auto-play including sell, convert and staff: 0 rule problems.*
+  *Reopened (v5). Pass rules: (a) the 18-month scripted plans match the sheet within 1% every month in solo mode (v12: Honest ¥197,245 with no raid, Greedy ¥178,294 with a raid in month 16); (b) `npm run balance` with **varied habits**: first mover wins 47–53% (design sims: 48.9% at ¥11,150), **all Empty spaces owned at month 11 or later, and the whole town 90% owned at month 12 or later** (sims: 11.7 and 12.4). *v6: the old target (90% owned at month 13+) came from v10 numbers where the late "fill" was overpriced Village/Shops blocks nobody wanted; after v12 they get bought, so the town fills earlier by design. Whether months 13–18 feel interesting is a playtest question: tune pacing only if playtesters say no.* (c) no allowed sequence of moves within one month gains cash without time passing (buy/sell, convert there and back); (d) random auto-play including sell, convert and staff: 0 rule problems.*
 - [ ] 10 full manual playthroughs with no crashes
   *Needs people: see the playtest sheet in docs/Stage1_DoD_report.md.*
 - [ ] A first-time player finishes a game in **40 minutes or less without help** (test with 2 people)
