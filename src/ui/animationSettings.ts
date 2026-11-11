@@ -11,6 +11,8 @@ export const streetLifeSettings = {
   walkSeconds: [1.2, 2.8] as const,
   /** How long an income number floats up after the last dot arrives (seconds). */
   floatSeconds: 1.3,
+  /** Stage 2: each fight's moment on its target tile, before the customers walk (seconds). */
+  fightSeconds: 1.5,
   /** With "reduce motion" on: no walking dots, numbers shown for this long. */
   reducedMotionSeconds: 2,
 

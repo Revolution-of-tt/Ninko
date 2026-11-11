@@ -2,6 +2,7 @@
 
 import type { GameData } from '../../data';
 import { formatYen, netWorth, workingGangMembers, type GameState, type Owner } from '../../engine';
+import { freeJump } from './fightTextView';
 import { gangSummary } from './words';
 
 export interface TopBarView {
@@ -16,6 +17,8 @@ export interface TopBarView {
   gang: string;
   rivalNetWorth: string;
   rivalGang: string;
+  /** "+5 this month" when the rival's free gang members rose since the end of last month, else null. */
+  rivalFreeJump: string | null;
 }
 
 function gang(state: GameState, owner: Owner, data: GameData): string {
@@ -37,5 +40,6 @@ export function topBarView(state: GameState, data: GameData): TopBarView {
     gang: gang(state, 'player', data),
     rivalNetWorth: formatYen(netWorth(state, 'rival', data)),
     rivalGang: gang(state, 'rival', data),
+    rivalFreeJump: freeJump(state, 'rival', data) > 0 ? `+${freeJump(state, 'rival', data)} this month` : null,
   };
 }

@@ -10,7 +10,7 @@ import { getBlock, type Block, type Owner } from '../town';
 import type { CancelReason, FightOrder, FightRecord } from './fightTypes';
 import { refundOrder } from './orderFight';
 import {
-  defenseOf, fightTrustCost, freeOf, isNearVillage, nextFightSuspicion, otherFamily, roundHalfUp,
+  defenseOf, fightLosses, fightTrustCost, freeOf, isNearVillage, nextFightSuspicion, otherFamily,
   targetLine, whyNotTarget, winChance,
 } from './targets';
 
@@ -60,8 +60,7 @@ function resolveOne(state: GameState, order: FightOrder, data: GameData): GameSt
   const won = rng.next() < chance;
 
   const defenders = guards + defenderFree;
-  const lostAttackers = Math.min(fighters, roundHalfUp((won ? rules.winLossAtt : rules.loseLossAtt) * fighters));
-  const lostDefenders = Math.min(defenders, roundHalfUp((won ? rules.winLossDef : rules.loseLossDef) * defenders));
+  const { attackers: lostAttackers, defenders: lostDefenders } = fightLosses(won, fighters, defenders, data);
   const lostStaff = lostDefenders - Math.min(lostDefenders, defenderFree); // free ones first
   const loot = won ? targetLine(state, target, data) : 0;
   const suspicion = nextFightSuspicion(state, att, data);

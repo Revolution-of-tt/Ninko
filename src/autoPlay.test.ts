@@ -38,6 +38,8 @@ import { coinFlipView } from './ui/view/coinFlipView';
 import { endView } from './ui/view/endView';
 import { monthReportView, streetReportView } from './ui/view/reportsView';
 import { streetLifePlan } from './ui/view/streetLifeView';
+import { fightPanelView, raidOption } from './ui/view/fightPanelView';
+import { fightHistory, fightWhy, freeJump, orderLine } from './ui/view/fightTextView';
 import { tileView } from './ui/view/tileView';
 import { topBarView } from './ui/view/topBarView';
 
@@ -130,8 +132,13 @@ function screensCope(s: GameState, rng: Rng, t: Tally, where: string) {
       blockPanelView(s, b.id, data);
       buildPreview(s, b.id, BUSINESS_IDS[rng.int(BUSINESS_IDS.length)], data);
       convertPreview(s, b.id, BUSINESS_IDS[rng.int(BUSINESS_IDS.length)], data);
+      if (raidOption(s, b.id, data)?.ok) fightPanelView(s, b.id, 1 + rng.int(12), data);
+      orderLine(s, data);
+      fightHistory(s, data);
+      freeJump(s, 'rival', data);
     }
     if (s.lastReports) monthReportView(s.lastReports.player, data);
+    if (s.lastReports) fightWhy(s, s.lastReports.player.month, data);
   } catch (e) {
     t.problems.push(`${where}: a screen crashed: ${(e as Error).message}`);
   }
@@ -186,7 +193,7 @@ function playGame(seed: number, t: Tally) {
     for (const p of [...checkInvariants(s, data, 'resolved'), ...brokenNumbers(s)]) say(p);
     if (s.lastReports?.player.raid) t.raids++;
     try {
-      streetLifePlan(steps.beforeResults, s, streetLifeSettings);
+      streetLifePlan(steps.beforeResults, s, streetLifeSettings, data);
     } catch (e) {
       say(`Street Life crashed: ${(e as Error).message}`);
     }

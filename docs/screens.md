@@ -76,3 +76,30 @@ Title → **Street Report** (start of month) → **Main screen** (plan; click bl
 
 ## Street Life animation (between End month and Month Report, ~5–10 s, skippable)
 Colored dots walk **along the streets between the tiles** (never through buildings) into businesses (yours and the rival's). Four kinds: Workers from the Factory, Sailors from the Port, Salarymen from the Offices and Station, Merchants from the Station and Shrine. More income = more dots; Shops blocks get a few dots too. Income numbers float up from each business. *Stage 3:* the dots become walking characters (GDD v2.0 §21).
+
+## Stage 2: fights (Raid v1, GDD v3.0 §11 and §23 "v3.0 additions", built in S3)
+Placeholder style like Stage 1. Every number, chance and refusal comes from the engine; the screens only show it. The rival's cash and its fight orders are never shown.
+
+- **Top bar, rival box:** Net Worth and gang members "working / total · **N free**". When its free gang members rose since the end of last month: a yellow "+N this month free" chip ("they're arming"). Cash stays "hidden".
+- **Block panel, rival block:** a **Fight** section with **Raid…** on a valid target (open business; guarded, not-closed Village/Shops). Otherwise the button is greyed with the engine's reason: "The HQ can't be raided.", "No fights before month 3.", "You've already ordered a fight this month.", "Closed after a raid · until month 9.", "This business is still being built: nothing to steal yet." …
+- **Fight panel** (replaces the Block panel; × goes back):
+  - "Raid D2 · Bar (rival)"
+  - **Defense** as a sum: "2 staff + 1.5 × 1 free = 3.5" · "Counted when the fight happens at the end of the month."
+  - **Fighters** slider from 1 to your free gang members + 10; "You have N free · hire N more · ¥400 each"
+  - **WIN CHANCE NOW: 62%**: big, green ≥ 60%, amber 40–59%, red < 40%
+  - "¥200 × N · Suspicion +30 (your 2nd fight) · Trust −4" (+ "−10 Village", "−2 next to a Village" and the total when they apply)
+  - "If you win: loot about ¥X (this month's takings), closed 2 months (until month N+3)". The estimate leaves out the rival's Trust effect (its Trust is hidden); the banner shows the real loot.
+  - "If you win: you lose 1, they lose 2 · If you lose: you lose 3, they lose 1 (if nothing changes)"
+  - "Secret until Street Life · they may still hire"
+  - **Order the raid · ¥X (incl. N new gang members, ¥Y)**
+- **Plan area (Overview tab) and Fight tab:** "⚔ Raid ordered on D2 (Bar) · 6 fighters · ¥1,200" with **Cancel** (refunds the ¥ per fighter; hired gang members stay). The target tile shows "⚔ Raid ordered" (only on your screen).
+- **Fight tab:** this month's order + every fight this game (both families), newest first, as banner lines.
+- **Map tiles:** "Closed · until month N" (red, striped tile) from the month after a won raid; "Ready · needs N" after lost staff; "Unguarded · earns nothing" on a Village/Shops block that lost its guard.
+- **Block panel, your unguarded Village/Shops:** **Guard** button ("Guard · uses 1 free gang member", or "Guard · ¥400 (incl. 1 new gang member)") · "Its fee (about ¥X) pays at once."
+- **Block panel, a closed business:** "Closed · until month N · no income, Suspicion or Trust until then".
+- **Street Report:** the rival's moves show its hires ("Recruited 5") but never its order. "Ready to open" leaves out a business closed by a raid until it reopens (its Block panel can still staff it).
+- **Street Life:** fights first, first mover's first: ~1.5 s each on the target tile (red flash, shake, ⚔), then a banner at the top of the map that stays until the end: "Raid on D2: WON · loot ¥6,100 · Bar closed until month 9 · you lost 1, they lost 3" / "LOST" / "CANCELLED · target gone, refunded" / "Rival raid on your Bar (D2): THEY WON …" / "YOU HELD". Customers start walking after the fights. Skip skips everything.
+- **Month Report:** a **Fight** card (one banner line per fight that month, both families); why-lines "+30 raid" / "+5 raided" on the Suspicion card and "−4 raid" (or "−14 raid on a Village") on the Trust card.
+- **Gang tab:** "Lost in fights: N" · "1 free gang member = +1.5 Defense on every block."
+- **Police tab:** "Your fights this game: N · next fight +X Suspicion".
+

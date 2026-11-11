@@ -52,7 +52,10 @@ export default function TopBar({ state }: { state: GameState }) {
         </div>
         <div className="stat">
           <span className="stat-label">Gang members</span>
-          <span className="stat-value">{v.rivalGang}</span>
+          <span className="stat-value">
+            {v.rivalGang}
+            {v.rivalFreeJump && <span className="free-jump">{v.rivalFreeJump} free</span>}
+          </span>
         </div>
         <div className="stat">
           <span className="stat-label">Cash</span>

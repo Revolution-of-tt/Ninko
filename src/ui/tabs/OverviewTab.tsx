@@ -1,9 +1,10 @@
 import { gameData } from '../../data';
 import { describeLogEntry, freeGangMembers, type GameState } from '../../engine';
 import { landBoomText } from '../view/reportsView';
+import OrderLine from './OrderLine';
 import { demandName } from '../view/words';
 
-export default function OverviewTab({ state }: { state: GameState }) {
+export default function OverviewTab({ state, onCancelRaid }: { state: GameState; onCancelRaid: () => void }) {
   const you = state.families.player;
   const fee = gameData.protectionFees.levels.find((l) => l.id === you.feeLevel)?.name;
   const log = you.thisMonth.log.map((e) => describeLogEntry(e, gameData));
@@ -30,6 +31,7 @@ export default function OverviewTab({ state }: { state: GameState }) {
       )}
       <h3>Your moves this month</h3>
       {log.length === 0 ? <p className="muted">Nothing yet.</p> : <ul className="plain-list">{log.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+      <OrderLine state={state} onCancel={onCancelRaid} />
       <dl className="facts">
         <dt>Protection fees</dt>
         <dd>{fee}</dd>

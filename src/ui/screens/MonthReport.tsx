@@ -1,11 +1,15 @@
 import { gameData } from '../../data';
 import type { GameState } from '../../engine';
+import { fightBanner, fightsIn, fightWhy } from '../view/fightTextView';
 import { monthReportView } from '../view/reportsView';
 
 export default function MonthReport({ state, onNext }: { state: GameState; onNext: () => void }) {
   const report = state.lastReports?.player;
   if (!report) return null;
   const v = monthReportView(report, gameData);
+  const fights = fightsIn(state, report.month);
+  const why = fightWhy(state, report.month, gameData);
+  const suspicionWhy = [v.suspicionWhy, ...why.suspicion].join(' · ');
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label="Month Report">
       <div className="modal report-modal">
@@ -43,15 +47,27 @@ export default function MonthReport({ state, onNext }: { state: GameState; onNex
         <div className="card-row three">
           <div className="card">
             <strong>{v.trust}</strong>
+            {why.trust.length > 0 && <p className="muted small">{why.trust.join(' · ')}</p>}
           </div>
           <div className="card">
             <strong>{v.suspicion}</strong>
-            <p className="muted small">{v.suspicionWhy}</p>
+            <p className="muted small">{suspicionWhy}</p>
           </div>
           <div className="card">
             <strong className="small">{v.land}</strong>
           </div>
         </div>
+
+        {fights.length > 0 && (
+          <div className="card fight-card">
+            <h3>Fight</h3>
+            <ul className="plain-list small">
+              {fights.map((f, i) => (
+                <li key={i}>{fightBanner(f, gameData)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {(v.landBoom || v.moves.length > 0) && (
           <ul className="plain-list report-notes">

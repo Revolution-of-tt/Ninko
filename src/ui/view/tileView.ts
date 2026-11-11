@@ -2,7 +2,7 @@
 // All numbers come from the engine and the data file.
 
 import type { GameData } from '../../data';
-import { blockPrice, formatYen, isOpen, needsStaff, salePrice, type Block, type GameState } from '../../engine';
+import { blockPrice, formatYen, isClosed, isOpen, needsStaff, ordersOf, salePrice, type Block, type GameState } from '../../engine';
 import { blockEffectText, businessName, gangMembersText, multiplierText, zoneTileName } from './words';
 
 export type TileKind = 'you' | 'rival' | 'free' | 'landmark' | 'scenery';
@@ -18,6 +18,12 @@ export interface TileView {
   tooltip: string | null;
   /** A business waiting for its gang members: hard to miss on the map. */
   needsStaff: boolean;
+  /** Stage 2: "Closed · until month N" after a won raid, or null. */
+  closed: string | null;
+  /** Stage 2: a Village/Shops block whose guard was lost in a fight. */
+  unguarded: boolean;
+  /** Stage 2: you ordered a raid on this block this month (only you see it). */
+  raidOrdered: boolean;
 }
 
 const LANDMARKS = ['STN', 'SHR', 'KOB'];
@@ -41,7 +47,14 @@ function landmarkSubline(block: Block, data: GameData): string {
   return `${multiplierText(data.bonusSpace.incomeMultiplier)} income nearby`;
 }
 
+function closedText(block: Block, state: GameState): string | null {
+  if (!isClosed(block, state.month)) return null;
+  const c = block.business?.closed ?? block.closed!;
+  return `Closed · until month ${c.until}`;
+}
+
 function ownedSubline(block: Block, state: GameState, data: GameData): string {
+  if (block.unguarded) return 'Unguarded · earns nothing';
   if (block.business && needsStaff(block, state.month, data)) return `Ready · needs ${guardsNeeded(block, data)}`;
   if (block.business && !isOpen(block, state.month, data)) {
     const b = data.businesses.find((x) => x.id === block.business!.type)!;
@@ -56,7 +69,15 @@ function ownedSubline(block: Block, state: GameState, data: GameData): string {
 
 export function tileView(block: Block, state: GameState, data: GameData): TileView {
   const zone = data.town.zones.find((z) => z.code === block.zone);
-  const base = { id: block.id, tags: [] as string[], tooltip: blockEffectText(block.zone, data), needsStaff: block.business !== null && needsStaff(block, state.month, data) };
+  const base = {
+    id: block.id,
+    tags: [] as string[],
+    tooltip: blockEffectText(block.zone, data),
+    needsStaff: block.business !== null && needsStaff(block, state.month, data),
+    closed: closedText(block, state),
+    unguarded: block.unguarded === true,
+    raidOrdered: ordersOf(state, 'player').some((o) => o.targetId === block.id),
+  };
 
   if (LANDMARKS.includes(block.zone)) {
     return { ...base, kind: 'landmark', title: zoneTileName(block.zone, data), subline: landmarkSubline(block, data), tooltip: zone?.role ?? null };

@@ -1,0 +1,28 @@
+// Fight tab (S3): your raid order this month (with Cancel) and every fight this game, both families.
+
+import { gameData } from '../../data';
+import type { GameState } from '../../engine';
+import { fightHistory } from '../view/fightTextView';
+import OrderLine from './OrderLine';
+
+export default function FightTab({ state, onCancel }: { state: GameState; onCancel: () => void }) {
+  const history = fightHistory(state, gameData);
+  return (
+    <div className="tab-body">
+      <h3>This month</h3>
+      <OrderLine state={state} onCancel={onCancel} empty="No raid ordered. Click a rival business to raid it." />
+
+      <h3>Fights this game</h3>
+      {history.length === 0 ? (
+        <p className="muted">No fights yet.</p>
+      ) : (
+        <ul className="plain-list fight-card">
+          {history.map((line, i) => (
+            <li key={i}>{line}</li>
+          ))}
+        </ul>
+      )}
+      <p className="muted small">The rival's orders stay secret until Street Life.</p>
+    </div>
+  );
+}

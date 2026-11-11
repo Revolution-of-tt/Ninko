@@ -96,6 +96,35 @@ export function fightTrustCost(state: GameState, block: Block, data: GameData): 
   return cost;
 }
 
+/** Gang members lost in a fight (round half up, never more than fought). */
+export function fightLosses(won: boolean, fighters: number, defenders: number, data: GameData): { attackers: number; defenders: number } {
+  const f = data.fights;
+  return {
+    attackers: Math.min(fighters, roundHalfUp((won ? f.winLossAtt : f.loseLossAtt) * fighters)),
+    defenders: Math.min(defenders, roundHalfUp((won ? f.winLossDef : f.loseLossDef) * defenders)),
+  };
+}
+
+/**
+ * Loot estimate for the Fight panel: the target's line BEFORE the owner's Trust effect
+ * (the other family's Trust is hidden; the real loot shows after the fight).
+ */
+export function lootEstimate(state: GameState, block: Block, data: GameData): number {
+  const inc = monthIncome(state, block.owner!, data);
+  if (block.business) return inc.businesses.find((b) => b.blockId === block.id)?.amount ?? 0;
+  if (block.zone === 'R') return inc.villageBlocks > 0 ? inc.fees / inc.villageBlocks : 0;
+  if (block.zone === 'SHO') return inc.rentPerShop;
+  return 0;
+}
+
+/** Gang members a family has lost in fights this game (as attacker and as defender). */
+export function lostInFightsThisGame(state: GameState, owner: Owner): number {
+  return state.fightLog.reduce(
+    (n, f) => n + (f.attacker === owner ? f.lostAttackers : 0) + (f.defender === owner ? f.lostDefenders : 0),
+    0,
+  );
+}
+
 /** Loot: the target's line from this month's payday, after the Trust effect. */
 export function targetLine(state: GameState, block: Block, data: GameData): number {
   const inc = monthIncome(state, block.owner!, data);

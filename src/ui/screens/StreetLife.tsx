@@ -122,6 +122,37 @@ export default function StreetLife({ plan, cols, rows, onDone }: Props) {
             </span>
           );
         })}
+      {layout &&
+        plan.fights.map((f) => (
+          <div
+            key={`fight-${f.blockId}-${f.startAt}`}
+            className={`fight-moment ${still ? 'still' : ''}`}
+            style={{
+              left: layout.padX + f.col * (layout.tileW + layout.roadX),
+              top: layout.padY + f.row * (layout.tileH + layout.roadY),
+              width: layout.tileW,
+              height: layout.tileH,
+              animationDelay: still ? undefined : `${f.startAt}s`,
+              animationDuration: `${S.fightSeconds}s`,
+            }}
+            aria-hidden="true"
+          >
+            ⚔
+          </div>
+        ))}
+      {plan.fights.length > 0 && (
+        <div className="fight-banners" role="status">
+          {plan.fights.map((f) => (
+            <div
+              key={`banner-${f.blockId}-${f.startAt}`}
+              className={`fight-banner ${still ? 'still' : ''}`}
+              style={still ? undefined : { animationDelay: `${f.bannerAt}s` }}
+            >
+              {f.banner}
+            </div>
+          ))}
+        </div>
+      )}
       <div className="street-life-key" aria-hidden="true">
         {Object.values(S.customers).map((c) => (
           <span key={c.label}>

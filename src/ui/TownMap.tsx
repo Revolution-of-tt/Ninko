@@ -7,7 +7,7 @@ import { multiplierText } from './view/words';
 function Tile({ v, selected, onSelect }: { v: TileView; selected: boolean; onSelect: () => void }) {
   return (
     <div
-      className={`tile tile-${v.kind} ${selected ? 'selected' : ''}`}
+      className={`tile tile-${v.kind} ${selected ? 'selected' : ''} ${v.closed ? 'tile-is-closed' : ''}`}
       role="button"
       tabIndex={0}
       aria-pressed={selected}
@@ -25,7 +25,9 @@ function Tile({ v, selected, onSelect }: { v: TileView; selected: boolean; onSel
         )}
       </div>
       <div className="tile-title">{v.title}</div>
-      <div className={`tile-sub ${v.needsStaff ? 'needs-staff' : ''}`}>{v.subline}</div>
+      <div className={`tile-sub ${v.needsStaff || v.unguarded ? 'needs-staff' : ''}`}>{v.subline}</div>
+      {v.closed && <div className="tile-closed">{v.closed}</div>}
+      {v.raidOrdered && <div className="tile-raid">⚔ Raid ordered</div>}
       {v.tags.length > 0 && (
         <div className="tile-tags">
           {v.tags.map((t) => (

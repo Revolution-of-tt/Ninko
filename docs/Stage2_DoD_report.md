@@ -1,7 +1,9 @@
-# Ninkyō Stage 2 — Definition of Done report (S2)
-*Nov 10, 2026 · data v13 · GDD v3.0 · checked against docs/Stage2_Definition_of_Done.md (v1) · S1 and S2 done; S3 next*
+# Ninkyō Stage 2 — Definition of Done report (S3)
+*Nov 10, 2026 · data v13 · GDD v3.0 · checked against docs/Stage2_Definition_of_Done.md (v1) · S1, S2 and S3 done; playtest next*
 
 ## Summary
+**S3 (fight screens): all 8 Screens boxes and both Quality boxes pass.** A full 18-month game was played in the browser with **seed 1** (`http://localhost:5173/?seed=1`): your raid in month 4 won, the rival raided you in months 8 and 11 (won) and 16 (held). Only the Playtest boxes are left (they need people).
+
 **S2 (rival fights + balance): both Rival boxes pass; every balance line equals the design sims.** See "Rival (milestone S2)" below.
 
 **S1 (fight engine): all 12 Rules boxes pass**, one of them only on the engine side (the Fight panel that shows the win chance comes in S3). The Rival boxes are for S2 and the Screens boxes for S3. Stage 1 still passes in full: every Stage 1 test passes, the scripted plans match the sheet with fights on and off, and `npm run balance` gives the Stage 1 numbers.
@@ -66,13 +68,24 @@ Also: 0 rule problems in 4,000 balance games; auto-play 100 games (rival fightin
 - *Auto-play:* the rival went **bankrupt in 3 of 100 games** against the random player. In all 3 the rival was nearly broke with an unstaffed venue (above) and the random player raided its Villages (guard lost → ¥400 to put back, fee lost). Mirror games: 0 bankruptcies in 2,000. A human could try this on purpose (each Village raid costs them 14 Trust). Levers if playtests show it: no dismissing before `fights.firstMonth`, or keep enough free gang members to staff a business opening next month.
 
 ## Screens (milestone S3)
-Not started. Only the disabled "Fight · S3" tab.
+| # | Item | Status | How it was checked |
+|---|---|---|---|
+| 1 | Rival panel: gang members working / total and **free**; highlight when free jumps | ✅ | `fightViews.test.ts` ("+N this month"); browser (top bar "4/6 · 2 free", chip after the rival hired) |
+| 2 | Block panel on a rival block: **Raid…** for valid targets, a short reason when not | ✅ | `fightViews.test.ts`; browser (E3 Raid…, "You've already ordered a fight this month.") |
+| 3 | Fight panel: Defense breakdown, fighter slider with hire, **Win chance now**, costs (incl. "Suspicion +30 (your 2nd fight)" and Trust extras), loot estimate, expected losses, "Secret until Street Life · they may still hire" | ✅ | `fightViews.test.ts` (bar 3.5: 42% amber / 62% green; Village −14; near Village −6; hire text; loot without the rival's Trust); browser seed 1 month 4: "3 staff + 1.5 × 1 free = 4.5", 8 fighters 63%, "Trust −4 −2 next to a Village (= −6)", "loot about ¥4,680" (real loot ¥4,736) |
+| 4 | Street Life: a short fight moment on the target block and a result banner | ✅ | `fightViews.test.ts` (fights first, customers after); browser: ⚔ moment on E3 and E1, banners "Raid on E3: WON · loot ¥4,736 · Entertainment venue closed until month 7 · you lost 2, they lost 2" and "Rival raid on your Entertainment venue (E1): THEY WON …"; Skip works |
+| 5 | Month Report: a Fight card for both families + Suspicion/Trust why-lines | ✅ | browser month 4: Fight card, "Trust 47 → 41 · −6 raid", "Suspicion 0 → 20 · … +20 raid"; month 8: "+5 raided" |
+| 6 | Map tiles: "Closed · until month N"; "Ready · needs N" after lost staff; unguarded Village/Shops marked with a **Guard** button | ✅ | `fightViews.test.ts`; browser (E3 "Ready · needs 3 · Closed · until month 7"; the rival restaffed it only when it reopened). Guard: tests only (no Village was raided in the seed-1 game) |
+| 7 | Gang tab: lost-in-fights count and "1 free gang member = +1.5 Defense" · Police tab: fights this game and the next fight's Suspicion | ✅ | browser (Police: "Your fights this game: 0 · next fight +20 Suspicion" before the first raid); Gang tab by test run in auto-play |
+| 8 | `docs/screens.md` updated | ✅ | new "Stage 2: fights" section |
+
+**Also:** the Fight tab (replaces "Fight · S3") lists your order with Cancel and every fight this game; the plan area shows the order with Cancel (browser: Cancel refunded ¥1,600, the 8 hired gang members stayed, re-ordering cost ¥1,600); your raid target is marked "⚔ Raid ordered" on your map only; a closed business is left out of "Ready to open" and "Staff all" until it reopens. GDD §19 questions 11–15 were added to the playtest sheet in `docs/Stage1_DoD_report.md`.
 
 ## Quality
 | Item | Status |
 |---|---|
 | `npm test` and `npm run build` pass; all Stage 1 tests still pass | ✅ |
-| No rival cash shown anywhere (fight panels included) | S3 (unchanged so far: no new screens) |
+| No rival cash shown anywhere (fight panels included) | ✅ (the top bar shows "hidden"; the Fight panel's loot estimate leaves out the rival's Trust; the rival's order is never shown before Street Life, `fightViews.test.ts`) |
 
 ## Playtest (after S3)
 Not started.

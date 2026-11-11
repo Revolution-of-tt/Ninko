@@ -7,6 +7,7 @@ import './ui/styles/map.css';
 import './ui/styles/panel.css';
 import './ui/styles/screens.css';
 import './ui/styles/end.css';
+import './ui/styles/fights.css';
 
 const root = createRoot(document.getElementById('root')!);
 

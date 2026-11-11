@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { gameData } from '../data';
 import CoinFlip from './screens/CoinFlip';
 import EndScreen from './screens/EndScreen';
 import MonthReport from './screens/MonthReport';
@@ -16,7 +17,7 @@ export default function App() {
   const game = useGame();
   const { screen, state, beforeResults } = game;
   const plan = useMemo(
-    () => (beforeResults ? streetLifePlan(beforeResults, state, streetLifeSettings) : null),
+    () => (beforeResults ? streetLifePlan(beforeResults, state, streetLifeSettings, gameData) : null),
     [beforeResults, state],
   );
 

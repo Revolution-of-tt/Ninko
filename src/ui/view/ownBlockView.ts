@@ -6,6 +6,7 @@ import {
   convertAction,
   earningsEstimate,
   formatYen,
+  isClosed,
   needsStaff,
   previewMove,
   salePrice,
@@ -92,7 +93,8 @@ export interface ReadyToOpenView {
 const shortCost = (p: MovePreview) => (p.ok && p.cost > 0 ? `Staff ${formatYen(p.cost)}` : 'Staff');
 
 export function readyToOpen(state: GameState, data: GameData): ReadyToOpenView {
-  const waiting = state.town.blocks.filter((b) => b.owner === 'player' && needsStaff(b, state.month, data));
+  // A business closed by a raid is left out until it reopens (staffing it now costs salaries for nothing).
+  const waiting = state.town.blocks.filter((b) => b.owner === 'player' && needsStaff(b, state.month, data) && !isClosed(b, state.month));
   const items = waiting.map((b) => {
     const business = data.businesses.find((x) => x.id === b.business!.type)!;
     const preview = previewMove(state, 'player', staffAction(state, 'player', b.id, data, HIRE));

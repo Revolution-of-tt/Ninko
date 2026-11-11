@@ -3,6 +3,7 @@ import { gameData } from '../data';
 import { forecast, formatYen } from '../engine';
 import BlockPanel from './BlockPanel';
 import FeesTab from './tabs/FeesTab';
+import FightTab from './tabs/FightTab';
 import GangTab from './tabs/GangTab';
 import OverviewTab from './tabs/OverviewTab';
 import PoliceTab from './tabs/PoliceTab';
@@ -10,7 +11,7 @@ import PropertyTab from './tabs/PropertyTab';
 import type { GameApi } from './useGame';
 import { paydayWarning } from './view/paydayWarning';
 
-const TABS = ['Overview', 'Gang', 'Fees', 'Police', 'Property'] as const;
+const TABS = ['Overview', 'Gang', 'Fees', 'Police', 'Property', 'Fight'] as const;
 type Tab = (typeof TABS)[number];
 
 function Forecast({ game }: { game: GameApi }) {
@@ -62,9 +63,6 @@ export default function SidePanel({ game }: { game: GameApi }) {
             </button>
           );
         })}
-        <button role="tab" disabled title="The Fight screen comes in milestone S3">
-          Fight · S3
-        </button>
       </nav>
 
       <div className="tab-scroll">
@@ -74,11 +72,12 @@ export default function SidePanel({ game }: { game: GameApi }) {
           </p>
         )}
         {blockOpen && <BlockPanel game={game} blockId={game.selected!} />}
-        {!blockOpen && tab === 'Overview' && <OverviewTab state={state} />}
+        {!blockOpen && tab === 'Overview' && <OverviewTab state={state} onCancelRaid={game.cancelRaid} />}
         {!blockOpen && tab === 'Gang' && <GangTab state={state} onRecruit={game.recruit} onDismiss={game.dismiss} />}
         {!blockOpen && tab === 'Fees' && <FeesTab state={state} onSetFee={game.setFee} />}
         {!blockOpen && tab === 'Police' && <PoliceTab state={state} onBribe={game.bribe} />}
         {!blockOpen && tab === 'Property' && <PropertyTab state={state} />}
+        {!blockOpen && tab === 'Fight' && <FightTab state={state} onCancel={game.cancelRaid} />}
       </div>
 
       <div className="panel-bottom">

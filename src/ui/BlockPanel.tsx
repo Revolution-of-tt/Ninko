@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { gameData, type BusinessId } from '../data';
+import FightPanel from './FightPanel';
 import { blockPanelView, buildPreview } from './view/blockPanelView';
 import { convertPreview } from './view/ownBlockView';
 import type { GameApi } from './useGame';
@@ -9,10 +10,14 @@ export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: 
   const v = blockPanelView(state, blockId, gameData);
   const [choice, setChoice] = useState<BusinessId | null>(null);
   const [convertTo, setConvertTo] = useState<BusinessId | null>(null);
+  const [raiding, setRaiding] = useState(false);
   useEffect(() => {
     setChoice(null);
     setConvertTo(null);
+    setRaiding(false);
   }, [blockId]);
+
+  if (raiding && v.raid?.ok) return <FightPanel game={game} blockId={blockId} onClose={() => setRaiding(false)} />;
 
   const confirm = choice ? buildPreview(state, blockId, choice, gameData) : null;
   const canBuild = v.mode === 'buyBuild' || v.mode === 'build';
@@ -143,6 +148,26 @@ export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: 
               {!convertConfirm.preview.ok && <p className="muted small">{convertConfirm.preview.error}</p>}
             </>
           )}
+        </section>
+      )}
+
+      {v.raid && (
+        <section>
+          <h3>Fight</h3>
+          <button className="wide primary" disabled={!v.raid.ok || state.over} onClick={() => setRaiding(true)}>
+            Raid…
+          </button>
+          {v.raid.reason && <p className="muted small">{v.raid.reason}</p>}
+        </section>
+      )}
+
+      {v.guard && (
+        <section>
+          <h3>Guard</h3>
+          <button className="wide primary" disabled={!v.guard.preview.ok || state.over} onClick={() => game.guard(blockId)}>
+            {v.guard.label}
+          </button>
+          <p className="muted small">{v.guard.preview.ok ? v.guard.note : v.guard.preview.error}</p>
         </section>
       )}
 

@@ -96,6 +96,14 @@ No game numbers were changed. Problems 1, 2 and 4 are solved. Problem 3 is still
 - **(e) The second half.** Does the second half stay interesting once the town is full?
 - **(f) Village and Shops.** Do players notice the Village and Shops effects?
 
+**Stage 2 fights (GDD v3.0 §19, questions 11–15).** Write down every fight (month, who raided what, won/lost) and the first-game time (target **45 minutes or less** with fights):
+- **(g) Q11 · Big moments or noise?** Are fights big moments, or noise? About 3 a game: too many, too few?
+- **(h) Q12 · One free gang member.** Does a first-time player understand that one free gang member protects them? Is being raided twice a game harsh?
+- **(i) Q13 · Rising Suspicion.** Is rising Suspicion clear before confirming ("Suspicion +30 (your 2nd fight)")? Do players bribe to keep fighting?
+- **(j) Q14 · Villages.** Does anyone raid a Village, and does the Trust hit feel fair?
+- **(k) Q15 · A fair rival?** Does the rival feel fair in fights (it strikes back, it raids only when you're weak)? Could the player explain why they won or lost each fight?
+- Also note (designer, after S2): does anyone keep raiding the rival's Villages, and does a nearly broke rival go bankrupt from it? (Possible fixes kept for later: no rival dismissing before month 3, or keeping enough free gang members to staff a business opening next month.)
+
 **Ask afterwards:**
 1. What were you trying to do? What was your plan?
 2. Was anything confusing? What would you rename?

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { gameData } from '../../data';
-import { formatYen, freeGangMembers, workingGangMembers, type GameState } from '../../engine';
+import { formatYen, freeGangMembers, lostInFightsThisGame, workingGangMembers, type GameState } from '../../engine';
 import { tileView } from '../view/tileView';
 import { gangSummary } from '../view/words';
 
@@ -36,6 +36,16 @@ export default function GangTab({ state, onRecruit, onDismiss }: Props) {
       </ul>
 
       {gameData.staffing.onOpening && <p className="muted">Hired when a business opens, not while it's being built.</p>}
+
+      {gameData.fights.enabled && (
+        <>
+          <h3>Fights</h3>
+          <p>
+            Lost in fights: <strong>{lostInFightsThisGame(state, 'player')}</strong>
+          </p>
+          <p className="hint">1 free gang member = +{gameData.fights.response} Defense on every block.</p>
+        </>
+      )}
 
       <h3>Recruit</h3>
       <div className="stepper">

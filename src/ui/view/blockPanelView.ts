@@ -9,9 +9,11 @@ import {
   buyBlockAction,
   earningsEstimate,
   formatYen,
+  isClosed,
   isOpen,
   needsStaff,
   previewMove,
+  reguardAction,
   sharesSide,
   blockDistance,
   type Block,
@@ -19,6 +21,7 @@ import {
   type MovePreview,
 } from '../../engine';
 import { businessFacts, convertRows, moveLabel, sellOption, staffOption, type ConvertRow, type SellOption, type StaffOption } from './ownBlockView';
+import { raidOption } from './fightPanelView';
 import { tileView } from './tileView';
 import { blockEffectText, businessName, gangMembersText, guardsText, multiplierText } from './words';
 
@@ -45,6 +48,10 @@ export interface BlockPanelView {
   sell: SellOption | null;
   staff: StaffOption | null;
   convert: ConvertRow[];
+  /** Stage 2: on a rival block, Raid… or the reason it can't be raided now. */
+  raid: { ok: boolean; reason: string | null } | null;
+  /** Stage 2: your unguarded Village/Shops block: put a guard back. */
+  guard: { preview: MovePreview; label: string; note: string } | null;
 }
 
 function guardsFor(block: Block, data: GameData): number {
@@ -104,19 +111,40 @@ function infoLines(block: Block, state: GameState, data: GameData): string[] {
     const b = data.businesses.find((x) => x.id === block.business!.type)!;
     lines.push(`Business: ${b.name}`, gangMembersText(b.gangMembers));
     if (needsStaff(block, state.month, data)) lines.push('Ready to open: waiting for staff');
-    else if (!isOpen(block, state.month, data)) lines.push(tileView(block, state, data).subline);
+    else if (!isOpen(block, state.month, data) && !isClosed(block, state.month)) lines.push(tileView(block, state, data).subline);
   } else if (block.owner) {
-    lines.push(`Guards: ${guardsText(guardsFor(block, data))}`);
+    lines.push(block.unguarded ? 'Guards: none · its guard was lost in a fight, it earns nothing' : `Guards: ${guardsText(guardsFor(block, data))}`);
   }
+  const closed = tileView(block, state, data).closed;
+  if (closed) lines.push(`${closed} · no income, Suspicion or Trust until then`);
   if (!zone?.canTake && zone?.role) lines.push(zone.role);
   return lines;
+}
+
+function guardOption(state: GameState, block: Block, data: GameData): BlockPanelView['guard'] {
+  if (block.owner !== 'player' || !block.unguarded) return null;
+  const preview = previewMove(state, 'player', reguardAction(state, 'player', block.id, data, HIRE));
+  const earns = formatYen(earningsEstimate(state, 'player', block, data));
+  const guards = guardsFor(block, data);
+  const label = preview.ok && preview.cost === 0 ? `Guard · uses ${gangMembersText(guards).replace('gang member', 'free gang member')}` : moveLabel('Guard', preview);
+  return { preview, label, note: `Its ${block.zone === 'R' ? 'fee' : 'rent'} (about ${earns}) pays at once.` };
 }
 
 export function blockPanelView(state: GameState, blockId: string, data: GameData): BlockPanelView {
   const block = state.town.blocks.find((b) => b.id === blockId)!;
   const zone = data.town.zones.find((z) => z.code === block.zone);
   const zoneName = block.zone === 'HQ' ? 'Headquarters' : (zone?.name ?? block.zone);
-  const base = { title: `${block.id} · ${zoneName}`, badges: badges(block, state, data), businesses: [] as BusinessRow[], info: [] as string[], sell: null, staff: null, convert: [] as ConvertRow[] };
+  const base = {
+    title: `${block.id} · ${zoneName}`,
+    badges: badges(block, state, data),
+    businesses: [] as BusinessRow[],
+    info: [] as string[],
+    sell: null,
+    staff: null,
+    convert: [] as ConvertRow[],
+    raid: raidOption(state, blockId, data),
+    guard: guardOption(state, block, data),
+  };
 
   if (block.owner === null && zone?.canTake) {
     const preview = previewMove(state, 'player', buyBlockAction(state, 'player', blockId, data, HIRE));

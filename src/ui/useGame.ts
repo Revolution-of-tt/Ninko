@@ -10,11 +10,14 @@ import {
   buildAction,
   buyAndBuildAction,
   buyBlockAction,
+  cancelFightOrder,
   convertAction,
   dismissAction,
   endMonthSteps,
   newGame,
+  orderFight,
   recruitAction,
+  reguardAction,
   sellAction,
   setFeeLevelAction,
   staffAction,
@@ -56,6 +59,10 @@ export interface GameApi {
   staff: (blockId: string) => void;
   staffAll: () => void;
   convert: (blockId: string, type: BusinessId) => void;
+  /** Stage 2: order a secret raid (hiring missing fighters), cancel it, put a guard back. */
+  orderRaid: (blockId: string, fighters: number) => boolean;
+  cancelRaid: () => void;
+  guard: (blockId: string) => void;
   endMonth: () => void;
   finishStreetLife: () => void;
   nextMonth: () => void;
@@ -112,6 +119,13 @@ export function useGame(): GameApi {
     staff: (id) => apply((s) => staffAction(s, 'player', id, gameData, HIRE)),
     staffAll: () => apply((s) => staffAllAction(s, 'player', gameData, HIRE)),
     convert: (id, type) => apply((s) => convertAction(s, 'player', id, type, gameData, HIRE)),
+    orderRaid: (id, fighters) => {
+      const result = orderFight(state, 'player', id, fighters, gameData, HIRE);
+      apply(() => result);
+      return result.ok;
+    },
+    cancelRaid: () => apply((s) => cancelFightOrder(s, 'player')),
+    guard: (id) => apply((s) => reguardAction(s, 'player', id, gameData, HIRE)),
     endMonth: () => {
       // The animation only reads these; the game state is final as soon as End month is pressed.
       const steps = endMonthSteps(state, gameData);

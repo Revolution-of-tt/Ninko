@@ -2,7 +2,7 @@
 export type { CancelReason, FightOrder, FightRecord } from './fightTypes';
 export { fightErrors } from './fightErrors';
 export {
-  defenseOf, fightTrustCost, fightsStarted, freeOf, isNearVillage, isValidTarget, nextFightSuspicion,
+  defenseOf, fightLosses, fightTrustCost, lootEstimate, lostInFightsThisGame, fightsStarted, freeOf, isNearVillage, isValidTarget, nextFightSuspicion,
   otherFamily, roundHalfUp, targetGuards, targetLine, whyNotTarget, winChance, type DefenseParts,
 } from './targets';
 export { cancelFightOrder, orderFight, ordersOf, whyNoFightThisMonth, type FightOrderOptions } from './orderFight';

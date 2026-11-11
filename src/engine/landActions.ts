@@ -4,7 +4,7 @@
 import type { BusinessId, GameData } from '../data';
 import { fail, settle, type ActionResult, type HireOption } from './actions';
 import { actionErrors as err } from './actionErrors';
-import { businessData, isReady, needsStaff } from './blockRules';
+import { businessData, isClosed, isReady, needsStaff } from './blockRules';
 import * as orders from './orders';
 import type { GameState } from './state';
 import type { Owner } from './town';
@@ -63,7 +63,8 @@ export function staffAction(
 export function staffAllAction(state: GameState, owner: Owner, data: GameData, opts: HireOption = {}): ActionResult {
   let s = state;
   for (const b of state.town.blocks) {
-    if (b.owner !== owner || !needsStaff(b, state.month, data)) continue;
+    // A business closed by a raid is left for when it reopens (S3; the Block panel can still staff it).
+    if (b.owner !== owner || !needsStaff(b, state.month, data) || isClosed(b, state.month)) continue;
     const r = staffAction(s, owner, b.id, data, opts);
     if (!r.ok) return r;
     s = r.state;

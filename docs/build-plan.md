@@ -131,5 +131,7 @@ Month order (this is how the sheet calculates; match it):
 **Goal:** play fights in the browser (GDD §23 "v3.0 additions").
 **You'll see:** Raid… on rival blocks, the Fight panel with "Win chance now", a fight moment and result banner in Street Life, a Fight card in the Month Report, "Closed · until month N" badges, the rival's free gang members in the rival panel.
 **Check:** a full game in the browser with at least one fight each way; `npm test` + `npm run build`.
+**Result (Nov 10):** fight screens built (`FightPanel.tsx`, `tabs/FightTab.tsx`, `tabs/OrderLine.tsx`, `view/fightPanelView.ts`, `view/fightTextView.ts`, `styles/fights.css`, plus tiles, top bar, Block panel, Street Life, Month Report, Gang and Police tabs). 421 tests pass, build passes, auto-play also runs every fight view (0 problems). Full browser game with **seed 1**: you won a raid in month 4; the rival raided you in months 8 and 11 (won) and 16 (held). `docs/screens.md` has a "Stage 2: fights" section; GDD §19 Q11–15 are on the playtest sheet.
+**Decided while building:** the loot estimate leaves out the rival's Trust effect; expected losses say "(if nothing changes)"; "+N this month" for any rise in the rival's free gang members; a closed business is left out of "Ready to open" and "Staff all" until it reopens; the fighter slider goes up to your free gang members + 10.
 
 **After S3:** playtest with 3 people (first-time player ≤ 45 min, at least one fight each, GDD §19 Q11–15), then decide on Takeover, event cards, adjacency and upgrade cards.

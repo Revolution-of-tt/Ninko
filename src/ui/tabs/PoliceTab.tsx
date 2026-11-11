@@ -1,5 +1,5 @@
 import { gameData } from '../../data';
-import { bribeCost, formatYen, type GameState } from '../../engine';
+import { bribeCost, fightsStarted, formatYen, nextFightSuspicion, type GameState } from '../../engine';
 import { businessName, signed } from '../view/words';
 
 interface Props {
@@ -24,6 +24,13 @@ export default function PoliceTab({ state, onBribe }: Props) {
       <p className="muted">
         At {raidAt}: police raid. You lose your most suspicious open business, and Suspicion drops to {afterRaid}.
       </p>
+
+      {gameData.fights.enabled && (
+        <p>
+          Your fights this game: <strong>{fightsStarted(state, 'player')}</strong> · next fight +
+          {nextFightSuspicion(state, 'player', gameData)} Suspicion
+        </p>
+      )}
 
       <h3>Bribe the police</h3>
       <button className="primary wide" disabled={state.over || bribedThisMonth} onClick={onBribe}>

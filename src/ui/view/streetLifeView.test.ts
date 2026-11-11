@@ -21,7 +21,7 @@ describe('Street Life plan', () => {
 
   it('every open business gets its dots and a floating number; Shops get 3–5 dots and no number', () => {
     const { beforeResults, after } = endMonthSteps(midGame(4), data);
-    const plan = streetLifePlan(beforeResults, after, settings);
+    const plan = streetLifePlan(beforeResults, after, settings, data);
     for (const owner of ['player', 'rival'] as const) {
       for (const inc of after.lastReports![owner].income.businesses) {
         expect(plan.dots.filter((d) => d.target === inc.blockId)).toHaveLength(dotsFor(inc.amount, settings));
@@ -39,7 +39,7 @@ describe('Street Life plan', () => {
 
   it('each kind of customer comes from its own source block', () => {
     const { beforeResults, after } = endMonthSteps(midGame(5), data);
-    const plan = streetLifePlan(beforeResults, after, settings);
+    const plan = streetLifePlan(beforeResults, after, settings, data);
     expect(plan.dots.length).toBeGreaterThan(0);
     for (const d of plan.dots) {
       const src = beforeResults.town.blocks.find((b) => b.id === d.source)!;
@@ -49,7 +49,7 @@ describe('Street Life plan', () => {
 
   it('dots walk only along streets: out of the source’s side, along road lines, into the destination’s side', () => {
     const { beforeResults, after } = endMonthSteps(midGame(8), data);
-    const plan = streetLifePlan(beforeResults, after, settings);
+    const plan = streetLifePlan(beforeResults, after, settings, data);
     const block = (id: string) => beforeResults.town.blocks.find((b) => b.id === id)!;
     const inside = (p: { x: number; y: number }, id: string) => {
       const b = block(id);
@@ -91,8 +91,8 @@ describe('Street Life plan', () => {
 
   it('is the same every time for the same month, and lasts about 5–10 seconds', () => {
     const { beforeResults, after } = endMonthSteps(midGame(4), data); // a busy month 5 (with fights some games are quieter)
-    const a = streetLifePlan(beforeResults, after, settings);
-    expect(streetLifePlan(beforeResults, after, settings)).toEqual(a);
+    const a = streetLifePlan(beforeResults, after, settings, data);
+    expect(streetLifePlan(beforeResults, after, settings, data)).toEqual(a);
     expect(a.duration).toBeGreaterThan(4);
     expect(a.duration).toBeLessThanOrEqual(10);
   });
