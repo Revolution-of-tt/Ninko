@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { gameData as data, type GameData } from '../data';
+import type { GameData } from '../data';
 import { rivalTurn } from './rival';
 import { createGame, type FamilyState, type GameState } from './state';
-import { editBlock, normalTestTown } from './testSupport';
+import { editBlock, normalTestTown, stage1Data as data } from './testSupport';
+
+// Stage 1 rival rules, so fights are off here; its fight behaviour is in fights/rivalFights.test.ts.
 
 // Test town: rival owns H5 HQ, A5, B5 (4 working of 6, 2 free). Mid fees, normal demand.
 function game(): GameState {

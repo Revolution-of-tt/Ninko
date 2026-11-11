@@ -1,5 +1,6 @@
 // Auto-play: 100 full games with random moves (legal and illegal, incl. Sell, Convert, Staff, Fight, Guard) under
-// the real rules (coin flip, rival, land boom, random demand). Stage 2: both families also order random legal fights. Checks for crashes, impossible states,
+// the real rules (coin flip, rival, land boom, random demand). Stage 2: the rival fights by its own rules (GDD §10)
+// and the random player also orders fights (random legal ones and random illegal tries). Checks for crashes, impossible states,
 // broken numbers, and that every screen's text helper copes with every state.
 
 import { describe, expect, it } from 'vitest';
@@ -50,6 +51,7 @@ interface Tally {
   endings: Map<string, number>;
   raids: number;
   fights: number;
+  rivalFights: number;
   fightsWon: number;
   fightsCancelled: number;
   playerNW: number[];
@@ -170,16 +172,12 @@ function playGame(seed: number, t: Tally) {
       for (const p of [...checkInvariants(s, data, 'planning'), ...brokenNumbers(s)]) say(p);
     }
 
-    // The rival orders a random legal fight about half the months (its own fight rules come in S2).
-    if (rng.next() < 0.5) {
-      const r = randomFightOrder(s, 'rival', data, rng);
-      if (r?.ok) s = r.state;
-    }
     const logged = s.fightLog.length;
     const steps = endMonthSteps(s, data);
     for (const p of checkInvariants(steps.planned, data, 'planning')) say(`after the rival's turn: ${p}`);
     for (const f of steps.beforeResults.fightLog.slice(logged)) {
       if (f.cancelled) t.fightsCancelled++;
+      else if (f.attacker === 'rival') t.rivalFights++;
       else t.fights++;
       if (f.won) t.fightsWon++;
     }
@@ -208,7 +206,7 @@ function playGame(seed: number, t: Tally) {
 }
 
 describe(`auto-play: ${GAMES} games with random moves`, () => {
-  const t: Tally = { problems: [], movesTried: 0, movesDone: 0, refusals: new Map(), endings: new Map(), raids: 0, fights: 0, fightsWon: 0, fightsCancelled: 0, playerNW: [], rivalNW: [], paydayBelowZero: 0 };
+  const t: Tally = { problems: [], movesTried: 0, movesDone: 0, refusals: new Map(), endings: new Map(), raids: 0, fights: 0, rivalFights: 0, fightsWon: 0, fightsCancelled: 0, playerNW: [], rivalNW: [], paydayBelowZero: 0 };
   for (let seed = 1; seed <= GAMES; seed++) playGame(seed, t);
   const avg = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) / xs.length);
 
@@ -221,7 +219,7 @@ describe(`auto-play: ${GAMES} games with random moves`, () => {
         `Endings: ${[...t.endings].map(([k, n]) => `${k} ${n}`).join(' · ')}`,
         `Avg Net Worth: random player ¥${avg(t.playerNW).toLocaleString('en-US')} · rival ¥${avg(t.rivalNW).toLocaleString('en-US')}`,
         `Police raids on the random player: ${t.raids}`,
-        `Fights: ${t.fights} (${t.fightsWon} won) · cancelled: ${t.fightsCancelled}`,
+        `Fights: player ${t.fights} · rival ${t.rivalFights} (${t.fightsWon} won in all) · cancelled: ${t.fightsCancelled}`,
         `Paydays that left the player below ¥0: ${t.paydayBelowZero}`,
         `Problems found: ${t.problems.length}`,
       ].join('\n'),

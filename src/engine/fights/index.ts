@@ -9,3 +9,5 @@ export { cancelFightOrder, orderFight, ordersOf, whyNoFightThisMonth, type Fight
 export { recordFreeHistory, resolveFights } from './resolveFights';
 export { reguardAction } from './reguard';
 export { randomFightOrder } from './fightBots';
+export { attackersFor, bestRaid, decideRaid, fightStepAfter, fightStepBefore, hitLastMonth, reguardAll, warChest, type RaidPlan } from './rivalFights';
+export { gapSwing, normalLine, shopsBonusLine } from './swing';

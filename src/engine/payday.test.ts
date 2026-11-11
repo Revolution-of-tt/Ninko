@@ -16,7 +16,7 @@ import { startPayday } from './payday';
 import { resolveMonth } from './resolveMonth';
 import { rivalTurn } from './rival';
 import { createGame, type FamilyState, type GameState } from './state';
-import { editBlock, normalTestTown } from './testSupport';
+import { editBlock, normalTestTown, stage1Data } from './testSupport';
 import { endMonth, newGame } from './turnFlow';
 
 // Test town: player has HQ + 2 Village blocks (4 working of 6). Mid fees, Trust 50:
@@ -192,9 +192,9 @@ describe('Dismiss', () => {
     expect(you(s).cash).toBe(12200 - 300); // the ¥100 salary came back, the ¥300 didn't
   });
 
-  it('the rival never dismisses', () => {
-    let s = newGame({ seed: 11, data });
-    while (!s.over) s = endMonth(s, data);
+  it('with fights off (Stage 1) the rival never dismisses', () => {
+    let s = newGame({ seed: 11, data: stage1Data });
+    while (!s.over) s = endMonth(s, stage1Data);
     expect(s.history.rival.flatMap((r) => r.log).some((e) => e.kind === 'dismiss')).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 // Helpers for engine tests only (not used by the game).
 
-import type { GameData, ZoneCode } from '../data';
+import { gameData, type GameData, type ZoneCode } from '../data';
 import { makeTown, type Owner, type Town } from './town';
 import type { GameState } from './state';
 
@@ -41,3 +41,6 @@ export function editBlock(state: GameState, id: string, change: Partial<GameStat
 }
 
 export type { GameData };
+
+/** The data file with fights switched off: exactly the Stage 1 game (for tests of Stage 1 rival rules). */
+export const stage1Data: GameData = { ...gameData, fights: { ...gameData.fights, enabled: false } };

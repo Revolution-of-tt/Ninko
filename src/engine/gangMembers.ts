@@ -25,8 +25,14 @@ export function freeGangMembers(town: Town, owner: Owner, total: number, data: G
   return total - workingGangMembers(town, owner, data);
 }
 
-/** Free gang members that other moves may use: free minus this month's ordered fighters. */
+/** Free gang members held back this month: ordered fighters, or a rule-based family's war chest if bigger. */
+export function heldBack(state: GameState, owner: Owner): number {
+  const t = state.families[owner].thisMonth;
+  return Math.max(t.fightReserved, t.chestReserved);
+}
+
+/** Free gang members that other moves may use: free minus those held back for fights. */
 export function availableGangMembers(state: GameState, owner: Owner, data: GameData): number {
   const f = state.families[owner];
-  return freeGangMembers(state.town, owner, f.gangMembers, data) - f.thisMonth.fightReserved;
+  return freeGangMembers(state.town, owner, f.gangMembers, data) - heldBack(state, owner);
 }

@@ -2,14 +2,14 @@
 
 import type { GameData } from '../../data';
 import { isClosed } from '../blockRules';
-import { workingGangMembers } from '../gangMembers';
+import { heldBack, workingGangMembers } from '../gangMembers';
 import { monthIncome } from '../income';
 import type { GameState } from '../state';
 import type { Owner } from '../town';
 
 const FAMILIES: Owner[] = ['player', 'rival'];
 
-export function fightProblems(state: GameState, data: GameData, phase: 'planning' | 'resolved'): string[] {
+export function fightProblems(state: GameState, data: GameData): string[] {
   const problems: string[] = [];
   const say = (text: string) => problems.push(`month ${state.month} · fights: ${text}`);
   const f = data.fights;
@@ -19,8 +19,8 @@ export function fightProblems(state: GameState, data: GameData, phase: 'planning
     const mine = state.fightOrders.filter((o) => o.attacker === owner);
     const reserved = fam.thisMonth.fightReserved;
     // Reserved fighters are never used by other moves: working + reserved fit in the total.
-    if (workingGangMembers(state.town, owner, data) + reserved > fam.gangMembers) {
-      say(`${owner} uses reserved fighters (${reserved} reserved, ${fam.gangMembers} in total)`);
+    if (workingGangMembers(state.town, owner, data) + heldBack(state, owner) > fam.gangMembers) {
+      say(`${owner} uses reserved fighters (${heldBack(state, owner)} held back, ${fam.gangMembers} in total)`);
     }
     if (reserved !== mine.reduce((sum, o) => sum + o.fighters, 0)) say(`${owner} reserved ${reserved} but ordered ${mine.length} fights`);
     if (mine.length > f.maxPerMonth) say(`${owner} ordered ${mine.length} fights this month`);
@@ -39,7 +39,8 @@ export function fightProblems(state: GameState, data: GameData, phase: 'planning
     if (inc.villageBlocks !== owned('R') - sleeping('R')) say(`${owner} earns from a closed or unguarded Village`);
     if (inc.shopBlocks !== owned('SHO') - sleeping('SHO')) say(`${owner} earns from a closed or unguarded Shops block`);
   }
-  if (phase === 'resolved' && state.fightOrders.length > 0) say('orders left over after the month');
+  // Orders always belong to this month (a rival moving first may already have ordered for the new month).
+  if (state.fightOrders.some((o) => o.month !== state.month)) say('orders left over from an earlier month');
 
   for (const b of state.town.blocks) {
     const town = b.zone === 'R' || b.zone === 'SHO';

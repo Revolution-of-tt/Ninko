@@ -20,9 +20,16 @@ function play(seed: number, data: GameData): GameState {
 }
 
 describe('fights off = Stage 1', () => {
-  it('30 full games (coin flip, rival, random demand): identical with fights off and with no fights ordered', () => {
+  // Fights on, but a rival that never raids (never "weak"), keeps no war chest and never dismisses:
+  // the fight hooks in the turn (guards back, staff first, fight step) must then change nothing.
+  const quietRival: GameData = {
+    ...gameData,
+    fights: { ...gameData.fights, rival: { ...gameData.fights.rival, weakAt: -1, matchMax: 0, baseChest: 0, dismissAbove: false } },
+  };
+
+  it('30 full games (coin flip, rival, random demand): identical with fights off and with fights on but nobody fighting', () => {
     for (let seed = 1; seed <= 30; seed++) {
-      const a = play(seed, gameData);
+      const a = play(seed, quietRival);
       const b = play(seed, off);
       expect(JSON.stringify(b)).toBe(JSON.stringify(a));
       expect(a.fightLog).toEqual([]);

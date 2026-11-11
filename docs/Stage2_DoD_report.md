@@ -1,7 +1,9 @@
-# Ninkyō Stage 2 — Definition of Done report (S1)
-*Nov 10, 2026 · data v13 · GDD v3.0 · checked against docs/Stage2_Definition_of_Done.md (v1) · started in S1, continued in S2 and S3*
+# Ninkyō Stage 2 — Definition of Done report (S2)
+*Nov 10, 2026 · data v13 · GDD v3.0 · checked against docs/Stage2_Definition_of_Done.md (v1) · S1 and S2 done; S3 next*
 
 ## Summary
+**S2 (rival fights + balance): both Rival boxes pass; every balance line equals the design sims.** See "Rival (milestone S2)" below.
+
 **S1 (fight engine): all 12 Rules boxes pass**, one of them only on the engine side (the Fight panel that shows the win chance comes in S3). The Rival boxes are for S2 and the Screens boxes for S3. Stage 1 still passes in full: every Stage 1 test passes, the scripted plans match the sheet with fights on and off, and `npm run balance` gives the Stage 1 numbers.
 
 | Check | Result |
@@ -35,7 +37,33 @@
 **Rules confirmed by the designer during S1 (Nov 10):** an unguarded Village/Shops block works like a closed one (no fee/rent, no −1 Suspicion, no +5%, no fee Trust) until guarded again · cancelling refunds only the ¥ per fighter · in the raid month the target is still open (its Suspicion counts and that month's police raid can still take it).
 
 ## Rival (milestone S2)
-Not started. The engine records what S2 needs (free gang members per month, the fight log).
+| # | Item | Status | How it was checked |
+|---|---|---|---|
+| 1 | The rival follows `fights.rival`: strike back (≥ 50%), raid when you have ≤ 1 free (≥ 60%, worth ≥ ¥8,000, gain ≥ 1.5× cost), war chest = your lowest free count over the last 2 months (max 5, min 1 from month 3), dismisses above it, never raids Villages/Shops, Trust floor 40, Suspicion limit 70 | ✅ | `fights/rivalFights.test.ts` (no raid when you have 2 free; raids your den with 0 or 1 free; skips a bar worth < ¥8,000; never raids Village/Shops; strikes back the month after you hit it, not after a cancelled fight; Trust floor; Suspicion + 10 × fights started; reserve after prep and hires; hires shown as a recruit) and `fights/warChest.test.ts` (chest size; hires up to it within its reserve and holds it back from its economy moves; dismisses above it; "hire 5, rival matches, dismiss": it holds 5 for at most 2 months and is back to 1 the month after you dismiss; guards back; restaffs only once a closed business reopens; same fight step moving first or second) |
+| 2 | The rival's order is never shown before Street Life; its free gang members are always visible | ✅ engine · S3 screen | the order is kept in `fightOrders`, never in the month log (only its hires show, as "Recruited"); the rival panel's free count is an S3 screen item |
+| — | `npm run balance` with fights on (varied habits, 2,000 games) | ✅ | see the table below |
+
+**`npm run balance` (S2, fights on, both families use the rival rules incl. fights):**
+
+| Check | Pass | Game engine | Design sims |
+|---|---|---|---|
+| First mover wins | 47–53% | **50.5%** ✅ | 50.5% |
+| Fights per game | 2.5–3.5 | **2.96** ✅ (88% of games have one) | 2.96 |
+| Police raids per family | ≤ 0.6 | **0.39** ✅ | 0.39 |
+| Bankruptcies | ≤ 1% | **0.0%** ✅ | 0% |
+| Share of fights in months 13–18 | info | 34% | 34% |
+| Raid targets | info | entertainment venues 81%, gambling dens 19%, bars < 1% | mostly venues and dens |
+| Town 90% owned | info | month 13.5 | ~13.5 |
+| Empty spaces 90% owned | info | month 11.8 | — |
+| Identical bots, first mover | info | 28.2% | — |
+
+Also: 0 rule problems in 4,000 balance games; auto-play 100 games (rival fighting by its rules, random player fights) 0 rule problems; all tests pass.
+
+**Rules confirmed by the designer during S2 (Nov 10):** Suspicion limit = current Suspicion + 10 × fights it started > 70 → no raid · the rival restaffs a business that lost staff only when it reopens · any raid plan must leave 2 months of salaries after prep and hires.
+
+**Found while building (for the designer, nothing changed):**
+- *Before month 3 the war chest is 0,* so the rival dismisses its 2 starting free gang members in month 1 (same as the design sims). If it also built an entertainment venue in month 1, it must then hire all 3 staff (¥1,200) in month 3 instead of 1.
+- *Auto-play:* the rival went **bankrupt in 3 of 100 games** against the random player. In all 3 the rival was nearly broke with an unstaffed venue (above) and the random player raided its Villages (guard lost → ¥400 to put back, fee lost). Mirror games: 0 bankruptcies in 2,000. A human could try this on purpose (each Village raid costs them 14 Trust). Levers if playtests show it: no dismissing before `fights.firstMonth`, or keep enough free gang members to staff a business opening next month.
 
 ## Screens (milestone S3)
 Not started. Only the disabled "Fight · S3" tab.

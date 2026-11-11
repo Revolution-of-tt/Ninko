@@ -10,7 +10,7 @@
 
 import type { BusinessId, FeeLevelId, GameData } from '../data';
 import { actionErrors as err } from './actionErrors';
-import { availableGangMembers, workingGangMembers } from './gangMembers';
+import { availableGangMembers, heldBack, workingGangMembers } from './gangMembers';
 import * as orders from './orders';
 import type { GameState } from './state';
 import type { Owner } from './town';
@@ -33,7 +33,7 @@ export function settle(before: GameState, tried: GameState, owner: Owner, data: 
   let after = tried;
   const total = after.families[owner].gangMembers;
   // Fighters ordered this month stay free but can't be used by other moves (GDD §11.1).
-  const reserved = after.families[owner].thisMonth.fightReserved;
+  const reserved = heldBack(after, owner);
   const short = workingGangMembers(after.town, owner, data) + reserved - total;
   if (short > 0) {
     if (!hire) {

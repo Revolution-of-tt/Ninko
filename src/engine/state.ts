@@ -31,6 +31,8 @@ export interface ThisMonth {
   log: LogEntry[];
   /** Free gang members ordered to fight this month: other moves can't use them (Stage 2). */
   fightReserved: number;
+  /** Rule-based families: free gang members held back as a war chest (Stage 2, GDD §10). Other moves can't use them. */
+  chestReserved: number;
   /** Gang members lost in fights this month: their salary for this month stays paid. */
   lostInFights: number;
   /** Fight Suspicion added at month end (attacker and defender). */
@@ -107,7 +109,7 @@ export interface Habits {
 
 export function emptyThisMonth(): ThisMonth {
   return { landBought: 0, trustOnBuild: 0, bribes: 0, spent: 0, boughtBlocks: [], builtBlocks: [], soldBlocks: [], recruited: 0, keptIncome: 0, log: [],
-    fightReserved: 0, lostInFights: 0, fightSuspicion: 0, fightTrust: 0 };
+    fightReserved: 0, chestReserved: 0, lostInFights: 0, fightSuspicion: 0, fightTrust: 0 };
 }
 
 function startFamily(town: Town, owner: Owner, cash: number, data: GameData): FamilyState {

@@ -3,7 +3,8 @@
 // It staffs every ready business first (free), then re-reads the rule list from the top after
 // every action and keeps going while a rule applies and it can afford it, up to
 // rival.maxActionsPerMonth actions (99 = no limit). Actions = buy, build, convert, bribe.
-// Hiring and fee changes are free. It never sells and never dismisses.
+// Hiring and fee changes are free. It never sells. With fights on (Stage 2) it also fights, keeps a
+// war chest and dismisses free gang members above it (fights/rivalFights.ts).
 // Every move goes through the same checked actions as the player, so it can't break a rule.
 // No randomness: ties go to the first block in grid order.
 //
@@ -12,7 +13,8 @@
 
 import type { Business, GameData } from '../data';
 import { bribeAction, buildAction, buyBlockAction, setFeeLevelAction } from './actions';
-import { isReady, needsStaff } from './blockRules';
+import { isClosed, isReady, needsStaff } from './blockRules';
+import { fightStepAfter, fightStepBefore, reguardAll } from './fights/rivalFights';
 import { convertAction, staffAction } from './landActions';
 import type { GameState, Habits } from './state';
 import type { Block, Owner } from './town';
@@ -43,7 +45,8 @@ function keepsReserve(after: GameState, who: Owner, data: GameData): boolean {
 function tryStaff(state: GameState, who: Owner, data: GameData): GameState | null {
   if (!data.rival.v10.staffFirst) return null;
   for (const b of state.town.blocks) {
-    if (b.owner !== who || !needsStaff(b, state.month, data)) continue;
+    // A business closed by a raid is restaffed when it reopens (Stage 2).
+    if (b.owner !== who || !needsStaff(b, state.month, data) || isClosed(b, state.month)) continue;
     const r = staffAction(state, who, b.id, data, { hireMissing: true });
     if (r.ok) return r.state;
   }
@@ -160,6 +163,13 @@ function nextStep(
 export function ruleBasedTurn(state: GameState, who: Owner, data: GameData): GameState {
   if (state.over || state.families[who].lost) return state;
   let s = state;
+  // Stage 2 fights: guards back, staff ready businesses, then the fight step and war chest (GDD §10).
+  const fights = data.fights.enabled;
+  if (fights) {
+    s = reguardAll(s, who, data);
+    for (let staffed = tryStaff(s, who, data); staffed; staffed = tryStaff(s, who, data)) s = staffed;
+    s = fightStepBefore(s, who, data);
+  }
   let actions = 0;
   // Safety net: every step staffs, buys, builds, converts, bribes or changes fees, so the loop ends well before this.
   for (let guard = 0; guard < 500; guard++) {
@@ -168,7 +178,7 @@ export function ruleBasedTurn(state: GameState, who: Owner, data: GameData): Gam
     s = step.state;
     if (step.isAction) actions++;
   }
-  return s;
+  return fights ? fightStepAfter(s, who, data) : s;
 }
 
 export function rivalTurn(state: GameState, data: GameData): GameState {

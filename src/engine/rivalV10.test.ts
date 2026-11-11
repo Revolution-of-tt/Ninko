@@ -1,11 +1,11 @@
 // The rival's v10 rules (GDD v2.2 §10): staff first, no late builds, converting, never sells.
+// Stage 1 rules, so fights are off here; the rival's fight behaviour is tested in fights/rivalFights.test.ts.
 
 import { describe, expect, it } from 'vitest';
-import { gameData as data } from '../data';
 import { startPayday } from './payday';
 import { rivalTurn } from './rival';
 import { createGame, type FamilyState, type GameState } from './state';
-import { editBlock, normalTestTown } from './testSupport';
+import { editBlock, normalTestTown, stage1Data as data } from './testSupport';
 import type { BlockBusiness } from './town';
 import { endMonth, newGame } from './turnFlow';
 

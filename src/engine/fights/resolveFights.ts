@@ -114,7 +114,7 @@ export function resolveFights(state: GameState, data: GameData): GameState {
   let s = state;
   for (const order of queue) s = data.fights.enabled ? resolveOne(s, order, data) : cancelled(s, order, 'targetGone');
   for (const who of ['player', 'rival'] as const) {
-    s = updateFamily(s, who, (f) => ({ ...f, thisMonth: { ...f.thisMonth, fightReserved: 0 } }));
+    s = updateFamily(s, who, (f) => ({ ...f, thisMonth: { ...f.thisMonth, fightReserved: 0, chestReserved: 0 } }));
   }
   return { ...s, fightOrders: [] };
 }

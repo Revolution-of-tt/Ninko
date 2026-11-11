@@ -123,6 +123,9 @@ Month order (this is how the sheet calculates; match it):
 **Goal:** the rival fights by `fights.rival` (strike back, raid when you're weak, war chest, dismiss); balance with fights on matches the design sims.
 **You'll see:** `npm run balance` prints first-mover %, fights per game, police raids, bankruptcies, fights by month and raid targets, next to the designer's numbers.
 **Check:** varied habits 47–53% (design 50.5%), fights per game 2.5–3.5 (design 2.96), police raids ≤ 0.6 per family (0.39), bankruptcies ≤ 1% (0%).
+**Result (Nov 10):** the rival fights by `fights.rival` (`src/engine/fights/rivalFights.ts`): guards back and staff first, then strike back / raid when you're weak (best target by gap swing and edge), war chest, its economy moves, then dismiss above the chest. `npm run balance` (2,000 games, fights on): first mover **50.5%**, **2.96** fights per game (88% of games), police raids **0.39** per family, **0%** bankruptcies, 34% of fights in months 13–18, targets 81% venues / 19% dens, town 90% owned month 13.5: all equal to the design sims. 408 tests pass; auto-play 0 rule problems. Stage 1 rival tests now run with fights off (they test Stage 1 rules).
+**Decided while building:** Suspicion limit counts the rising step (Suspicion + 10 × fights started > 70); restaff a raided business only when it reopens; any raid must keep 2 months of salaries.
+**Open (designer):** before month 3 the rival's war chest is 0, so it dismisses its starting free gang members; with a month-1 venue it then has to hire all 3 staff, and in auto-play a nearly broke rival was raided into bankruptcy through its Villages in 3 of 100 games (0 of 2,000 mirror games). See `docs/Stage2_DoD_report.md`.
 
 ## S3 · Fight screens
 **Goal:** play fights in the browser (GDD §23 "v3.0 additions").

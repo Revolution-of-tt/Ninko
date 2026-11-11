@@ -90,7 +90,7 @@ describe('Street Life plan', () => {
   });
 
   it('is the same every time for the same month, and lasts about 5–10 seconds', () => {
-    const { beforeResults, after } = endMonthSteps(midGame(6), data);
+    const { beforeResults, after } = endMonthSteps(midGame(4), data); // a busy month 5 (with fights some games are quieter)
     const a = streetLifePlan(beforeResults, after, settings);
     expect(streetLifePlan(beforeResults, after, settings)).toEqual(a);
     expect(a.duration).toBeGreaterThan(4);
