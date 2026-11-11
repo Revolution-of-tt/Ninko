@@ -1,6 +1,6 @@
 {
-  "_about": "Ninkyō Stage 1 game data. Exported from Ninkyo_Numbers_v12_2026-11-09.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
-  "version": "v12-2026-11-09",
+  "_about": "Ninkyō game data (Stage 1 + Stage 2 fights). Exported from Ninkyo_Numbers_v13_2026-11-10.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
+  "version": "v13-2026-11-10",
   "game": {
     "months": 18,
     "currency": "¥"
@@ -393,29 +393,29 @@
     "stage2FightRules": [
       {
         "priority": "F1",
-        "if": "It was attacked in the last month",
-        "then": "Strike back at the attacker's best target",
+        "if": "It was attacked last month",
+        "then": "Strike back at your best target if it can reach the win chance",
         "threshold": 0.5,
         "unit": "win chance"
       },
       {
         "priority": "F2",
         "if": "Your free gang members ≤ threshold",
-        "then": "Build a squad and raid your best business",
+        "then": "Raid your best target (worth ≥ ¥8,000, gain ≥ 1.5× cost)",
         "threshold": 1,
         "unit": "free gang members"
       },
       {
         "priority": "F3",
-        "if": "…and its win chance ≥ threshold",
-        "then": "Confirm the raid",
+        "if": "…and it can reach a win chance ≥ threshold",
+        "then": "Confirm the raid (hiring fighters if its reserve holds)",
         "threshold": 0.6,
         "unit": "win chance"
       },
       {
         "priority": "F4",
         "if": "Otherwise",
-        "then": "Keep free gang members equal to yours, up to the cap",
+        "then": "War chest: your lowest free count over the last 2 months, up to the cap, never below 1 from month 3",
         "threshold": 5,
         "unit": "gang members"
       }
@@ -425,7 +425,7 @@
     "note": "NOT in Stage 1. Kept here so numbers live in one place.",
     "FightHome": 1.35,
     "FightSharpness": 2,
-    "FightResponse": 0.75,
+    "FightResponse": 1.5,
     "FightPrepCost": 200,
     "FightHeatAtt": 20,
     "FightHeatDef": 5,
@@ -434,11 +434,62 @@
     "FightWinInjDef": 0.5,
     "FightLoseInjAtt": 0.5,
     "FightLoseInjDef": 0.2,
-    "InjuryMonths": 2,
+    "InjuryMonths": 0,
     "RaidCloseMonths": 2,
     "RaidStealMonths": 1,
     "FightMaxPerMonth": 1,
     "FightFirstMonth": 3
+  },
+  "fights": {
+    "enabled": true,
+    "home": 1.35,
+    "sharpness": 2,
+    "response": 1.5,
+    "prepCost": 200,
+    "suspAtt": 20,
+    "suspAttStep": 10,
+    "suspDef": 5,
+    "trustAtt": 4,
+    "winLossAtt": 0.2,
+    "winLossDef": 0.5,
+    "loseLossAtt": 0.5,
+    "loseLossDef": 0.2,
+    "closeMonths": 2,
+    "stealMode": "payday",
+    "maxPerMonth": 1,
+    "firstMonth": 3,
+    "townTargets": true,
+    "villageRaidTrust": 10,
+    "shopsRaidTrust": 0,
+    "nearVillageTrust": 2,
+    "cooldownMonths": 0,
+    "rival": {
+      "style": "rival",
+      "strikeBackChance": 0.5,
+      "weakAt": 1,
+      "minChance": 0.6,
+      "minSwing": 8000,
+      "minEdge": 1.5,
+      "matchMax": 5,
+      "baseChest": 1,
+      "matchLowest2": true,
+      "trustFloor": 40,
+      "maxSuspicion": 70,
+      "townTargets": false,
+      "dismissAbove": true,
+      "reserveMonths": 2
+    },
+    "rules": {
+      "targets": "Open (staffed) businesses, and Village / Shops blocks that are guarded and not closed (if townTargets). Not HQ, Empty spaces, businesses under construction or waiting for staff, or anything closed by a raid.",
+      "order": "During planning, once per month from firstMonth: pick a target and a number of free gang members (hire missing ones). Pay prepCost per fighter now. The order is secret until Street Life. Ordered fighters stay free and can't be used for other moves.",
+      "defense": "Counted when the fight resolves: target's staff/guards + response x the defender's free gang members.",
+      "winChance": "A^sharpness / (A^sharpness + (home x defense)^sharpness). Shown before confirming ('Win chance now').",
+      "resolve": "Street Life, before the month results. The first mover's fight first; members lost in it can't fight or defend in the second. If the target is no longer valid or no fighters are left: cancelled, prepCost refunded, no Suspicion or Trust, doesn't count as a fight.",
+      "losses": "Lost for good (no injuries). Attacker wins: round(winLossAtt x fighters) / round(winLossDef x defenders); attacker loses: loseLossAtt / loseLossDef. Round half up. Defenders = target's staff/guards + the defender's free gang members; free ones are lost first, then the target's staff/guards (a business goes back to 'Ready, needs N'; a Village/Shops block is unguarded and earns nothing until guarded). Lost members' salary for this month stays paid.",
+      "won": "The target closes for the next closeMonths paydays (reopens at the start of month N + closeMonths + 1). While closed: no income, Suspicion, monthly Trust or block effect (Village −1 Suspicion / Shops +5%); can't be raided by the police or the other family; still counts in Net Worth. Converting it ends the closure. Loot: the attacker receives the target's line from this month's payday (business income, Village fee or Shops rent, after the Trust effect); the defender's cash is not touched.",
+      "costs": "Attacker: Suspicion + (suspAtt + suspAttStep x fights it started before), Trust − (trustAtt + villageRaidTrust if a Village + shopsRaidTrust if Shops + nearVillageTrust if a business/Shops target shares a side with any Village block). Defender: Suspicion + suspDef. Added at month end (step 5/6); no watched-space multiplier.",
+      "rival": "Before its economy turn: (1) if hit last month, strike back at your best target if it can reach strikeBackChance; (2) else if you have <= weakAt free gang members, raid your best target if it can reach minChance, the target's gap swing (loot + closed months of its line) >= minSwing, and expected gain >= minEdge x cost (prep, hires, expected losses, Trust); it may hire fighters if its reserve holds. Never raids Villages/Shops unless townTargets, never below trustFloor Trust, not above maxSuspicion. (3) War chest: keep free gang members = your lowest free count over the last 2 months (end of month), up to matchMax, never below baseChest from firstMonth; hire up to it keeping its reserve; after its economy turn dismiss free gang members above it."
+    }
   },
   "testAnchors": {
     "note": "Engine check: with demand fixed to its EXPECTED value, normal empty spaces (no bonus/watched), automatic hiring, businesses staffed as soon as they are ready, police raids applied, and these scripted 18-month plans, every month and the final Net Worth (Empty spaces at sale value) must match within 1%.",

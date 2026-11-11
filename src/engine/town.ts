@@ -10,6 +10,15 @@ export interface BlockBusiness {
   startedMonth: number;
   /** Has its gang members. A business opens once it is built AND staffed. */
   staffed: boolean;
+  /** Closed by a won fight raid (Stage 2). Converting or selling replaces the business and ends it. */
+  closed?: Closure;
+}
+
+/** Closed by a won fight raid: no income, Suspicion, monthly Trust or block effect in months from ≤ m < until. */
+export interface Closure {
+  from: number;
+  /** The month it opens again ("Closed · until month N"). */
+  until: number;
 }
 
 /** A block bought during the game (starting blocks don't have this). */
@@ -34,6 +43,10 @@ export interface Block {
   business: BlockBusiness | null;
   /** Set when a family buys this block; cleared when it is sold. */
   bought: BoughtLand | null;
+  /** Village / Shops block closed by a won fight raid (Stage 2). Businesses carry theirs on `business`. */
+  closed?: Closure;
+  /** Village / Shops block whose guard was lost in a fight: earns nothing until guarded again (Stage 2). */
+  unguarded?: boolean;
 }
 
 export interface Town {

@@ -2,6 +2,7 @@
 // Returns a list of problems in plain words (empty list = all good).
 
 import { BUSINESS_IDS, FEE_LEVEL_IDS, ZONE_CODES } from './types';
+import { validateFights } from './validateFights';
 
 type Obj = Record<string, unknown>;
 
@@ -195,6 +196,7 @@ export function validateGameData(raw: unknown): string[] {
   checkFees(raw, problems);
   checkRival(raw, problems);
   checkV10Sections(raw, problems);
+  problems.push(...validateFights(raw));
   return problems;
 }
 

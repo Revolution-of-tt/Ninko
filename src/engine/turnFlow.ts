@@ -7,6 +7,7 @@
 // Solo economy (scripted-plan tests): the rival never moves.
 
 import type { GameData } from '../data';
+import { recordFreeHistory, resolveFights } from './fights/resolveFights';
 import { startPayday } from './payday';
 import { resolveMonth } from './resolveMonth';
 import { rivalTurn } from './rival';
@@ -27,7 +28,9 @@ export function newGame(options: NewGameOptions): GameState {
 }
 
 export interface EndMonthSteps {
-  /** The town just before the month was worked out (both families have planned). */
+  /** Both families have planned; this month's fights not resolved yet. */
+  planned: GameState;
+  /** The town just before the month results: both families have planned and this month's fights resolved. */
   beforeResults: GameState;
   /** The new state: results done, next month ready (payday paid; a rival moving first has played). */
   after: GameState;
@@ -35,10 +38,12 @@ export interface EndMonthSteps {
 
 /** End month, also handing back the "just before" snapshot (for the Street Life animation). */
 export function endMonthSteps(state: GameState, data: GameData): EndMonthSteps {
-  if (state.over) return { beforeResults: state, after: state };
+  if (state.over) return { planned: state, beforeResults: state, after: state };
   const rivalStillToPlay = !state.soloEconomy && !rivalMovesFirst(state);
   const planned = rivalStillToPlay ? rivalTurn(state, data) : state;
-  return { beforeResults: planned, after: beginMonth(resolveMonth(planned, data), data) };
+  // Fights resolve after the second mover's turn, before the month results (GDD v3.0 §22 step 4).
+  const fought = resolveFights(planned, data);
+  return { planned, beforeResults: fought, after: beginMonth(recordFreeHistory(resolveMonth(fought, data), data), data) };
 }
 
 /** What the End month button does. */

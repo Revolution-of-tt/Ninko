@@ -3,6 +3,7 @@
 
 import type { GameData } from '../data';
 import { isReady } from './blockRules';
+import { fightProblems } from './fights/fightInvariants';
 import { workingGangMembers } from './gangMembers';
 import { paydayDue } from './payday';
 import type { GameState } from './state';
@@ -65,5 +66,6 @@ export function checkInvariants(state: GameState, data: GameData, phase: 'planni
     if (b.owner === null && b.bought) problems.push(`${b.id}: nobody owns it but it has a book value`);
     if (b.owner !== null && !zone?.canTake && b.zone !== 'HQ') problems.push(`${b.id}: ${b.zone} has an owner`);
   }
+  problems.push(...fightProblems(state, data, phase));
   return problems;
 }

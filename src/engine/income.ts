@@ -2,7 +2,7 @@
 // Uses LAST month's Trust and Suspicion: call it before they are updated.
 
 import type { BusinessId, GameData } from '../data';
-import { businessData, openBusinessBlocks } from './blockRules';
+import { activeTownBlocks, businessData, openBusinessBlocks } from './blockRules';
 import { demandMultiplier } from './demand';
 import type { GameState } from './state';
 import type { Block, Owner } from './town';
@@ -38,19 +38,19 @@ export function trustMultiplier(trust: number, data: GameData): number {
 
 /** Shops effect: every open business earns (1 + bonus × Shops blocks owned), before the Trust effect. */
 function shopsMultiplier(state: GameState, owner: Owner, data: GameData): number {
-  const shops = state.town.blocks.filter((b) => b.owner === owner && b.zone === 'SHO').length;
+  // Closed or unguarded Shops blocks give no bonus (Stage 2 fights).
+  const shops = activeTownBlocks(state.town, owner, 'SHO', state.month).length;
   return 1 + shops * data.blockEffects.shopsBusinessIncomeBonusPerBlock;
 }
 
 export function monthIncome(state: GameState, owner: Owner, data: GameData): IncomeBreakdown {
   const family = state.families[owner];
-  const owned = state.town.blocks.filter((b) => b.owner === owner);
-
-  const villageBlocks = owned.filter((b) => b.zone === 'R').length;
+  // Only guarded, not-closed Village / Shops blocks pay (Stage 2 fights).
+  const villageBlocks = activeTownBlocks(state.town, owner, 'R', state.month).length;
   const feePerBlock = data.protectionFees.levels.find((l) => l.id === family.feeLevel)?.feePerBlock ?? 0;
   const fees = villageBlocks * feePerBlock;
 
-  const shopBlocks = owned.filter((b) => b.zone === 'SHO').length;
+  const shopBlocks = activeTownBlocks(state.town, owner, 'SHO', state.month).length;
   const unsafe = family.suspicion > data.shops.unsafeAboveSuspicion;
   const rentPerShop = data.shops.rentPerMonth * (unsafe ? data.shops.unsafeRentMultiplier : 1);
   const rent = shopBlocks * rentPerShop;

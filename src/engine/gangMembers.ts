@@ -4,6 +4,7 @@
 
 import type { GameData } from '../data';
 import { businessData } from './blockRules';
+import type { GameState } from './state';
 import type { Owner, Town } from './town';
 
 export function workingGangMembers(town: Town, owner: Owner, data: GameData): number {
@@ -13,11 +14,19 @@ export function workingGangMembers(town: Town, owner: Owner, data: GameData): nu
     const business = businessData(block, data);
     if (business && block.business!.staffed) needed += business.gangMembers;
     else if (block.zone === 'HQ') needed += data.start.hqGuards;
+    else if (block.unguarded) needed += 0; // its guard was lost in a fight
     else needed += data.town.zones.find((z) => z.code === block.zone)?.guards ?? 0;
   }
   return needed;
 }
 
+/** Free gang members (not working). Ordered fighters are still free: they defend at home. */
 export function freeGangMembers(town: Town, owner: Owner, total: number, data: GameData): number {
   return total - workingGangMembers(town, owner, data);
+}
+
+/** Free gang members that other moves may use: free minus this month's ordered fighters. */
+export function availableGangMembers(state: GameState, owner: Owner, data: GameData): number {
+  const f = state.families[owner];
+  return freeGangMembers(state.town, owner, f.gangMembers, data) - f.thisMonth.fightReserved;
 }

@@ -16,9 +16,28 @@ export function isReady(block: Block, month: number, data: GameData): boolean {
   return b !== null && block.business !== null && month >= block.business.startedMonth + b.buildMonths;
 }
 
-/** Open = built and staffed: only then it earns, adds Suspicion and monthly Trust, and can be raided. */
+/** Closed by a won fight raid this month (a business, or a Village/Shops block). */
+export function isClosed(block: Block, month: number): boolean {
+  const c = block.business ? block.business.closed : block.closed;
+  return c !== undefined && month >= c.from && month < c.until;
+}
+
+/** A Village or Shops block that works this month: guarded and not closed (fee/rent, block effect, fee Trust). */
+export function isActiveTownBlock(block: Block, month: number): boolean {
+  return (block.zone === 'R' || block.zone === 'SHO') && !block.unguarded && !isClosed(block, month);
+}
+
+/** Active Village / Shops blocks a family owns this month. */
+export function activeTownBlocks(town: Town, owner: Owner, zone: 'R' | 'SHO', month: number): Block[] {
+  return town.blocks.filter((b) => b.owner === owner && b.zone === zone && isActiveTownBlock(b, month));
+}
+
+/**
+ * Open = built, staffed and not closed by a fight raid: only then it earns, adds Suspicion and
+ * monthly Trust, and can be raided (by the police or the other family).
+ */
 export function isOpen(block: Block, month: number, data: GameData): boolean {
-  return isReady(block, month, data) && block.business!.staffed;
+  return isReady(block, month, data) && block.business!.staffed && !isClosed(block, month);
 }
 
 /** Ready but still waiting for its gang members. */

@@ -12,7 +12,8 @@ export type LogEntry =
   | { kind: 'recruit'; count: number; cost: number }
   | { kind: 'dismiss'; count: number }
   | { kind: 'fee'; level: FeeLevelId }
-  | { kind: 'bribe'; cost: number };
+  | { kind: 'bribe'; cost: number }
+  | { kind: 'guard'; blockId: string };
 
 const businessName = (id: BusinessId, data: GameData) => data.businesses.find((b) => b.id === id)?.name ?? id;
 
@@ -44,5 +45,7 @@ export function describeLogEntry(entry: LogEntry, data: GameData): string {
     }
     case 'bribe':
       return `Bribed the police (${formatYen(entry.cost)})`;
+    case 'guard':
+      return `Guarded ${entry.blockId} again`;
   }
 }

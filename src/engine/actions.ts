@@ -10,7 +10,7 @@
 
 import type { BusinessId, FeeLevelId, GameData } from '../data';
 import { actionErrors as err } from './actionErrors';
-import { freeGangMembers, workingGangMembers } from './gangMembers';
+import { availableGangMembers, workingGangMembers } from './gangMembers';
 import * as orders from './orders';
 import type { GameState } from './state';
 import type { Owner } from './town';
@@ -32,11 +32,13 @@ function zoneName(code: string, data: GameData): string {
 export function settle(before: GameState, tried: GameState, owner: Owner, data: GameData, hire: boolean): ActionResult {
   let after = tried;
   const total = after.families[owner].gangMembers;
-  const short = workingGangMembers(after.town, owner, data) - total;
+  // Fighters ordered this month stay free but can't be used by other moves (GDD §11.1).
+  const reserved = after.families[owner].thisMonth.fightReserved;
+  const short = workingGangMembers(after.town, owner, data) + reserved - total;
   if (short > 0) {
     if (!hire) {
       const needed = workingGangMembers(after.town, owner, data) - workingGangMembers(before.town, owner, data);
-      const free = freeGangMembers(before.town, owner, before.families[owner].gangMembers, data);
+      const free = availableGangMembers(before, owner, data);
       return fail(err.notEnoughGangMembers(needed, free));
     }
     after = orders.recruit(after, owner, short, data);
@@ -147,7 +149,7 @@ export function setFeeLevelAction(state: GameState, owner: Owner, level: FeeLeve
 export function dismissAction(state: GameState, owner: Owner, count: number, data: GameData): ActionResult {
   if (state.over) return fail(err.gameOver());
   if (!Number.isInteger(count) || count < 1) return fail(err.dismissAtLeastOne());
-  const free = freeGangMembers(state.town, owner, state.families[owner].gangMembers, data);
+  const free = availableGangMembers(state, owner, data);
   if (count > free) return fail(err.notEnoughToDismiss(free));
   return { ok: true, state: orders.dismiss(state, owner, count, data) };
 }

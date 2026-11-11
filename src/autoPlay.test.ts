@@ -1,5 +1,5 @@
-// Auto-play: 100 full games with random moves (legal and illegal, incl. Sell, Convert, Staff) under the real rules
-// (coin flip, rival, land boom, random demand). Checks for crashes, impossible states,
+// Auto-play: 100 full games with random moves (legal and illegal, incl. Sell, Convert, Staff, Fight, Guard) under
+// the real rules (coin flip, rival, land boom, random demand). Stage 2: both families also order random legal fights. Checks for crashes, impossible states,
 // broken numbers, and that every screen's text helper copes with every state.
 
 import { describe, expect, it } from 'vitest';
@@ -7,6 +7,10 @@ import { BUSINESS_IDS, FEE_LEVEL_IDS, gameData as data, type BusinessId, type Fe
 import {
   bribeAction,
   buildAction,
+  cancelFightOrder,
+  orderFight,
+  randomFightOrder,
+  reguardAction,
   buyAndBuildAction,
   buyBlockAction,
   checkInvariants,
@@ -45,6 +49,9 @@ interface Tally {
   refusals: Map<string, number>;
   endings: Map<string, number>;
   raids: number;
+  fights: number;
+  fightsWon: number;
+  fightsCancelled: number;
   playerNW: number[];
   rivalNW: number[];
   /** Paydays that left the player below ¥0. */
@@ -72,7 +79,13 @@ function randomMove(s: GameState, rng: Rng): ActionResult {
   const hire = { hireMissing: rng.next() < 0.6 };
   const own = blocks.filter((b) => b.owner === 'player' && b.zone === 'LOT');
   const ownBlock = own.length > 0 && rng.next() < 0.8 ? own[rng.int(own.length)].id : block;
-  switch (rng.int(11)) {
+  switch (rng.int(14)) {
+    case 11:
+      return orderFight(s, 'player', block, rng.int(8), data, hire); // any block, 0–7 fighters: often illegal
+    case 12:
+      return rng.next() < 0.5 ? cancelFightOrder(s, 'player') : reguardAction(s, 'player', block, data, hire);
+    case 13:
+      return randomFightOrder(s, 'player', data, rng) ?? bribeAction(s, 'player', data);
     case 0:
       return buyBlockAction(s, 'player', block, data, hire);
     case 1:
@@ -157,7 +170,19 @@ function playGame(seed: number, t: Tally) {
       for (const p of [...checkInvariants(s, data, 'planning'), ...brokenNumbers(s)]) say(p);
     }
 
+    // The rival orders a random legal fight about half the months (its own fight rules come in S2).
+    if (rng.next() < 0.5) {
+      const r = randomFightOrder(s, 'rival', data, rng);
+      if (r?.ok) s = r.state;
+    }
+    const logged = s.fightLog.length;
     const steps = endMonthSteps(s, data);
+    for (const p of checkInvariants(steps.planned, data, 'planning')) say(`after the rival's turn: ${p}`);
+    for (const f of steps.beforeResults.fightLog.slice(logged)) {
+      if (f.cancelled) t.fightsCancelled++;
+      else t.fights++;
+      if (f.won) t.fightsWon++;
+    }
     s = steps.after;
     if (!s.over && s.families.player.cash < 0) t.paydayBelowZero++;
     for (const p of [...checkInvariants(s, data, 'resolved'), ...brokenNumbers(s)]) say(p);
@@ -183,7 +208,7 @@ function playGame(seed: number, t: Tally) {
 }
 
 describe(`auto-play: ${GAMES} games with random moves`, () => {
-  const t: Tally = { problems: [], movesTried: 0, movesDone: 0, refusals: new Map(), endings: new Map(), raids: 0, playerNW: [], rivalNW: [], paydayBelowZero: 0 };
+  const t: Tally = { problems: [], movesTried: 0, movesDone: 0, refusals: new Map(), endings: new Map(), raids: 0, fights: 0, fightsWon: 0, fightsCancelled: 0, playerNW: [], rivalNW: [], paydayBelowZero: 0 };
   for (let seed = 1; seed <= GAMES; seed++) playGame(seed, t);
   const avg = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) / xs.length);
 
@@ -196,6 +221,7 @@ describe(`auto-play: ${GAMES} games with random moves`, () => {
         `Endings: ${[...t.endings].map(([k, n]) => `${k} ${n}`).join(' · ')}`,
         `Avg Net Worth: random player ¥${avg(t.playerNW).toLocaleString('en-US')} · rival ¥${avg(t.rivalNW).toLocaleString('en-US')}`,
         `Police raids on the random player: ${t.raids}`,
+        `Fights: ${t.fights} (${t.fightsWon} won) · cancelled: ${t.fightsCancelled}`,
         `Paydays that left the player below ¥0: ${t.paydayBelowZero}`,
         `Problems found: ${t.problems.length}`,
       ].join('\n'),

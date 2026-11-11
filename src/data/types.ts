@@ -1,6 +1,8 @@
 // TypeScript description of data/game-data.json.
 // Every game number lives in that file; these types only describe its shape.
 
+import type { FightSettings } from './fightTypes';
+
 export const ZONE_CODES = ['R', 'SHO', 'LOT', 'HQ', 'STN', 'SHR', 'KOB', 'FAC', 'OFF', 'PORT'] as const;
 export type ZoneCode = (typeof ZONE_CODES)[number];
 
@@ -176,7 +178,7 @@ export interface RivalSettings {
   maxActionsPerMonth: number;
   rules: RivalRule[];
   v10: RivalV10Settings;
-  /** Stage 2 only — not used in Stage 1. */
+  /** Old placeholder text rows: kept so the file loads, never read. Use `fights.rival`. */
   stage2FightRules: unknown[];
 }
 
@@ -257,7 +259,9 @@ export interface GameData {
   businesses: Business[];
   protectionFees: ProtectionFeeSettings;
   rival: RivalSettings;
-  /** Stage 2 only — not used in Stage 1. */
+  /** Stage 2 fights (data v13, GDD v3.0 §11). The only fight section the code reads. */
+  fights: FightSettings;
+  /** Old Stage 1 placeholder: kept so the file loads, never read. Use `fights`. */
   fights_stage2: Record<string, unknown>;
   testAnchors: TestAnchors;
 }

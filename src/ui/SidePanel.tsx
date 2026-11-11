@@ -62,8 +62,8 @@ export default function SidePanel({ game }: { game: GameApi }) {
             </button>
           );
         })}
-        <button role="tab" disabled title="Fights come in Stage 2">
-          Fight · later
+        <button role="tab" disabled title="The Fight screen comes in milestone S3">
+          Fight · S3
         </button>
       </nav>
 

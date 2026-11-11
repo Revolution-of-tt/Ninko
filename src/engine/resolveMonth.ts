@@ -4,7 +4,7 @@
 
 import type { BusinessId, GameData } from '../data';
 import type { LogEntry } from './actionLog';
-import { businessData, businessSuspicion, openBusinessBlocks } from './blockRules';
+import { activeTownBlocks, businessData, businessSuspicion, openBusinessBlocks } from './blockRules';
 import { clamp } from './clamp';
 import { rollDemand, type DemandLevel } from './demand';
 import { monthIncome, type IncomeBreakdown } from './income';
@@ -21,6 +21,8 @@ export interface SuspicionParts {
   villages: number;
   cooling: number;
   bribes: number;
+  /** Fight Suspicion this month (attacker +20/+30/…, defender +5; Stage 2). */
+  fights: number;
 }
 
 export interface MonthReport {
@@ -42,6 +44,8 @@ export interface MonthReport {
   trustChange: number;
   trustBefore: number;
   trustAfter: number;
+  /** Trust lost to fights this month (positive number; part of trustChange). */
+  fightTrust: number;
   landBefore: number;
   landAfter: number;
   landBought: number;
@@ -53,7 +57,7 @@ export interface MonthReport {
   netWorth: number;
 }
 
-function suspicionParts(open: Block[], villages: number, bribes: number, data: GameData): SuspicionParts {
+function suspicionParts(open: Block[], villages: number, bribes: number, fights: number, data: GameData): SuspicionParts {
   const byType = new Map<BusinessId, number>();
   for (const b of open) {
     const type = b.business!.type;
@@ -64,6 +68,7 @@ function suspicionParts(open: Block[], villages: number, bribes: number, data: G
     villages,
     cooling: -data.suspicion.cooldownPerMonth,
     bribes: -bribes * data.bribe.suspicionRemoved,
+    fights,
   };
 }
 
@@ -81,7 +86,8 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
   // 2–4. Income (uses last month's Trust and Suspicion), salaries, cash.
   // Payday already moved this money; only a difference (none in a normal game) is settled here.
   const income = monthIncome(state, owner, data);
-  const salaries = f.gangMembers * data.gangMembers.salaryPerMonth;
+  // Gang members lost in a fight this month: their salary stays paid (GDD §11.3).
+  const salaries = (f.gangMembers + f.thisMonth.lostInFights) * data.gangMembers.salaryPerMonth;
   const paid = f.payday ?? { income: 0, salaries: 0 };
   const keptIncome = f.thisMonth.keptIncome;
   const cash = f.cash + (income.total + keptIncome - paid.income) - (salaries - paid.salaries);
@@ -89,10 +95,11 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
   // 5. Suspicion, then a raid at 100.
   const openBefore = openBusinessBlocks(state.town, owner, month, data);
   const suspicionGain = openBefore.reduce((sum, b) => sum + businessSuspicion(b, data), 0);
-  const villageSuspicion =
-    state.town.blocks.filter((b) => b.owner === owner && b.zone === 'R').length * data.blockEffects.villageSuspicionPerBlockPerMonth;
+  // Closed or unguarded Village blocks don't calm Suspicion (Stage 2 fights).
+  const villageSuspicion = activeTownBlocks(state.town, owner, 'R', month).length * data.blockEffects.villageSuspicionPerBlockPerMonth;
+  const fightSuspicion = f.thisMonth.fightSuspicion;
   let suspicion = clamp(
-    f.suspicion + suspicionGain + villageSuspicion - data.suspicion.cooldownPerMonth - f.thisMonth.bribes * data.bribe.suspicionRemoved,
+    f.suspicion + suspicionGain + villageSuspicion + fightSuspicion - data.suspicion.cooldownPerMonth - f.thisMonth.bribes * data.bribe.suspicionRemoved,
     0,
     data.suspicion.raidAt,
   );
@@ -106,11 +113,12 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
   }
 
   // 6. Trust (a raided business no longer counts).
-  const villages = town.blocks.filter((b) => b.owner === owner && b.zone === 'R').length;
+  const villages = activeTownBlocks(town, owner, 'R', month).length;
   const feeTrust = data.protectionFees.levels.find((l) => l.id === f.feeLevel)?.trustPerBlockPerMonth ?? 0;
   const businessTrust = openBusinessBlocks(town, owner, month, data)
     .reduce((sum, b) => sum + businessData(b, data)!.trustPerMonth, 0);
-  const trustChange = f.thisMonth.trustOnBuild + businessTrust + villages * feeTrust;
+  const fightTrust = f.thisMonth.fightTrust;
+  const trustChange = f.thisMonth.trustOnBuild + businessTrust + villages * feeTrust - fightTrust;
   const trust = clamp(f.trust + trustChange, 0, data.trust.max);
 
   // 7. Book values grow, except blocks bought this month. (Business value was added at build time.)
@@ -142,13 +150,14 @@ function resolveFamily(state: GameState, owner: Owner, data: GameData) {
     gangMembers: f.gangMembers,
     salaries,
     suspicionGain,
-    suspicionParts: suspicionParts(openBefore, villageSuspicion, f.thisMonth.bribes, data),
+    suspicionParts: suspicionParts(openBefore, villageSuspicion, f.thisMonth.bribes, fightSuspicion, data),
     suspicionBefore: f.suspicion,
     suspicionAfter: suspicion,
     raid,
     trustChange,
     trustBefore: f.trust,
     trustAfter: trust,
+    fightTrust,
     landBefore: state.lastReports?.[owner].landAfter ?? f.startingLand,
     landAfter: landWorth(resolved, owner, data),
     landBought: f.thisMonth.landBought,

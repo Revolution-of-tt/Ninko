@@ -5,6 +5,7 @@ import type { LogEntry } from './actionLog';
 import { rollDemand, type DemandLevel } from './demand';
 import { generateTown } from './generateTown';
 import { createRng } from './random';
+import type { FightOrder, FightRecord } from './fights/fightTypes';
 import type { MonthReport } from './resolveMonth';
 import type { Owner, Town } from './town';
 
@@ -28,6 +29,14 @@ export interface ThisMonth {
   keptIncome: number;
   /** Every move this month, in order ("Bought this month"). */
   log: LogEntry[];
+  /** Free gang members ordered to fight this month: other moves can't use them (Stage 2). */
+  fightReserved: number;
+  /** Gang members lost in fights this month: their salary for this month stays paid. */
+  lostInFights: number;
+  /** Fight Suspicion added at month end (attacker and defender). */
+  fightSuspicion: number;
+  /** Fight Trust lost at month end (attacker; positive number). */
+  fightTrust: number;
 }
 
 /** This month's payday so far (kept up to date during planning). */
@@ -82,6 +91,12 @@ export interface GameState {
   history: Record<Owner, MonthReport[]>;
   /** Balance report only: a family playing the rival rules with its own habits. */
   habits: Partial<Record<Owner, Habits>>;
+  /** This month's secret fight orders, both families, in the order placed (Stage 2). Cleared when fights resolve. */
+  fightOrders: FightOrder[];
+  /** Every fight so far, cancelled ones included. */
+  fightLog: FightRecord[];
+  /** Each family's free gang members at the end of every month (index 0 = month 1). */
+  freeHistory: Record<Owner, number[]>;
 }
 
 /** How cautious a rule-based family is (defaults come from rival.rules). */
@@ -91,7 +106,8 @@ export interface Habits {
 }
 
 export function emptyThisMonth(): ThisMonth {
-  return { landBought: 0, trustOnBuild: 0, bribes: 0, spent: 0, boughtBlocks: [], builtBlocks: [], soldBlocks: [], recruited: 0, keptIncome: 0, log: [] };
+  return { landBought: 0, trustOnBuild: 0, bribes: 0, spent: 0, boughtBlocks: [], builtBlocks: [], soldBlocks: [], recruited: 0, keptIncome: 0, log: [],
+    fightReserved: 0, lostInFights: 0, fightSuspicion: 0, fightTrust: 0 };
 }
 
 function startFamily(town: Town, owner: Owner, cash: number, data: GameData): FamilyState {
@@ -156,5 +172,8 @@ export function createGame({ seed, data, town, demandMode = 'random', soloEconom
     lastReports: null,
     history: { player: [], rival: [] },
     habits,
+    fightOrders: [],
+    fightLog: [],
+    freeHistory: { player: [], rival: [] },
   };
 }

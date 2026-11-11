@@ -17,7 +17,8 @@ import type { Owner } from './town';
 export function paydayDue(state: GameState, owner: Owner, data: GameData): Payday {
   return {
     income: monthIncome(state, owner, data).total + state.families[owner].thisMonth.keptIncome,
-    salaries: state.families[owner].gangMembers * data.gangMembers.salaryPerMonth,
+    // Gang members lost in a fight this month: their salary stays paid (GDD §11.3).
+    salaries: (state.families[owner].gangMembers + state.families[owner].thisMonth.lostInFights) * data.gangMembers.salaryPerMonth,
   };
 }
 
