@@ -47,7 +47,7 @@ Visible words on each screen (hover tips not counted), same game both times: `?s
 
 Each side-panel count includes about 18 words that every tab shares (tab names, payday box, End month).
 
-**The −40% target was not reached overall (−29%).** The panels where the testers got lost are down 40–55%: Block panel, Police, Gang, Overview, and the Street Report's first month. What's left is mostly numbers. On the map almost every word is a block id, a name or a price. The Month Report is income lines and ¥ amounts. The End screen is a table and an 18-month chart. The preview chips the spec asks for also add about 45 words across these screens. Going further would mean hiding numbers (tile prices, Month Report notes such as "Normal ×1 · bonus ×1.3", the chart's month labels), and the spec says not to drop any. Tata: tell me if any of those may move into a hover.
+**The −40% target was not reached overall (−29%).** The panels where the testers got lost are down 40–55%: Block panel, Police, Gang, Overview, and the Street Report's first month. What's left is mostly numbers. On the map almost every word is a block id, a name or a price. The Month Report is income lines and ¥ amounts. The End screen is a table and an 18-month chart. The preview chips the spec asks for also add about 45 words across these screens. Going further would mean hiding numbers (tile prices, Month Report notes such as "Normal ×1 · bonus ×1.3", the chart's month labels), and the spec says not to drop any. **Decided (Tata, Nov 21): keep the numbers visible; −29% is accepted for S5a.**
 
 ## Not done as written, or worth a second look
 1. **−40% words**: −29% overall (see above).
