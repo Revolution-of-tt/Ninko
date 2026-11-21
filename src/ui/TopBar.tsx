@@ -62,7 +62,10 @@ export default function TopBar({ state }: { state: GameState }) {
       </div>
 
       <div className="rival-box">
-        <span className="side-label">RIVAL</span>
+        <span className="side-label" title={v.rivalRank}>
+          RIVAL
+          <span className="rival-rank">{v.rivalRank.replace('Rival rank', 'Rank')}</span>
+        </span>
         <div className="stat">
           <span className="stat-label">Net Worth</span>
           <span className="stat-value">{v.rivalNetWorth}</span>

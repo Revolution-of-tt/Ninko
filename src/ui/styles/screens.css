@@ -233,3 +233,34 @@ button.big {
   margin-top: 4px;
   padding-top: 6px;
 }
+
+/* Rival rank (S4b) */
+.rank-box {
+  margin-top: 18px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  max-width: 460px;
+}
+.rank-box p {
+  margin: 2px 0;
+}
+.reset-rank {
+  margin-top: 28px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.link-button {
+  border: none;
+  background: none;
+  padding: 0;
+  min-height: 0;
+  font-size: 12px;
+  color: var(--text-2);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.rank-change {
+  font-weight: 700;
+  font-size: 16px;
+}

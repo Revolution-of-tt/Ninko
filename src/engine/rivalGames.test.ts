@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { gameData as data } from '../data';
 import { formatYen } from './format';
-import { checkInvariants, lockProblems } from './invariants';
+import { checkInvariants, fullGameProblems } from './invariants';
 import { netWorth } from './landValue';
 import { type LossReason } from './state';
 import { endMonth, newGame } from './turnFlow';
@@ -24,12 +24,13 @@ interface GameResult {
 
 function playGame(seed: number): GameResult {
   // Full rules: coin flip decides who moves first; land boom on.
-  let s = newGame({ seed, data });
+  // Every rival tier (S4b): seed 1 → tier 1, seed 2 → tier 2, … seed 7 → tier 1 again.
+  let s = newGame({ seed, data, tier: ((seed - 1) % data.rivalTiers.tiers.length) + 1 });
   const violations: string[] = [];
   let raids = 0;
   while (!s.over) {
     s = simpleBotTurn(s, data);
-    violations.push(...checkInvariants(s, data, 'planning'), ...lockProblems(s, data));
+    violations.push(...checkInvariants(s, data, 'planning'), ...fullGameProblems(s, data));
     s = endMonth(s, data);
     violations.push(...checkInvariants(s, data, 'resolved'));
     if (s.lastReports?.rival.raid) raids++;

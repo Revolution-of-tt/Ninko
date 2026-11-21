@@ -7,7 +7,7 @@ export default function CoinFlip({ state, onContinue }: { state: GameState; onCo
   return (
     <main className="center-screen">
       <div className="modal coin-modal">
-        <p className="eyebrow">COIN FLIP</p>
+        <p className="eyebrow">COIN FLIP · {v.rank.toUpperCase()}</p>
         <div className={`coin ${v.youFirst ? 'coin-you' : 'coin-rival'}`} aria-hidden="true">
           {v.youFirst ? 'YOU' : 'RIVAL'}
         </div>

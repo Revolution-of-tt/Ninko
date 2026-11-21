@@ -2,8 +2,16 @@ import { useState } from 'react';
 import { gameData } from '../../data';
 import type { GameState } from '../../engine';
 import { endView } from '../view/endView';
+import { rankChangeText } from '../view/rankView';
 
-export default function EndScreen({ state, onPlayAgain }: { state: GameState; onPlayAgain: () => void }) {
+interface Props {
+  state: GameState;
+  /** The rival rank before and after this game (null if it wasn't moved, e.g. an old game). */
+  rankChange: { from: number; to: number } | null;
+  onPlayAgain: () => void;
+}
+
+export default function EndScreen({ state, rankChange, onPlayAgain }: Props) {
   const v = endView(state, gameData);
   const [months, setMonths] = useState(false);
   return (
@@ -11,6 +19,7 @@ export default function EndScreen({ state, onPlayAgain }: { state: GameState; on
       <p className="eyebrow">{v.label}</p>
       <h1 className={`end-headline ${v.outcome}`}>{v.headline}</h1>
       <p className="muted">{v.subline}</p>
+      {rankChange && <p className="rank-change">{rankChangeText(rankChange)}</p>}
 
       <section className="card">
         <h3>Net Worth over {gameData.game.months} months</h3>

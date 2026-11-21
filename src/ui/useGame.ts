@@ -14,7 +14,9 @@ import {
   convertAction,
   dismissAction,
   endMonthSteps,
+  gameResult,
   newGame,
+  nextRank,
   orderFight,
   recruitAction,
   reguardAction,
@@ -25,6 +27,7 @@ import {
   type ActionResult,
   type GameState,
 } from '../engine';
+import { loadRank, resetRank, saveRank } from './rankStorage';
 
 export type Screen = 'title' | 'coinflip' | 'street' | 'main' | 'streetLife' | 'monthReport' | 'end';
 
@@ -68,11 +71,18 @@ export interface GameApi {
   finishStreetLife: () => void;
   nextMonth: () => void;
   playAgain: () => void;
+  /** Rival v2: the rank the next game will be played at (kept between games). */
+  rank: number;
+  /** Set when a game ends: the rank before and after it. */
+  rankChange: { from: number; to: number } | null;
+  resetRank: () => void;
 }
 
 export function useGame(): GameApi {
   const [screen, setScreen] = useState<Screen>('title');
-  const [state, setState] = useState<GameState>(() => newGame({ seed: seedFromUrl() ?? 1, data: gameData }));
+  const [rank, setRank] = useState(() => loadRank(gameData));
+  const [rankChange, setRankChange] = useState<{ from: number; to: number } | null>(null);
+  const [state, setState] = useState<GameState>(() => newGame({ seed: seedFromUrl() ?? 1, data: gameData, tier: loadRank(gameData) }));
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [played, setPlayed] = useState(0);
@@ -103,7 +113,8 @@ export function useGame(): GameApi {
     startNewGame: () => {
       // A fixed ?seed= is used for the first game only; Play again gets a fresh town.
       const seed = played === 0 && seedFromUrl() ? seedFromUrl()! : Date.now() % 2147483647;
-      setState(newGame({ seed, data: gameData }));
+      setState(newGame({ seed, data: gameData, tier: rank }));
+      setRankChange(null);
       setPlayed(played + 1);
       setSelected(null);
       setError(null);
@@ -132,6 +143,13 @@ export function useGame(): GameApi {
     endMonth: () => {
       // The animation only reads these; the game state is final as soon as End month is pressed.
       const steps = endMonthSteps(state, gameData);
+      // The game just ended: move the rival rank once (an abandoned game never gets here).
+      if (!state.over && steps.after.over) {
+        const to = nextRank(state.rivalTier, gameResult(steps.after, gameData)!.outcome, gameData);
+        saveRank(to, gameData);
+        setRank(to);
+        setRankChange({ from: state.rivalTier, to });
+      }
       setBeforeResults(steps.beforeResults);
       setState(steps.after);
       setSelected(null);
@@ -141,5 +159,8 @@ export function useGame(): GameApi {
     finishStreetLife: () => setScreen((s) => (s === 'streetLife' ? 'monthReport' : s)),
     nextMonth: () => setScreen(state.over ? 'end' : 'street'),
     playAgain: () => setScreen('title'),
+    rank,
+    rankChange,
+    resetRank: () => setRank(resetRank(gameData)),
   };
 }

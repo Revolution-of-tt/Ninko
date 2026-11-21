@@ -37,7 +37,8 @@ export function howToPlay(data: GameData): string[] {
     `Land boom: every block bought makes the remaining free Empty spaces ${pct(lot?.priceRisePerBlockSold ?? 0)} dearer and Village and Shops blocks ${pct(village?.priceRisePerBlockSold ?? 0)} dearer. Buy early, but keep enough cash.`,
     `You can sell an Empty space you own for today's price minus a ${pct(data.selling.agentFee)} agent fee. Each sale brings land prices back down one step, any business on it is lost, and you can't buy land again that month. Net Worth counts your Empty spaces at what they'd sell for.`,
     `You can convert a business into another type: pay the new build cost plus ${pct(data.converting.demolishFeeShareOfOldBuildCost)} of the old one. ${demolition(data.converting.demolishMonths)}`,
-    `A coin flip decides who picks first every month. The first mover starts with ${formatYen(data.turnOrder.firstMoverStartCash)} instead of ${formatYen(data.start.cash)}.`,
+    `A coin flip decides who picks first every month. The first mover starts with less than ${formatYen(data.start.cash)} (how much less depends on the rival rank).`,
+    `The rival has a rank from 1 to ${data.rivalTiers.tiers.length}, kept between games: win and it plays one rank stronger next time, lose and it plays one rank weaker. Same rules for both families at every rank.`,
     `You can see the rival's blocks, gang members and Net Worth, but its cash is hidden.`,
     `You lose at once if your cash is below ¥0 at the end of a month, Trust reaches 0, or you lose your HQ.`,
   ];

@@ -13,6 +13,7 @@ import {
   type Owner,
 } from '../../engine';
 import { freeJump } from './fightTextView';
+import { rankText } from './rankView';
 import { businessName, gangSummary, signed } from './words';
 
 export interface TopBarView {
@@ -38,6 +39,8 @@ export interface TopBarView {
   rivalGang: string;
   /** "⚠ Rival hired 3 free men this month", "⚠ Rival has 2 more free men", or null. */
   rivalFreeJump: string | null;
+  /** "Rival rank 3 of 6" */
+  rivalRank: string;
 }
 
 function gang(state: GameState, owner: Owner, data: GameData): string {
@@ -103,5 +106,6 @@ export function topBarView(state: GameState, data: GameData): TopBarView {
     rivalNetWorth: formatYen(netWorth(state, 'rival', data)),
     rivalGang: gang(state, 'rival', data),
     rivalFreeJump: rivalFreeText(state, data),
+    rivalRank: rankText(state.rivalTier, data),
   };
 }

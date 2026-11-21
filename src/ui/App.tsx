@@ -21,9 +21,9 @@ export default function App() {
     [beforeResults, state],
   );
 
-  if (screen === 'title') return <TitleScreen onNewGame={game.startNewGame} />;
+  if (screen === 'title') return <TitleScreen onNewGame={game.startNewGame} rank={game.rank} onResetRank={game.resetRank} />;
   if (screen === 'coinflip') return <CoinFlip state={state} onContinue={game.showStreetReport} />;
-  if (screen === 'end') return <EndScreen state={state} onPlayAgain={game.playAgain} />;
+  if (screen === 'end') return <EndScreen state={state} rankChange={game.rankChange} onPlayAgain={game.playAgain} />;
 
   // Street Life: the town as it was just before the results, with customers walking in.
   if (screen === 'streetLife' && beforeResults && plan) {

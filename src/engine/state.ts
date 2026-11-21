@@ -93,6 +93,8 @@ export interface GameState {
   history: Record<Owner, MonthReport[]>;
   /** Balance report only: a family playing the rival rules with its own habits. */
   habits: Partial<Record<Owner, Habits>>;
+  /** Rival v2 (GDD v3.1 §10.1): the tier the rival plays this game (1 = today's rival). */
+  rivalTier: number;
   /** This month's secret fight orders, both families, in the order placed (Stage 2). Cleared when fights resolve. */
   fightOrders: FightOrder[];
   /** Every fight so far, cancelled ones included. */
@@ -142,19 +144,28 @@ export interface NewGameOptions {
   soloEconomy?: boolean;
   /** Balance report only (see GameState.habits). */
   habits?: Partial<Record<Owner, Habits>>;
+  /** The rival's tier (default rivalTiers.rank.startTier). Sets the first mover's start cash too. */
+  tier?: number;
+}
+
+/** What the first mover starts with against this tier (rivalTiers.tiers[].firstMoverStartCash). */
+export function firstMoverCash(data: GameData, tier: number): number {
+  return data.rivalTiers.tiers.find((t) => t.tier === tier)?.firstMoverStartCash ?? data.turnOrder.firstMoverStartCash;
 }
 
 /**
  * A new game's state, before the first payday. The game itself uses newGame() (turnFlow.ts),
  * which also pays month 1's payday and plays a rival moving first.
  */
-export function createGame({ seed, data, town, demandMode = 'random', soloEconomy = false, habits = {} }: NewGameOptions): GameState {
+export function createGame({ seed, data, town, demandMode = 'random', soloEconomy = false, habits = {}, tier }: NewGameOptions): GameState {
+  const rivalTier = tier ?? data.rivalTiers.rank.startTier;
+  if (!data.rivalTiers.tiers.some((t) => t.tier === rivalTier)) throw new Error(`There is no rival tier ${rivalTier}`);
   const rng = createRng(seed);
   const gameTown = town ?? generateTown(rng, data);
   // Coin flip after the town is built, so each seed keeps the same town.
   const flip = !soloEconomy && data.turnOrder.coinFlip;
   const firstMover: Owner = flip && rng.next() >= 0.5 ? 'rival' : 'player';
-  const cashFor = (owner: Owner) => (flip && owner === firstMover ? data.turnOrder.firstMoverStartCash : data.start.cash);
+  const cashFor = (owner: Owner) => (flip && owner === firstMover ? firstMoverCash(data, rivalTier) : data.start.cash);
   const demand: DemandLevel = demandMode === 'expected' ? 'expected' : rollDemand(rng, data);
   return {
     seed,
@@ -174,6 +185,7 @@ export function createGame({ seed, data, town, demandMode = 'random', soloEconom
     lastReports: null,
     history: { player: [], rival: [] },
     habits,
+    rivalTier,
     fightOrders: [],
     fightLog: [],
     freeHistory: { player: [], rival: [] },

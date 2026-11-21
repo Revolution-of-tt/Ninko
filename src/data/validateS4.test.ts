@@ -41,3 +41,26 @@ describe('v14 data: unlock and rivalTiers', () => {
     expect(p).toContain('rivalTiers.rank.startTier: should be a tier from 1 to 6');
   });
 });
+
+describe('rivalTiers habit keys (S4b)', () => {
+  it('names an unknown key, a bad value and an unsupported patience', () => {
+    const d = copy();
+    d.rivalTiers.tiers[3].eco.reserveMod = 'safe';
+    d.rivalTiers.tiers[3].eco.fees = 'X';
+    d.rivalTiers.tiers[4].eco.patience = 2;
+    d.rivalTiers.tiers[4].fight.chestRadio = 0.5;
+    d.rivalTiers.tiers[5].eco.posture.behind.fight.weakAt = 'many';
+    const p = validateGameData(d);
+    expect(p).toContain('rivalTiers.tiers[3].eco.reserveMod: unknown key');
+    expect(p).toContain('rivalTiers.tiers[3].eco.fees: value "X" isn\'t allowed');
+    expect(p).toContain('rivalTiers.tiers[4].eco.patience: value 2 isn\'t allowed');
+    expect(p).toContain('rivalTiers.tiers[4].fight.chestRadio: unknown key');
+    expect(p).toContain('rivalTiers.tiers[5].eco.posture.behind.fight.weakAt: value "many" isn\'t allowed');
+  });
+
+  it('first mover cash must not be more than start cash', () => {
+    const d = copy();
+    d.rivalTiers.tiers[0].firstMoverStartCash = 12500;
+    expect(validateGameData(d)).toContain('rivalTiers.tiers[0].firstMoverStartCash: should be at most start.cash (12000)');
+  });
+});

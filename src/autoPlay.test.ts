@@ -15,6 +15,7 @@ import {
   buyAndBuildAction,
   buyBlockAction,
   checkInvariants,
+  fullGameProblems,
   lockProblems,
   convertAction,
   createRng,
@@ -147,7 +148,8 @@ function screensCope(s: GameState, rng: Rng, t: Tally, where: string) {
 
 function playGame(seed: number, t: Tally) {
   const rng = createRng(seed * 977 + 1);
-  let s = newGame({ seed, data });
+  // Every rival tier (S4b): the tier rotates with the seed.
+  let s = newGame({ seed, data, tier: ((seed - 1) % data.rivalTiers.tiers.length) + 1 });
   coinFlipView(s, data);
   const say = (msg: string) => t.problems.push(`game ${seed}, month ${s.month}: ${msg}`);
 
@@ -192,6 +194,7 @@ function playGame(seed: number, t: Tally) {
     s = steps.after;
     if (!s.over && s.families.player.cash < 0) t.paydayBelowZero++;
     for (const p of [...checkInvariants(s, data, 'resolved'), ...lockProblems(s, data), ...brokenNumbers(s)]) say(p);
+    for (const p of fullGameProblems(steps.planned, data)) say(`after both planned: ${p}`);
     if (s.lastReports?.player.raid) t.raids++;
     try {
       streetLifePlan(steps.beforeResults, s, streetLifeSettings, data);

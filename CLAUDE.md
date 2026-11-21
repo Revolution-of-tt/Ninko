@@ -1,26 +1,26 @@
 # CLAUDE.md — Ninkyō 任俠 (Stage 2)
-*Version: Nov 10, 2026 (v4: Stage 2 fights, GDD v3.0, data v13 with a `fights` section)*
+*Version: Nov 20, 2026 (v5: current data v14, GDD v3.1, rival v2 — tiers and a rival rank)*
 
 Read this first, every session.
 
 ## What we're building
 **Ninkyō** is a single-player, turn-based management game in the browser. You are the boss of a yakuza family in Showa-era Japan (1950s–60s). Over **18 months** you buy (and sell) blocks in a random 8×5 town, hire gang members, build and convert businesses and race a rival family to the higher **Net Worth**, without making the townspeople suffer (Trust).
 
-**Stage 1 is finished** (playable, tested, committed). We are now building **Stage 2: fights (Raid only)**, in milestones S1 (fight engine), S2 (rival fights + balance) and S3 (screens). Still placeholder visuals, no sound.
+**Stage 1 is finished** (playable, tested, committed). **Stage 2** (fights, called **Attack**) was built in S1–S3 and reworked after the playtest in S4 (S4a: playtest fixes, Attack wording, early lock; S4b: rival v2 with six tiers and a rival rank). Still placeholder visuals, no sound.
 
 ## Sources of truth (in this order)
-1. `data/game-data.json` — **every number** in the game. Exported from the designer's numbers sheet (v13). Fights read the **`fights`** section only (`fights_stage2` and `rival.stage2FightRules` are old Stage 1 placeholders: keep them in the types so the file loads, never read them in code).
-2. `docs/GDD_v3.0.md` — the rules (current version). For Stage 2: "What changed in v3.0", §10 (rival fight behaviour), **§11 (fights)**, §12–13, §14.1, §18 (Stage 2 block), §22 (month order) and §23 ("v3.0 additions"). Older GDD files in docs/ are history only.
+1. `data/game-data.json` — **every number** in the game. Exported from the designer's numbers sheet (**v14**: `unlock`, `rivalTiers`). The rival's tiers read **`rivalTiers`** (meaning of every key: `docs/Rival_v2_spec.md`). Fights read the **`fights`** section only (`fights_stage2` and `rival.stage2FightRules` are old Stage 1 placeholders: keep them in the types so the file loads, never read them in code).
+2. `docs/GDD_v3.1.md` — the rules (current version). "What changed in v3.1", §6.4 (early lock), §6.6 (convert), §10 and **§10.1 (rival v2: tiers and rank)**, **§11 (fights)**, §12–13, §14.1, §18, §22 (month order) and §23 ("v3.0 additions", "v3.1 additions"). Older GDD files in docs/ are history only.
 3. `docs/Stage2_Definition_of_Done.md` — the checklist that decides when Stage 2 is finished. `docs/Stage1_Definition_of_Done.md` stays valid: Stage 2 must not break any Stage 1 box.
 4. `docs/screens.md` — layout and flow of the screens.
 5. `docs/build-plan.md` — milestones, in order. Work on one milestone at a time.
 6. `docs/test-plans.json` — scripted 18-month plans with the sheet's month-by-month results (economy only, no fights).
-7. Reference only: the designer's simulation copy of the engine in `../Simulations/v11_sim/` (outside this repo). **`src/engine/fights.ts` is how every fight rule was tested** (ordering, defense, win chance, losses, closure, loot, cancel, rising Suspicion, rival fight rules, war chest). Read it for exact behaviour if you can open it; never import from it or copy it into this repo. If you can't open it, GDD §10–§11 is enough.
+7. Reference only: the designer's simulation copy of the engine in `../Simulations/v13_sim/` (outside this repo; `designer-inbox/S4/reference-sim-engine/` has its `rival.ts` and `fights.ts`). **Its `rival.ts` (Profile, posture) and `fights.ts` are how every rival habit and fight rule was tested** (ordering, defense, win chance, losses, closure, loot, cancel, rising Suspicion, rival fight rules, war chest). Read it for exact behaviour if you can open it; never import from it or copy it into this repo. If you can't open it, GDD §10–§11 is enough.
 
 If these disagree, or something is unclear, **stop and ask** instead of guessing. Never change game rules on your own.
 
 ## Tech stack
-- **Vite + React + TypeScript**, runs in Chrome on a laptop. No backend, no accounts, no saving.
+- **Vite + React + TypeScript**, runs in Chrome on a laptop. No backend, no accounts, no saving (only the rival rank is kept in the browser's local storage).
 - **Vitest** for tests.
 - Plain CSS (CSS modules or one stylesheet). No UI kit. Font: Inter.
 - No new dependency without saying why first.
@@ -34,10 +34,12 @@ If these disagree, or something is unclear, **stop and ask** instead of guessing
 - **`fights.enabled = false` must give exactly the Stage 1 game** (scripted plans, balance numbers). Keep a test for that.
 
 ## Words to use (players see these)
-Village (not homes) · Shops · Empty space (not lot) · HQ · Station · Shrine · Police box · **Gang members** (not members/units) — shown as "working / total · free" · **Salaries** (not upkeep) · **Suspicion** (not heat) · Trust · Net Worth · Bonus space · Watched space · Street Report · Month Report · **Sell** · **Convert** · **Staff** / "Ready · needs N" · Agent fee · Demolition. **Stage 2:** **Attack** (a gang fight, on every button, panel, banner, report and error: "Attack…", "Attack on D2: WON", "+30 attack"; since v3.1, was "Raid") · "**Police raid**" only for the police · **Fight** · **Defense** · **Win chance** · **Lost** (gang members lost in a fight; never "killed", "dead" or "injured") · **Closed · until month N** · **Loot**. Money is ¥ with thousands separators (¥12,000).
+Village (not homes) · Shops · Empty space (not lot) · HQ · Station · Shrine · Police box · **Gang members** (not members/units) — shown as "working / total · free" · **Salaries** (not upkeep) · **Suspicion** (not heat) · Trust · Net Worth · Bonus space · Watched space · Street Report · Month Report · **Sell** · **Convert** · **Staff** / "Ready · needs N" · Agent fee · Demolition. **Stage 2:** **Attack** (a gang fight, on every button, panel, banner, report and error: "Attack…", "Attack on D2: WON", "+30 attack"; since v3.1, was "Raid") · "**Police raid**" only for the police · **Fight** · **Defense** · **Win chance** · **Lost** (gang members lost in a fight; never "killed", "dead" or "injured") · **Closed · until month N** · **Loot** · **Rival rank N of 6**. Money is ¥ with thousands separators (¥12,000).
 
 ## Key rules (summary — the GDD wins if different)
-*Stage 1 rules are unchanged; see GDD v3.0 §4–§10, §14, §22. The rival never dismisses in Stage 1; with fights on it dismisses free gang members above its war chest.*
+*Stage 1 rules are unchanged; see GDD v3.1 §4–§10, §14, §22. The rival never dismisses in Stage 1; with fights on, tiers 1–2 dismiss free gang members above the war chest (tiers 3–6 don't).*
+- **Early lock (v3.1):** a venue can't be started before `unlock.ent` (month 4), a den before `unlock.gam` (month 6), building or converting, both families. Converting has no demolition month (`converting.demolishMonths` = 0).
+- **Rival v2 (GDD §10.1, `rivalTiers`):** the rival plays a **tier** 1–6 = the base rival (`rival.rules`, `rival.v10`, `fights.rival`) with that tier's `eco` / `fight` keys replaced (`src/engine/rivalProfile.ts`); tier 1 = the old rival. Posture: from month 4 its Net Worth behind / ahead of yours by `behindAt` / `aheadAt` swaps in the `behind` / `ahead` keys for that month. Same rules and checked actions as the player in every tier. The first mover starts with the tier's `firstMoverStartCash`. **Rival rank** is kept between games in local storage: start `rank.startTier`, +1 after a win, −1 after a loss, inside 1–6; a draw or an abandoned game changes nothing.
 - Turn = 1 month, **18 months**. Order: Payday → (rival turn, if it moves first) → Street Report → Plan → End month → (rival turn, if it moves second) → **fights resolve** → Street Life → month results (Suspicion, police raid, Trust, land, Net Worth) → Month Report.
 - **Fights (GDD §11, data `fights`):**
   - Only **free** gang members fight. 1 fight per month per family, from `firstMonth` (3). No other limit.
@@ -48,8 +50,8 @@ Village (not homes) · Shops · Empty space (not lot) · HQ · Station · Shrine
   - **Losses (for good):** win: round(`winLossAtt` × fighters) / round(`winLossDef` × defenders); lose: `loseLossAtt` / `loseLossDef`; round half up; defenders = target's staff/guards + defender's free gang members; **free ones first**, then the target's staff/guards (business → "Ready · needs N"; Village/Shops → unguarded, earns nothing until guarded). This month's salary of lost members stays paid.
   - **Won raid:** target **closed** for the next `closeMonths` paydays (reopens at the start of month N+3): no income, Suspicion, monthly Trust or block effect; can't be raided by police or the other family; still in Net Worth; converting ends it. **Loot** = target's line from this month's payday, after Trust; the defender's cash is untouched.
   - **Costs at month end:** attacker Suspicion + (`suspAtt` + `suspAttStep` × fights it started before), Trust − (`trustAtt` + `villageRaidTrust` for a Village + `shopsRaidTrust` for Shops + `nearVillageTrust` if a business/Shops target shares a side with a Village); defender Suspicion + `suspDef`. No watched ×1.5.
-  - **Rival** (`fights.rival`, GDD §10): before its economy moves: strike back (≥ `strikeBackChance`) if hit last month; else raid when you have ≤ `weakAt` free, if it can reach `minChance`, target gap swing ≥ `minSwing`, expected gain ≥ `minEdge` × cost; war chest = your lowest free count over the last 2 months (end of month), up to `matchMax`, never below `baseChest` from `firstMonth`; dismiss above it after its economy moves. Never raids Villages/Shops (`townTargets` false), not below `trustFloor` Trust, not above `maxSuspicion`.
-- Run `npm run balance` after any rule or number change and report the **varied-habits** first-mover win % (pass 47–53%), plus fights per game, police raids per family and bankruptcies.
+  - **Rival** (`fights.rival` + the tier's `fight` keys, GDD §10 / §10.1): before its economy moves, not before `attackFrom`, not in a Slow month with `noSlow`: strike back (≥ `strikeBackChance`) if hit last month; else attack when you have ≤ `weakAt` free (−1 = only strikes back), with at most `maxFighters`, if it can reach `minChance`, target gap swing ≥ `minSwing`, expected gain ≥ `minEdge` × cost; war chest = ceil(`chestRatio` × your lowest free count over the last 2 months), up to `matchMax`, never below `baseChest` from `firstMonth`, at least `chestAfterHit` for 3 months after you attacked it; with `dismissAbove` it dismisses above it after its economy moves. Never raids Villages/Shops (`townTargets` false), not below `trustFloor` Trust, not above `maxSuspicion`.
+- Run `npm run balance` after any rule or number change and report, **per tier**, player wins (total / first / second), fights and rival attacks per game, police raids, average Net Worth and losses next to `docs/balance-targets-v14.json` (tiers 1–2: the designer's no-cap re-run, in `scripts/balance.report.ts`). Rival losses must be 0. A difference means a habit or rule is implemented differently: find it and ask before changing anything.
 
 ## How to work with me (the designer, Tata — new to coding)
 - **Plan first.** For each milestone, show a short plan (files to create/change, what I'll see when done) and wait for my OK.
@@ -64,7 +66,7 @@ Village (not homes) · Shops · Empty space (not lot) · HQ · Station · Shrine
 - `npm run dev` — start the game locally (open the URL it prints)
 - `npm test` — run tests (engine tests must include the scripted-plan checks and the fight rule tests)
 - `npm run build` — production build check
-- `npm run balance` — 1,000+ mirror-match games: varied-habits first-mover win % (pass: 47–53%), identical-bot % (info), town 90%-owned month; with fights on also fights per game, police raids, bankruptcies
+- `npm run balance` — rival v2: for each tier, 500 games (seeds 1–500), the player plays tier-1 habits and the rival that tier; every number next to the design sim's, with rival losses and rule problems (must be 0)
 
 ## Out of scope for Stage 2 (v1)
-Takeover, HQ assault, pulling guards to fight, event cards, adjacency rules, upgrade cards, per-block fees, saving/loading, sound, final art, mobile layout, AI dialogue, online play, difficulty levels, selling Village/Shops blocks.
+Takeover, HQ assault, pulling guards to fight, event cards, adjacency rules, upgrade cards, per-block fees, saving/loading, sound, final art, mobile layout, AI dialogue, online play, difficulty menus (one difficulty: the rival rank does that job), selling Village/Shops blocks.

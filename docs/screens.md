@@ -112,3 +112,10 @@ Placeholder style like Stage 1. Every number, chance and refusal comes from the 
 - **Payback line** on every Build and Convert row: "Pays back in ~N months on land you own" = build time + (build cost + staff × recruit cost) ÷ (the row's "about ¥/month" − staff × salary). In the Convert panel the cost also includes the old business's demolition fee.
 - **Staff all…** (Street Report when 2+ are waiting; Property tab when any is waiting): a confirm box "Staffs 2 businesses · hires 1 (¥400) · leaves you 0 free" with Confirm / Cancel.
 - **Layout:** fits a 1280×720 window: map rows share the height, the side panel scrolls inside, End month always visible.
+
+## S4b changes (rival v2, GDD v3.1 §10.1 and §23)
+- **Title:** under the buttons, a box "**Rival rank N of 6**" · "The first mover starts with ¥X, the other family with ¥12,000. Going first costs ¥Y to keep the game fair." (that tier's `firstMoverStartCash`) · "Win and the rival gets stronger next game; lose and it gets weaker." At the bottom, a small grey link **Reset rival rank** → "Reset the rival rank to 1? Yes, reset / No" (for playtests).
+- **Coin flip:** eyebrow "COIN FLIP · RIVAL RANK N OF 6"; the starting amounts and "Going first costs ¥X" use the tier.
+- **Top bar, rival box:** "RIVAL" with "Rank N of 6" under it (hover: "Rival rank N of 6").
+- **End screen:** under the headline, "Rival rank: 2 → 3" after a win, "3 → 2" after a loss, "Rival rank: 3 (no change)" after a draw or at the top/bottom. The rank moves once, when the game ends; an abandoned game changes nothing.
+- **How to play:** a line about the rank; the first mover's cash "depends on the rival rank".

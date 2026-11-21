@@ -80,3 +80,19 @@ export function lockProblems(state: GameState, data: GameData): string[] {
     .filter((b) => b.business && b.business.startedMonth < unlockMonth(b.business.type, data))
     .map((b) => `${b.id}: ${b.business!.type} started before its unlock month`);
 }
+
+/**
+ * Extra checks for the full-game tests in every rival tier (S4b): no locked business, no family that
+ * spent money this month with cash below ¥0 (a move may never pay with money it doesn't have), and
+ * no rival attack on a Village or Shops block (its townTargets is false in every tier).
+ */
+export function fullGameProblems(state: GameState, data: GameData): string[] {
+  const problems = lockProblems(state, data);
+  for (const owner of ['player', 'rival'] as const) {
+    const f = state.families[owner];
+    if (f.thisMonth.spent > 0 && f.cash < -1e-6) problems.push(`${owner}: spent ¥${f.thisMonth.spent} this month and has ${f.cash}`);
+  }
+  const townHits = state.fightLog.filter((x) => x.attacker === 'rival' && !x.cancelled && (x.target === 'R' || x.target === 'SHO'));
+  for (const x of townHits) problems.push(`month ${x.month}: the rival attacked ${x.targetId} (${x.target})`);
+  return problems;
+}

@@ -1,9 +1,19 @@
 import { useState } from 'react';
 import { gameData } from '../../data';
 import { howToPlay } from '../text/howToPlay';
+import { rankText, tierStartText } from '../view/rankView';
 
-export default function TitleScreen({ onNewGame }: { onNewGame: () => void }) {
+interface Props {
+  onNewGame: () => void;
+  /** The rival rank the next game is played at. */
+  rank: number;
+  onResetRank: () => void;
+}
+
+export default function TitleScreen({ onNewGame, rank, onResetRank }: Props) {
   const [help, setHelp] = useState(false);
+  const [askReset, setAskReset] = useState(false);
+  const start = tierStartText(rank, gameData);
   return (
     <main className="title-screen">
       <div className="title-left">
@@ -22,6 +32,38 @@ export default function TitleScreen({ onNewGame }: { onNewGame: () => void }) {
           </button>
         </div>
         <p className="muted">{gameData.game.months} months · about 40 minutes · single player</p>
+        <div className="rank-box">
+          <p>
+            <strong>{rankText(rank, gameData)}</strong>
+          </p>
+          <p className="muted small">
+            {start.amounts} {start.fairness}
+          </p>
+          <p className="muted small">Win and the rival gets stronger next game; lose and it gets weaker.</p>
+        </div>
+        <div className="reset-rank">
+          {askReset ? (
+            <span>
+              Reset the rival rank to {gameData.rivalTiers.rank.startTier}?{' '}
+              <button
+                className="link-button"
+                onClick={() => {
+                  onResetRank();
+                  setAskReset(false);
+                }}
+              >
+                Yes, reset
+              </button>{' '}
+              <button className="link-button" onClick={() => setAskReset(false)}>
+                No
+              </button>
+            </span>
+          ) : (
+            <button className="link-button" onClick={() => setAskReset(true)}>
+              Reset rival rank
+            </button>
+          )}
+        </div>
       </div>
       <div className="title-art" aria-hidden="true">
         {Array.from({ length: gameData.town.width * gameData.town.height }, (_, i) => (

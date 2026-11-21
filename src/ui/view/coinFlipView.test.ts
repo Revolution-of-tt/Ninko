@@ -20,6 +20,13 @@ describe('coin flip screen', () => {
     expect(`${v.headline} ${v.amounts}`).toBe('You go first. You start with ¥10,600; the rival starts with ¥12,000.');
   });
 
+  it('uses the rival tier: against tier 5 going first costs ¥2,200; shows the rank', () => {
+    const v = coinFlipView(newGame({ seed: firstWhere('player'), data, tier: 5 }), data);
+    expect(v.amounts).toBe('You start with ¥9,800; the rival starts with ¥12,000.');
+    expect(v.fairness).toBe('Going first costs ¥2,200 to keep the game fair.');
+    expect(v.rank).toBe('Rival rank 5 of 6');
+  });
+
   it('never shows the rival’s current cash', () => {
     for (const who of ['player', 'rival'] as const) {
       const s = newGame({ seed: firstWhere(who), data });

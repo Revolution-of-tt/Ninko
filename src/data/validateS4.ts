@@ -2,6 +2,7 @@
 // Returns problems in plain words (empty list = all good).
 
 import { BUSINESS_IDS } from './types';
+import { checkTierHabits } from './validateTierHabits';
 
 type Obj = Record<string, unknown>;
 
@@ -63,8 +64,12 @@ function checkTiers(raw: Obj, problems: string[]): void {
     if (!isNum(t.firstMoverStartCash) || t.firstMoverStartCash <= 0) {
       problems.push(`${where}.firstMoverStartCash: should be a positive number`);
     }
+    if (isNum(t.firstMoverStartCash) && isObj(raw.start) && isNum(raw.start.cash) && t.firstMoverStartCash > raw.start.cash) {
+      problems.push(`${where}.firstMoverStartCash: should be at most start.cash (${raw.start.cash})`);
+    }
     checkHabits(t.eco, `${where}.eco`, problems);
     if (t.fight !== null) checkHabits(t.fight, `${where}.fight`, problems);
+    if (isObj(t.eco) && (t.fight === null || isObj(t.fight))) checkTierHabits(t.eco, t.fight as Obj | null, where, problems);
   });
   const rank = rt.rank;
   if (!isObj(rank)) {
