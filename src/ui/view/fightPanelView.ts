@@ -1,4 +1,4 @@
-// What the Fight panel and the "Raid…" button show (GDD v3.0 §23 "v3.0 additions").
+// What the Fight panel and the "Attack…" button show (GDD v3.0 §23 "v3.0 additions").
 // Every number comes from the engine or the data file; this only turns them into words.
 
 import type { GameData } from '../../data';
@@ -31,7 +31,7 @@ const AMBER_FROM = 0.4;
 
 const HIRE = { hireMissing: true };
 
-/** "Raid…" on a rival block, or the reason it can't be raided now. null = not a rival block. */
+/** "Attack…" on a rival block, or the reason it can't be attacked now. null = not a rival block. */
 export function raidOption(state: GameState, blockId: string, data: GameData): { ok: boolean; reason: string | null } | null {
   const block = state.town.blocks.find((b) => b.id === blockId);
   if (!block || block.owner !== 'rival' || !data.fights.enabled) return null;
@@ -98,7 +98,7 @@ export function fightPanelView(state: GameState, blockId: string, fighters: numb
   const preview = previewMove(state, 'player', orderFight(state, 'player', blockId, fighters, data, HIRE));
 
   return {
-    title: `Raid ${block.id} · ${what} (rival)`,
+    title: `Attack ${block.id} · ${what} (rival)`,
     defense: `${count(d.guards)} ${guardWord} + ${f.response} × ${d.free} free = ${count(d.defense)}`,
     available,
     max: Math.max(1, available + MAX_EXTRA_HIRES),
@@ -114,6 +114,6 @@ export function fightPanelView(state: GameState, blockId: string, fighters: numb
       `If you lose: you lose ${lose.attackers}, they lose ${lose.defenders} (if nothing changes)`,
     secretNote: 'Secret until Street Life · they may still hire',
     preview,
-    confirmLabel: moveLabel(`Order the raid`, preview),
+    confirmLabel: moveLabel(`Order the attack`, preview),
   };
 }

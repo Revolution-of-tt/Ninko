@@ -8,17 +8,28 @@ import { businessName, zoneTileName } from './words';
 const targetName = (r: Pick<FightRecord, 'target'>, data: GameData) =>
   data.businesses.some((b) => b.id === r.target) ? businessName(r.target as never, data) : zoneTileName(r.target, data);
 
-/** One line from the player's point of view, e.g. "Raid on D2: WON · loot ¥6,100 · Bar closed until month 9 · you lost 1, they lost 3". */
+/** "Bar closed until month 9", or "Bar closed for the rest of the game" when it reopens after the last month. */
+export function closedFor(name: string, until: number, data: GameData): string {
+  return until > data.game.months ? `${name} closed for the rest of the game` : `${name} closed until month ${until}`;
+}
+
+/**
+ * One line from the player's point of view (GDD v3.1 §23):
+ * yours: "Attack on D2: WON · loot ¥6,100 · Bar closed until month 9 · you lost 1, they lost 3";
+ * the rival's: "Rival attacked your Bar (D2): YOU DEFENDED · you lost 1, they lost 3" or "…: YOU LOST · Bar closed until month 9 · …".
+ */
 export function fightBanner(r: FightRecord, data: GameData): string {
-  const head = r.attacker === 'player' ? `Raid on ${r.targetId}` : `Rival raid on your ${targetName(r, data)} (${r.targetId})`;
+  const mine = r.attacker === 'player';
+  const name = targetName(r, data);
+  const head = mine ? `Attack on ${r.targetId}` : `Rival attacked your ${name} (${r.targetId})`;
   if (r.cancelled) {
     const why = r.cancelReason === 'noFighters' ? 'no fighters left' : 'target gone';
     return `${head}: CANCELLED · ${why}, refunded`;
   }
-  const mine = r.attacker === 'player';
-  const result = mine ? (r.won ? 'WON' : 'LOST') : r.won ? 'THEY WON' : 'YOU HELD';
+  const result = mine ? (r.won ? 'WON' : 'LOST') : r.won ? 'YOU LOST' : 'YOU DEFENDED';
   const parts = [`${head}: ${result}`];
-  if (r.won) parts.push(`loot ${formatYen(r.loot)}`, `${targetName(r, data)} closed until month ${r.closedUntil}`);
+  if (r.won && mine) parts.push(`loot ${formatYen(r.loot)}`);
+  if (r.won && r.closedUntil !== null) parts.push(closedFor(name, r.closedUntil, data));
   const you = mine ? r.lostAttackers : r.lostDefenders;
   const them = mine ? r.lostDefenders : r.lostAttackers;
   parts.push(`you lost ${you}, they lost ${them}`);
@@ -30,29 +41,29 @@ export function fightsIn(state: GameState, month: number): FightRecord[] {
   return state.fightLog.filter((f) => f.month === month);
 }
 
-/** Why-line parts for the Month Report: Suspicion "+30 raid" / "+5 raided", Trust "−4 raid". */
+/** Why-line parts for the Month Report: Suspicion "+30 attack" / "+5 attacked", Trust "−4 attack". */
 export function fightWhy(state: GameState, month: number, data: GameData): { suspicion: string[]; trust: string[] } {
   const suspicion: string[] = [];
   const trust: string[] = [];
   for (const r of fightsIn(state, month)) {
     if (r.cancelled) continue;
     if (r.attacker === 'player') {
-      suspicion.push(`+${r.suspicion} raid`);
-      trust.push(`−${r.trustCost} raid${r.target === 'R' ? ' on a Village' : ''}`);
+      suspicion.push(`+${r.suspicion} attack`);
+      trust.push(`−${r.trustCost} attack${r.target === 'R' ? ' on a Village' : ''}`);
     } else {
-      suspicion.push(`+${data.fights.suspDef} raided`);
+      suspicion.push(`+${data.fights.suspDef} attacked`);
     }
   }
   return { suspicion, trust };
 }
 
-/** "Raid ordered on D2 · 6 fighters · ¥1,200", for the plan area and the Fight tab. */
+/** "Attack ordered on D2 · 6 fighters · ¥1,200", for the plan area and the Fight tab. */
 export function orderLine(state: GameState, data: GameData): string | null {
   const o = ordersOf(state, 'player')[0];
   if (!o) return null;
   const block = state.town.blocks.find((b) => b.id === o.targetId)!;
   const what = block.business ? businessName(block.business.type, data) : zoneTileName(block.zone, data);
-  return `Raid ordered on ${o.targetId} (${what}) · ${o.fighters} fighters · ${formatYen(o.prepPaid)}`;
+  return `Attack ordered on ${o.targetId} (${what}) · ${o.fighters} fighters · ${formatYen(o.prepPaid)}`;
 }
 
 /** The Fight tab's history, newest first. */

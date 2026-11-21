@@ -1,17 +1,21 @@
+/* The whole game fits the window (13-inch laptop, S4a): the map scales to the height,
+   the side panel scrolls inside, End month stays visible. */
 .main-screen {
   height: 100vh;
-  min-width: 1280px;
+  min-width: 1024px;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .main-body {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 380px;
-  gap: 16px;
-  padding: 16px;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
 }
 
 /* Top bar (72px) */
@@ -72,6 +76,17 @@
 .stat-value {
   font-weight: 600;
   font-size: 15px;
+  white-space: nowrap;
+}
+
+.stat-change {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+.stat[title] {
+  cursor: help;
 }
 
 .stat-note {

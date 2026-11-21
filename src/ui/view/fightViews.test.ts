@@ -1,4 +1,4 @@
-// S3 fight screens: what the Fight panel, Raid button, tiles, banners and reports say.
+// S3 fight screens: what the Fight panel, Attack button, tiles, banners and reports say.
 
 import { describe, expect, it } from 'vitest';
 import { gameData as data } from '../../data';
@@ -9,21 +9,22 @@ import { streetLifeSettings as settings } from '../animationSettings';
 import { blockPanelView } from './blockPanelView';
 import { fightPanelView, raidOption } from './fightPanelView';
 import { fightBanner, fightHistory, fightWhy, freeJump, orderLine } from './fightTextView';
+import { rivalFreeText } from './topBarView';
 import { readyToOpen } from './ownBlockView';
 import { streetReportView } from './reportsView';
 import { streetLifePlan } from './streetLifeView';
 import { tileView } from './tileView';
 
-describe('Raid… button', () => {
+describe('Attack… button', () => {
   const s = fightGame({ playerFree: 6 });
 
   it('on a valid rival target; otherwise the engine reason', () => {
     expect(raidOption(s, 'D3', data)).toEqual({ ok: true, reason: null });
-    expect(raidOption(s, 'H5', data)).toEqual({ ok: false, reason: "The HQ can't be raided." });
+    expect(raidOption(s, 'H5', data)).toEqual({ ok: false, reason: "The HQ can't be attacked." });
     expect(raidOption({ ...s, month: 2 }, 'D3', data)!.reason).toBe('No fights before month 3.');
     const ordered = ok(orderFight(s, 'player', 'D3', 2, data));
     expect(raidOption(ordered, 'E3', data)!.reason).toBe("You've already ordered a fight this month.");
-    expect(raidOption(s, 'B1', data)).toBeNull(); // your own block: no Raid section
+    expect(raidOption(s, 'B1', data)).toBeNull(); // your own block: no Attack section
     expect(blockPanelView(s, 'D3', data).raid?.ok).toBe(true);
   });
 });
@@ -33,7 +34,7 @@ describe('Fight panel', () => {
 
   it('Defense as a sum, Win chance now coloured, costs, loot, losses', () => {
     const v = fightPanelView(s, 'D3', 4, data);
-    expect(v.title).toBe('Raid D3 · Bar (rival)');
+    expect(v.title).toBe('Attack D3 · Bar (rival)');
     expect(v.defense).toBe('2 staff + 1.5 × 1 free = 3.5');
     expect([v.chanceText, v.colour]).toEqual(['42%', 'amber']);
     expect(fightPanelView(s, 'D3', 6, data)).toMatchObject({ chanceText: '62%', colour: 'green' });
@@ -42,7 +43,7 @@ describe('Fight panel', () => {
     expect(v.ifWin).toBe("If you win: loot about ¥1,600 (this month's takings), closed 2 months (until month 6)");
     expect(v.losses).toBe('If you win: you lose 1, they lose 2 · If you lose: you lose 2, they lose 1 (if nothing changes)');
     expect(v.secretNote).toBe('Secret until Street Life · they may still hire');
-    expect(v.confirmLabel).toBe('Order the raid · ¥800');
+    expect(v.confirmLabel).toBe('Order the attack · ¥800');
     expect(v.hireText).toBeNull();
   });
 
@@ -54,7 +55,7 @@ describe('Fight panel', () => {
   it('hiring: "hire N more · ¥400 each" and the cost in the button', () => {
     const v = fightPanelView(s, 'D3', 8, data);
     expect(v.hireText).toBe('hire 2 more · ¥400 each');
-    expect(v.confirmLabel).toBe('Order the raid · ¥2,400 (incl. 2 new gang members, ¥800)');
+    expect(v.confirmLabel).toBe('Order the attack · ¥2,400 (incl. 2 new gang members, ¥800)');
     expect(v.max).toBe(16);
   });
 
@@ -70,12 +71,12 @@ describe('after ordering', () => {
   const s = ok(orderFight(fightGame({ playerFree: 6 }), 'player', 'D3', 6, data));
 
   it('the plan area line, the tile mark (yours only), and nothing in the Street Report', () => {
-    expect(orderLine(s, data)).toBe('Raid ordered on D3 (Bar) · 6 fighters · ¥1,200');
+    expect(orderLine(s, data)).toBe('Attack ordered on D3 (Bar) · 6 fighters · ¥1,200');
     expect(tileView(block(s, 'D3'), s, data).raidOrdered).toBe(true);
     const rivalOrder = ok(orderFight(s, 'rival', 'B1', 1, data));
     expect(tileView(block(rivalOrder, 'B1'), rivalOrder, data).raidOrdered).toBe(false);
     const report = streetReportView({ ...rivalOrder, firstMover: 'rival' }, data);
-    expect(report.rivalLines.join(' ')).not.toMatch(/raid|fight/i);
+    expect(report.rivalLines.join(' ')).not.toMatch(/raid|attack|fight/i);
   });
 });
 
@@ -85,26 +86,46 @@ describe('after the fight', () => {
   const r = won.fightLog[0];
 
   it('banners: won, lost, cancelled, and the rival hitting you', () => {
-    expect(fightBanner(r, data)).toBe('Raid on D3: WON · loot ¥1,600 · Bar closed until month 6 · you lost 1, they lost 2');
-    expect(fightBanner({ ...r, won: false, loot: 0, closedUntil: null }, data)).toBe('Raid on D3: LOST · you lost 1, they lost 2');
-    expect(fightBanner({ ...r, cancelled: true, cancelReason: 'targetGone' }, data)).toBe('Raid on D3: CANCELLED · target gone, refunded');
+    expect(fightBanner(r, data)).toBe('Attack on D3: WON · loot ¥1,600 · Bar closed until month 6 · you lost 1, they lost 2');
+    expect(fightBanner({ ...r, won: false, loot: 0, closedUntil: null }, data)).toBe('Attack on D3: LOST · you lost 1, they lost 2');
+    expect(fightBanner({ ...r, cancelled: true, cancelReason: 'targetGone' }, data)).toBe('Attack on D3: CANCELLED · target gone, refunded');
     const them = { ...r, attacker: 'rival' as const, defender: 'player' as const };
-    expect(fightBanner(them, data)).toBe('Rival raid on your Bar (D3): THEY WON · loot ¥1,600 · Bar closed until month 6 · you lost 2, they lost 1');
+    expect(fightBanner(them, data)).toBe('Rival attacked your Bar (D3): YOU LOST · Bar closed until month 6 · you lost 2, they lost 1');
+    expect(fightBanner({ ...them, won: false, loot: 0, closedUntil: null }, data)).toBe(
+      'Rival attacked your Bar (D3): YOU DEFENDED · you lost 2, they lost 1',
+    );
+    expect(fightBanner({ ...them, closedUntil: data.game.months + 1 }, data)).toBe(
+      'Rival attacked your Bar (D3): YOU LOST · Bar closed for the rest of the game · you lost 2, they lost 1',
+    );
     expect(fightHistory(won, data)).toEqual([`Month 3 · ${fightBanner(r, data)}`]);
   });
 
   it('Month Report why-lines', () => {
-    expect(fightWhy(won, 3, data)).toEqual({ suspicion: ['+20 raid'], trust: ['−4 raid'] });
+    expect(fightWhy(won, 3, data)).toEqual({ suspicion: ['+20 attack'], trust: ['−4 attack'] });
     const hitYou = { ...won, fightLog: [{ ...r, attacker: 'rival' as const, defender: 'player' as const }] };
-    expect(fightWhy(hitYou, 3, data)).toEqual({ suspicion: ['+5 raided'], trust: [] });
+    expect(fightWhy(hitYou, 3, data)).toEqual({ suspicion: ['+5 attacked'], trust: [] });
   });
 
-  it('tiles: "Closed · until month N" from next month; "Ready · needs N" after lost staff', () => {
+  it('tiles: "Closed · until month N" from next month, before any other line; "Ready · needs N" when it reopens', () => {
     const next = { ...won, month: 4 };
     const t = tileView(block(next, 'D3'), next, data);
     expect(t.closed).toBe('Closed · until month 6');
-    expect(t.subline).toBe('Ready · needs 2');
-    expect(tileView(block(won, 'D3'), won, data).closed).toBeNull(); // the raid month itself
+    expect(t.subline).toBe('Closed · until month 6');
+    expect(tileView(block(won, 'D3'), won, data).closed).toBeNull(); // the attack month itself
+    const reopened = { ...won, month: 6 };
+    expect(tileView(block(reopened, 'D3'), reopened, data).subline).toBe('Ready · needs 2');
+  });
+
+  it('tiles: a closed business still being built says Closed, not Under construction', () => {
+    const building = setBlock(won, 'D3', { business: { ...block(won, 'D3').business!, startedMonth: 3, staffed: false, type: 'ent' } });
+    const next = { ...building, month: 4 };
+    expect(tileView(block(next, 'D3'), next, data).subline).toBe('Closed · until month 6');
+  });
+
+  it('tiles: closed past the last month → "Closed for the rest of the game"', () => {
+    const late = setBlock(won, 'D3', { business: { ...block(won, 'D3').business!, closed: { ...block(won, 'D3').business!.closed!, until: data.game.months + 1 } } });
+    const next = { ...late, month: data.game.months };
+    expect(tileView(block(next, 'D3'), next, data).subline).toBe('Closed for the rest of the game');
   });
 
   it('a closed business is left out of "Ready to open" until it reopens', () => {
@@ -141,5 +162,14 @@ describe('Street Life and the rival box', () => {
     expect(freeJump({ ...s, freeHistory: { player: [0], rival: [1] } }, 'rival', data)).toBe(5);
     expect(freeJump({ ...s, freeHistory: { player: [0], rival: [7] } }, 'rival', data)).toBe(0);
     expect(freeJump(s, 'rival', data)).toBe(0); // no history yet
+  });
+
+  it('rival box: "hired N free men" only for real hires, else "has N more free men"', () => {
+    const s = { ...fightGame({ rivalFree: 6 }), freeHistory: { player: [0], rival: [3] } };
+    const hired = (n: number) => ({ ...s, families: { ...s.families, rival: { ...s.families.rival, thisMonth: { ...s.families.rival.thisMonth, recruited: n } } } });
+    expect(rivalFreeText(hired(3), data)).toBe('⚠ Rival hired 3 free men this month');
+    expect(rivalFreeText(hired(1), data)).toBe('⚠ Rival hired 1 free man this month (+2 more free)');
+    expect(rivalFreeText(hired(0), data)).toBe('⚠ Rival has 3 more free men');
+    expect(rivalFreeText({ ...s, freeHistory: { player: [0], rival: [6] } }, data)).toBeNull();
   });
 });

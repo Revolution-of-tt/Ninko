@@ -10,6 +10,7 @@
 
 import type { BusinessId, FeeLevelId, GameData } from '../data';
 import { actionErrors as err } from './actionErrors';
+import { isUnlocked, unlockMonth } from './blockRules';
 import { availableGangMembers, heldBack, workingGangMembers } from './gangMembers';
 import * as orders from './orders';
 import type { GameState } from './state';
@@ -70,10 +71,18 @@ function checkBuy(state: GameState, owner: Owner, blockId: string, data: GameDat
   return null;
 }
 
+/** Unknown type, or locked until a later month (early lock, GDD v3.1 §6.4). */
+export function lockProblem(state: GameState, type: BusinessId, data: GameData): string | null {
+  const business = data.businesses.find((b) => b.id === type);
+  if (!business) return err.unknownBusiness(type);
+  return isUnlocked(type, state.month, data) ? null : err.locked(business.name, unlockMonth(type, data));
+}
+
 function checkBuild(state: GameState, owner: Owner, blockId: string, type: BusinessId, data: GameData): string | null {
   const block = state.town.blocks.find((b) => b.id === blockId);
   if (!block) return err.unknownBlock(blockId);
-  if (!data.businesses.some((b) => b.id === type)) return err.unknownBusiness(type);
+  const lock = lockProblem(state, type, data);
+  if (lock) return lock;
   if (block.owner !== owner) return err.notYourBlock();
   const zone = data.town.zones.find((z) => z.code === block.zone);
   if (!zone?.canBuild) return err.notEmptySpace();
@@ -121,6 +130,8 @@ export function buyAndBuildAction(
   { hireMissing = false }: HireOption = {},
 ): ActionResult {
   if (state.over) return fail(err.gameOver());
+  const lock = lockProblem(state, type, data);
+  if (lock) return fail(lock);
   const buyProblem = checkBuy(state, owner, blockId, data);
   if (buyProblem) return fail(buyProblem);
   const bought = orders.buyBlock(state, owner, blockId, data);

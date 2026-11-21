@@ -48,7 +48,8 @@ export interface GameApi {
   startNewGame: () => void;
   showStreetReport: () => void;
   startPlanning: () => void;
-  recruit: (count: number) => void;
+  /** true if the recruits were hired. */
+  recruit: (count: number) => boolean;
   dismiss: (count: number) => void;
   setFee: (level: FeeLevelId) => void;
   bribe: () => void;
@@ -59,7 +60,7 @@ export interface GameApi {
   staff: (blockId: string) => void;
   staffAll: () => void;
   convert: (blockId: string, type: BusinessId) => void;
-  /** Stage 2: order a secret raid (hiring missing fighters), cancel it, put a guard back. */
+  /** Stage 2: order a secret attack (hiring missing fighters), cancel it, put a guard back. */
   orderRaid: (blockId: string, fighters: number) => boolean;
   cancelRaid: () => void;
   guard: (blockId: string) => void;
@@ -77,7 +78,8 @@ export function useGame(): GameApi {
   const [played, setPlayed] = useState(0);
   const [beforeResults, setBeforeResults] = useState<GameState | null>(null);
 
-  const apply = (run: (s: GameState) => ActionResult) => {
+  /** Runs a move; true if it was allowed. */
+  const apply = (run: (s: GameState) => ActionResult): boolean => {
     const result = run(state);
     if (result.ok) {
       setState(result.state);
@@ -85,6 +87,7 @@ export function useGame(): GameApi {
     } else {
       setError(result.error);
     }
+    return result.ok;
   };
 
   return {

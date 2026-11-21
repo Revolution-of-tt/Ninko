@@ -110,7 +110,7 @@ export function monthReportView(report: MonthReport, data: GameData): MonthRepor
     ...parts.businesses.filter((p) => p.amount !== 0).map((p) => `${signed(p.amount)} ${businessName(p.type, data).toLowerCase()}`),
     ...(parts.villages ? [`${signed(parts.villages)} ${parts.villages === -1 ? 'village' : 'villages'}`] : []),
     ...(parts.bribes ? [`${signed(parts.bribes)} bribe`] : []),
-    ...(report.raid ? [`raid → ${data.suspicion.afterRaid}`] : []),
+    ...(report.raid ? [`police raid → ${data.suspicion.afterRaid}`] : []),
   ];
   const left = data.game.months - report.month;
   const growth = percentText(data.land.valueGrowthPerMonth);

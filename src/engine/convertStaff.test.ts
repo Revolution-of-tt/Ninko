@@ -15,18 +15,38 @@ describe('converting', () => {
   /** A stall on A2, built last month. */
   const stall = () => nextMonth(build(buy(game(), 'A2'), 'A2', 'stall'));
 
-  it('stall → bar: new cost + 25% of the old, value swapped, opens after demolition + build', () => {
+  it('stall → bar: new cost + 25% of the old, value swapped, builds at once and opens next month', () => {
     const s = stall();
     const before = you(s);
     const after = ok(convertAction(s, 'player', 'A2', 'bar', data));
     expect(before.cash - you(after).cash).toBeCloseTo(4000 + 125, 6);
     expect(you(after).businessValue).toBeCloseTo(before.businessValue - 0.7 * 500 + 0.7 * 4000, 6);
-    expect(block(after, 'A2').business).toMatchObject({ type: 'bar', startedMonth: s.month + 1, staffed: false });
+    expect(block(after, 'A2').business).toMatchObject({ type: 'bar', startedMonth: s.month, staffed: false });
     expect(checkInvariants(after, data, 'planning')).toEqual([]);
-    // Demolition next month, built the month after that (opens month+2).
-    const m1 = nextMonth(after);
-    expect(staffAction(m1, 'player', 'A2', data, { hireMissing: true }).ok).toBe(false);
-    expect(staffAction(nextMonth(m1), 'player', 'A2', data, { hireMissing: true }).ok).toBe(true);
+    // No demolition month (v3.1): not ready this month, ready (and staffable) next month.
+    expect(staffAction(after, 'player', 'A2', data, { hireMissing: true }).ok).toBe(false);
+    expect(staffAction(nextMonth(after), 'player', 'A2', data, { hireMissing: true }).ok).toBe(true);
+  });
+
+  it('bar → venue opens after the venue’s 2 build months', () => {
+    let s = nextMonth(build(buy(game(), 'A2'), 'A2', 'bar'));
+    while (s.month < 4) s = nextMonth(s);
+    const after = ok(convertAction(s, 'player', 'A2', 'ent', data, { hireMissing: true }));
+    expect(block(after, 'A2').business).toMatchObject({ type: 'ent', startedMonth: 4 });
+    expect(staffAction(nextMonth(after), 'player', 'A2', data, { hireMissing: true }).ok).toBe(false);
+    expect(staffAction(nextMonth(nextMonth(after)), 'player', 'A2', data, { hireMissing: true }).ok).toBe(true);
+  });
+
+  it('converting into a Street stall opens it at once, staffed from the old business’s gang members', () => {
+    const s = staff(nextMonth(build(buy(game(), 'A2'), 'A2', 'bar')), 'A2');
+    const gangBefore = you(s).gangMembers;
+    const barIncome = you(s).payday!.income;
+    const after = ok(convertAction(s, 'player', 'A2', 'stall', data));
+    expect(block(after, 'A2').business).toMatchObject({ type: 'stall', startedMonth: s.month, staffed: true });
+    expect(you(after).gangMembers).toBe(gangBefore); // the bar's 2 cover the stall's 1: nobody hired
+    // The bar's income already paid is kept, and the stall pays this month too.
+    expect(you(after).payday!.income).toBeGreaterThan(barIncome);
+    expect(checkInvariants(after, data, 'planning')).toEqual([]);
   });
 
   it('frees the old staff and keeps income already paid', () => {
@@ -39,13 +59,13 @@ describe('converting', () => {
   });
 
   it('applies the new business’s Trust on build', () => {
-    const after = ok(convertAction(stall(), 'player', 'A2', 'gam', data));
-    expect(you(after).thisMonth.trustOnBuild).toBe(-8);
+    const after = ok(convertAction(stall(), 'player', 'A2', 'rest', data));
+    expect(you(after).thisMonth.trustOnBuild).toBe(2);
   });
 
   it('converting there and back in one month never gains cash', () => {
     const s = stall();
-    const there = ok(convertAction(s, 'player', 'A2', 'gam', data));
+    const there = ok(convertAction(s, 'player', 'A2', 'bar', data));
     const back = ok(convertAction(there, 'player', 'A2', 'stall', data));
     expect(you(back).cash).toBeLessThan(you(s).cash);
     expect(nw(back)).toBeLessThan(nw(s));

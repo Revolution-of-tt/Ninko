@@ -1,5 +1,5 @@
-// Fight panel (GDD v3.0 §23): opened from "Raid…" on a rival block. Shows Defense, a fighter
-// slider, "Win chance now", costs, loot and expected losses; Confirm orders the secret raid.
+// Fight panel (GDD v3.0 §23): opened from "Attack…" on a rival block. Shows Defense, a fighter
+// slider, "Win chance now", costs, loot and expected losses; Confirm orders the secret attack.
 
 import { useState } from 'react';
 import { gameData } from '../data';

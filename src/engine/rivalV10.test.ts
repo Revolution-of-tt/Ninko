@@ -72,7 +72,8 @@ describe('rival v10', () => {
   });
 
   it('converts its lowest-earning ready business into the best affordable type', () => {
-    let s = fullTown(give(game(5, { cash: 14000 }), 'A2', { type: 'bar', startedMonth: 1, staffed: true }));
+    // Month 6: the den is unlocked (early lock, v3.1).
+    let s = fullTown(give(game(6, { cash: 14000 }), 'A2', { type: 'bar', startedMonth: 1, staffed: true }));
     s = give(s, 'B2', stall);
     const after = rivalTurn(s, data);
     expect(log(after)[0]).toMatchObject({ kind: 'convert', blockId: 'B2', from: 'stall', to: 'gam' });
@@ -91,13 +92,13 @@ describe('rival v10', () => {
     expect(log(rivalTurn(poor, data))[0]).toMatchObject({ kind: 'convert', to: 'rest' });
   });
 
-  it('needs at least 4 months of earning, counting demolition', () => {
-    // Month 13: bar demolition 14, opens 15 → 4 months. Venue opens 16 → 3 months: skipped.
-    const m13 = fullTown(give(game(13, { cash: 50000 }), 'A2', stall));
-    expect(log(rivalTurn(m13, data))[0]).toMatchObject({ kind: 'convert', to: 'bar' });
-    // Month 14: the bar would only earn 3 months.
+  it('needs at least 4 months of earning (no demolition month since v3.1)', () => {
+    // Month 14: bar opens 15 → 4 months. Venue and den open 16 → 3 months: skipped.
     const m14 = fullTown(give(game(14, { cash: 50000 }), 'A2', stall));
-    expect(kinds(rivalTurn(m14, data))).not.toContain('convert');
+    expect(log(rivalTurn(m14, data))[0]).toMatchObject({ kind: 'convert', to: 'bar' });
+    // Month 15: the bar would only earn 3 months.
+    const m15 = fullTown(give(game(15, { cash: 50000 }), 'A2', stall));
+    expect(kinds(rivalTurn(m15, data))).not.toContain('convert');
   });
 
   it('keeps its reserve when converting', () => {
@@ -107,7 +108,7 @@ describe('rival v10', () => {
   });
 
   it('skips gambling dens when converting at low Trust', () => {
-    const s = fullTown(give(game(5, { cash: 50000, trust: 39 }), 'A2', stall));
+    const s = fullTown(give(game(6, { cash: 50000, trust: 39 }), 'A2', stall));
     expect(log(rivalTurn(s, data))[0]).toMatchObject({ kind: 'convert', to: 'ent' });
   });
 

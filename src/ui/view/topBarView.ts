@@ -1,9 +1,19 @@
-// What the top bar shows (screens.md §3). Rival cash is never included.
+// What the top bar shows (screens.md §3, GDD v3.1 §23). Rival cash is never included.
 
 import type { GameData } from '../../data';
-import { formatYen, netWorth, workingGangMembers, type GameState, type Owner } from '../../engine';
+import {
+  formatYen,
+  netWorth,
+  suspicionForecast,
+  trustForecast,
+  workingGangMembers,
+  type GameState,
+  type MeterForecast,
+  type MeterPart,
+  type Owner,
+} from '../../engine';
 import { freeJump } from './fightTextView';
-import { gangSummary } from './words';
+import { businessName, gangSummary, signed } from './words';
 
 export interface TopBarView {
   monthText: string;
@@ -11,13 +21,22 @@ export interface TopBarView {
   netWorth: string;
   trust: number;
   trustMax: number;
+  /** "(+3/mo)": Trust change at this month's end. */
+  trustChange: string;
+  /** Hover breakdown, e.g. "Restaurant +1 · Village fees +2". */
+  trustTip: string;
   suspicion: number;
   raidAt: number;
+  /** "(−6/mo)": Suspicion change at this month's end (a pending attack included). */
+  suspicionChange: string;
+  suspicionTip: string;
   suspicionWarning: boolean;
+  /** "Suspicion 62 → next month ~104 ⚠ police raid" when next month's projection reaches the police raid line. */
+  policeRaidAhead: string | null;
   gang: string;
   rivalNetWorth: string;
   rivalGang: string;
-  /** "+5 this month" when the rival's free gang members rose since the end of last month, else null. */
+  /** "⚠ Rival hired 3 free men this month", "⚠ Rival has 2 more free men", or null. */
   rivalFreeJump: string | null;
 }
 
@@ -25,21 +44,64 @@ function gang(state: GameState, owner: Owner, data: GameData): string {
   return gangSummary(workingGangMembers(state.town, owner, data), state.families[owner].gangMembers);
 }
 
+const SOURCE_NAMES: Record<string, string> = {
+  villages: 'Villages',
+  cooling: 'Cooling',
+  bribes: 'Bribes',
+  fights: 'Fights',
+  attack: 'Your attack (if it goes ahead)',
+  fees: 'Village fees',
+  builds: 'Built this month',
+};
+
+function partName(p: MeterPart, data: GameData): string {
+  return SOURCE_NAMES[p.source] ?? businessName(p.source as never, data);
+}
+
+/** "Bar +3 · Villages −2 · Cooling −5 = −4 this month". */
+function tip(label: string, f: MeterForecast, data: GameData): string {
+  if (f.parts.length === 0) return `${label}: no change at the end of this month`;
+  const parts = f.parts.map((p) => `${partName(p, data)} ${signed(p.amount)}`).join(' · ');
+  return `${label} at the end of this month: ${parts} = ${signed(f.change)}`;
+}
+
+const perMonth = (f: MeterForecast) => `(${signed(f.change)}/mo)`;
+
+const men = (n: number) => (n === 1 ? '1 free man' : `${n} free men`);
+
+/** Only real hires count as "hired"; a rise without hiring (e.g. staff freed by a convert) is "more free men". */
+export function rivalFreeText(state: GameState, data: GameData): string | null {
+  const jump = freeJump(state, 'rival', data);
+  if (jump <= 0) return null;
+  const hired = Math.min(jump, state.families.rival.thisMonth.recruited);
+  if (hired === 0) return `⚠ Rival has ${jump} more free ${jump === 1 ? 'man' : 'men'}`;
+  const rest = jump - hired;
+  return `⚠ Rival hired ${men(hired)} this month${rest > 0 ? ` (+${rest} more free)` : ''}`;
+}
+
 export function topBarView(state: GameState, data: GameData): TopBarView {
   const you = state.families.player;
   const month = Math.min(state.month, data.game.months);
+  const sus = suspicionForecast(state, 'player', data);
+  const tru = trustForecast(state, 'player', data);
+  const raidAhead = !state.over && sus.next >= data.suspicion.raidAt;
   return {
     monthText: `Month ${month} of ${data.game.months}`,
     cash: formatYen(you.cash),
     netWorth: formatYen(netWorth(state, 'player', data)),
     trust: Math.round(you.trust),
     trustMax: data.trust.max,
+    trustChange: perMonth(tru),
+    trustTip: tip('Trust', tru, data),
     suspicion: Math.round(you.suspicion),
     raidAt: data.suspicion.raidAt,
+    suspicionChange: perMonth(sus),
+    suspicionTip: tip('Suspicion', sus, data),
     suspicionWarning: you.suspicion >= data.suspicion.warnAt,
+    policeRaidAhead: raidAhead ? `Suspicion ${Math.round(sus.now)} → next month ~${Math.round(sus.next)} ⚠ police raid` : null,
     gang: gang(state, 'player', data),
     rivalNetWorth: formatYen(netWorth(state, 'rival', data)),
     rivalGang: gang(state, 'rival', data),
-    rivalFreeJump: freeJump(state, 'rival', data) > 0 ? `+${freeJump(state, 'rival', data)} this month` : null,
+    rivalFreeJump: rivalFreeText(state, data),
   };
 }

@@ -4,6 +4,8 @@ import { createGame, type GameState } from '../../engine';
 import { editBlock, normalTestTown } from '../../engine/testSupport';
 import { tileView } from './tileView';
 import { topBarView } from './topBarView';
+import { orderFight, suspicionForecast } from '../../engine';
+import { fightGame } from '../../engine/fights/fightTestSupport';
 import { gangSummary, percentText } from './words';
 
 const game = (): GameState => ({
@@ -61,6 +63,25 @@ describe('top bar', () => {
       topBarView({ ...s, families: { ...s.families, player: { ...s.families.player, suspicion } } }, data);
     expect(at(79).suspicionWarning).toBe(false);
     expect(at(80).suspicionWarning).toBe(true);
+  });
+
+  it('shows the change at month end with a breakdown, and warns when next month reaches the police raid', () => {
+    const s = game();
+    const v = topBarView(s, data);
+    // Start: 2 Villages (−1 each), cooling −5; Mid fees on 2 Villages.
+    expect(v.suspicionChange).toBe('(−7/mo)');
+    expect(v.suspicionTip).toBe('Suspicion at the end of this month: Villages −2 · Cooling −5 = −7');
+    expect(v.trustChange).toMatch(/^\([+−]\d+\/mo\)$/);
+    expect(v.policeRaidAhead).toBeNull();
+    // An attack ordered (+20 Suspicion): from 90 the projection passes 100; without it, it doesn't.
+    const base = fightGame({ playerFree: 10 });
+    const ordered = orderFight(base, 'player', 'D3', 6, data);
+    if (!ordered.ok) throw new Error(ordered.error);
+    const hot = (s0: GameState): GameState => ({ ...s0, families: { ...s0.families, player: { ...s0.families.player, suspicion: 90 } } });
+    expect(topBarView(hot(base), data).policeRaidAhead).toBeNull();
+    const next = Math.round(suspicionForecast(hot(ordered.state), 'player', data).next);
+    expect(next).toBeGreaterThanOrEqual(100);
+    expect(topBarView(hot(ordered.state), data).policeRaidAhead).toBe(`Suspicion 90 → next month ~${next} ⚠ police raid`);
   });
 });
 

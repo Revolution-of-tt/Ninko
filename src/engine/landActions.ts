@@ -2,7 +2,7 @@
 // each returns the new state, or a friendly error instead of throwing.
 
 import type { BusinessId, GameData } from '../data';
-import { fail, settle, type ActionResult, type HireOption } from './actions';
+import { fail, lockProblem, settle, type ActionResult, type HireOption } from './actions';
 import { actionErrors as err } from './actionErrors';
 import { businessData, isClosed, isReady, needsStaff } from './blockRules';
 import * as orders from './orders';
@@ -38,6 +38,8 @@ export function convertAction(
   const old = businessData(block, data);
   if (!old) return fail(err.noBusiness());
   if (old.id === type) return fail(err.sameBusiness(old.name));
+  const lock = lockProblem(state, type, data);
+  if (lock) return fail(lock);
   return settle(state, orders.convertBusiness(state, owner, blockId, type, data), owner, data, hireMissing);
 }
 

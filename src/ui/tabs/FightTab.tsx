@@ -1,4 +1,4 @@
-// Fight tab (S3): your raid order this month (with Cancel) and every fight this game, both families.
+// Fight tab (S3): your attack order this month (with Cancel) and every fight this game, both families.
 
 import { gameData } from '../../data';
 import type { GameState } from '../../engine';
@@ -10,7 +10,7 @@ export default function FightTab({ state, onCancel }: { state: GameState; onCanc
   return (
     <div className="tab-body">
       <h3>This month</h3>
-      <OrderLine state={state} onCancel={onCancel} empty="No raid ordered. Click a rival business to raid it." />
+      <OrderLine state={state} onCancel={onCancel} empty="No attack ordered. Click a rival business to attack it." />
 
       <h3>Fights this game</h3>
       {history.length === 0 ? (

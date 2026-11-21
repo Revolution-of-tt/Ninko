@@ -25,9 +25,8 @@ function Tile({ v, selected, onSelect }: { v: TileView; selected: boolean; onSel
         )}
       </div>
       <div className="tile-title">{v.title}</div>
-      <div className={`tile-sub ${v.needsStaff || v.unguarded ? 'needs-staff' : ''}`}>{v.subline}</div>
-      {v.closed && <div className="tile-closed">{v.closed}</div>}
-      {v.raidOrdered && <div className="tile-raid">⚔ Raid ordered</div>}
+      <div className={`tile-sub ${v.closed ? 'tile-closed' : v.needsStaff || v.unguarded ? 'needs-staff' : ''}`}>{v.subline}</div>
+      {v.raidOrdered && <div className="tile-raid">⚔ Attack ordered</div>}
       {v.tags.length > 0 && (
         <div className="tile-tags">
           {v.tags.map((t) => (

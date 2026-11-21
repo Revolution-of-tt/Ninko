@@ -86,17 +86,19 @@ export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: 
                 key={b.id}
                 role="radio"
                 aria-checked={choice === b.id}
-                className={`business-row ${choice === b.id ? 'chosen' : ''}`}
+                disabled={b.locked !== null}
+                className={`business-row ${choice === b.id ? 'chosen' : ''} ${b.locked ? 'locked' : ''}`}
                 onClick={() => setChoice(b.id)}
               >
                 <span className="row-top">
                   <strong>{b.name}</strong>
-                  <span>{b.cost}</span>
+                  <span>{b.locked ?? b.cost}</span>
                 </span>
                 <span className="row-facts">
                   {b.perMonth} · {b.opens} · {b.gang}
                 </span>
                 <span className="row-facts muted">{b.suspicion}</span>
+                {!b.locked && <span className="row-facts payback">{b.payback}</span>}
               </button>
             ))}
           </div>
@@ -124,19 +126,20 @@ export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: 
                 key={b.id}
                 role="radio"
                 aria-checked={convertTo === b.id}
-                disabled={b.current}
-                className={`business-row ${convertTo === b.id ? 'chosen' : ''}`}
+                disabled={b.current || b.locked !== null}
+                className={`business-row ${convertTo === b.id ? 'chosen' : ''} ${b.locked && !b.current ? 'locked' : ''}`}
                 onClick={() => setConvertTo(b.id)}
               >
                 <span className="row-top">
                   <strong>{b.name}</strong>
-                  <span>{b.cost}</span>
+                  <span>{b.locked && !b.current ? b.locked : b.cost}</span>
                 </span>
                 <span className="row-facts">{b.costNote}</span>
                 <span className="row-facts">
                   {b.perMonth} · {b.opens} · {b.gang}
                 </span>
                 <span className="row-facts muted">{b.suspicion}</span>
+                {!b.locked && !b.current && <span className="row-facts payback">{b.payback}</span>}
               </button>
             ))}
           </div>
@@ -155,7 +158,7 @@ export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: 
         <section>
           <h3>Fight</h3>
           <button className="wide primary" disabled={!v.raid.ok || state.over} onClick={() => setRaiding(true)}>
-            Raid…
+            Attack…
           </button>
           {v.raid.reason && <p className="muted small">{v.raid.reason}</p>}
         </section>

@@ -23,7 +23,14 @@ describe('rival turn', () => {
     const s = rivalTurn(game(), data);
     expect(kinds(s)[0]).toBe('buy');
     expect(kinds(s)).toContain('build');
-    // With ¥12,000 its best affordable first business is a venue (a gambling den breaks the reserve).
+    // Month 1: venues and dens are locked (v3.1), so its best first business is a bar.
+    expect(s.town.blocks.find((b) => b.business?.type === 'bar' && b.owner === 'rival')).toBeTruthy();
+    expect(s.town.blocks.some((b) => b.owner === 'rival' && (b.business?.type === 'ent' || b.business?.type === 'gam'))).toBe(false);
+    expect(rival(s).cash).toBeGreaterThanOrEqual(reserve(s));
+  });
+
+  it('from month 4 its best affordable first business with ¥12,000 is a venue (a den breaks the reserve)', () => {
+    const s = rivalTurn({ ...game(), month: 4 }, data);
     expect(s.town.blocks.find((b) => b.business?.type === 'ent' && b.owner === 'rival')).toBeTruthy();
     expect(rival(s).cash).toBeGreaterThanOrEqual(reserve(s));
   });
@@ -53,12 +60,14 @@ describe('rival turn', () => {
   });
 
   it('rule 4: never builds a gambling den while Trust is below 40', () => {
-    let s = editBlock(game(), 'A2', { owner: 'rival' });
+    // Month 6: the den is unlocked (v3.1).
+    const m6 = (): GameState => ({ ...game(), month: 6 });
+    let s = editBlock(m6(), 'A2', { owner: 'rival' });
     s = rivalTurn(withRival(s, { cash: 100000, trust: 39 }), data);
     expect(rivalBlocks(s).some((b) => b.business?.type === 'gam')).toBe(false);
     expect(rivalBlocks(s).some((b) => b.business?.type === 'ent')).toBe(true);
 
-    let rich = editBlock(game(), 'A2', { owner: 'rival' });
+    let rich = editBlock(m6(), 'A2', { owner: 'rival' });
     rich = rivalTurn(withRival(rich, { cash: 100000, trust: 40 }), data);
     expect(rivalBlocks(rich).some((b) => b.business?.type === 'gam')).toBe(true);
   });

@@ -135,3 +135,11 @@ Month order (this is how the sheet calculates; match it):
 **Decided while building:** the loot estimate leaves out the rival's Trust effect; expected losses say "(if nothing changes)"; "+N this month" for any rise in the rival's free gang members; a closed business is left out of "Ready to open" and "Staff all" until it reopens; the fighter slider goes up to your free gang members + 10.
 
 **After S3:** playtest with 3 people (first-time player ≤ 45 min, at least one fight each, GDD §19 Q11–15), then decide on Takeover, event cards, adjacency and upgrade cards.
+
+---
+
+## S4a · Playtest fixes, Attack wording, early lock (GDD v3.1, data v14)
+**Goal:** the v3.1 rule changes that don't touch the rival's habits (early lock, convert without a demolition month), "Attack" everywhere, and the playtest fixes from GDD §23 "v3.1 additions".
+**You'll see:** venue and den rows "Available from month 4/6"; "Pays back in ~N months on land you own"; "Suspicion 14 (−6/mo)" and the "→ next month ~104 ⚠ police raid" warning; "Attack…" and the new banners; Staff all with a confirm step; the game fits a 13-inch laptop window.
+**Result (Nov 20):** 448 tests pass, build passes. Scripted plans: Honest ¥181,804, Greedy ¥178,294 (every month within 1%, fights on and off). `npm run balance` (nothing tuned): first mover 53.4% (design sim 53.3%; the mirror gate is replaced in S4b), 0.56 fights per game (was 2.96: the tier-1 rival rarely has a venue or den to attack now), 0.00 police raids, 0% bankruptcies. Details: `docs/S4a_report.md`.
+**Decided while building:** the "YOU LOST" banner also shows the losses; the closed text replaces the tile's sub-line (no separate badge); "Staff all" shows in the Property tab with 1+ waiting and in the Street Report with 2+; the lock check (`lockProblems`) runs in the full-game tests, not in `checkInvariants` (rule tests place dens by hand in early months).

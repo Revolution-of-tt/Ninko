@@ -13,6 +13,7 @@ export const actionErrors = {
   notEmptySpace: () => 'Businesses can only be built on Empty space.',
   alreadyBuilt: (businessName: string) => `There's already a ${businessName} here.`,
   unknownBusiness: (id: string) => `There is no business called "${id}".`,
+  locked: (businessName: string, month: number) => `${businessName}: available from month ${month}`,
   unknownFeeLevel: (id: string) => `There is no fee level "${id}".`,
   recruitAtLeastOne: () => 'Recruit at least 1 gang member.',
   alreadyBribed: () => "You've already bribed the police this month.",

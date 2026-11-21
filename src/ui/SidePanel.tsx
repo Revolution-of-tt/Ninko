@@ -76,7 +76,7 @@ export default function SidePanel({ game }: { game: GameApi }) {
         {!blockOpen && tab === 'Gang' && <GangTab state={state} onRecruit={game.recruit} onDismiss={game.dismiss} />}
         {!blockOpen && tab === 'Fees' && <FeesTab state={state} onSetFee={game.setFee} />}
         {!blockOpen && tab === 'Police' && <PoliceTab state={state} onBribe={game.bribe} />}
-        {!blockOpen && tab === 'Property' && <PropertyTab state={state} />}
+        {!blockOpen && tab === 'Property' && <PropertyTab state={state} onStaffAll={game.staffAll} />}
         {!blockOpen && tab === 'Fight' && <FightTab state={state} onCancel={game.cancelRaid} />}
       </div>
 

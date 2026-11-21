@@ -157,7 +157,7 @@ function fightLines(rs: Result[]): string[] {
     `Police raids/family:    ${police.toFixed(2)}  ${mark(police <= POLICE_MAX)} (target ≤ ${POLICE_MAX}; design ${DESIGN.police})`,
     `Bankruptcies:           ${bankrupt.toFixed(1)}% of games  ${mark(bankrupt <= BANKRUPT_MAX)} (target ≤ ${BANKRUPT_MAX}%; design ${DESIGN.bankrupt}%)`,
     `Fights in months ${LATE_FROM}–18:  ${late.toFixed(0)}% (info; design ${DESIGN.late}%)`,
-    `Raid targets:           ${targets.join(' · ') || 'none'} (info; design: mostly venues and dens)`,
+    `Attack targets:         ${targets.join(' · ') || 'none'} (info; design: mostly venues and dens)`,
   ];
 }
 

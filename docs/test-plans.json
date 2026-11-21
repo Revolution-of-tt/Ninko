@@ -9,16 +9,16 @@
       "build": {
         "stall": 0,
         "rest": 0,
-        "bar": 0,
-        "ent": 1,
+        "bar": 1,
+        "ent": 0,
         "gam": 0
       },
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 2400,
-        "netWorth": 17615,
-        "trust": 49,
+        "cash": 6400,
+        "netWorth": 18815,
+        "trust": 52,
         "suspicion": 3,
         "gangMembers": 6,
         "raid": false
@@ -39,9 +39,9 @@
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 2298,
-        "netWorth": 17676.2,
-        "trust": 51,
+        "cash": 7936.96,
+        "netWorth": 20515.16,
+        "trust": 54,
         "suspicion": 0,
         "gangMembers": 6,
         "raid": false
@@ -49,167 +49,6 @@
     },
     {
       "month": 3,
-      "buyVillage": 0,
-      "buyShop": 0,
-      "buyEmptySpace": 1,
-      "build": {
-        "stall": 1,
-        "rest": 0,
-        "bar": 0,
-        "ent": 0,
-        "gam": 0
-      },
-      "feeLevel": "L",
-      "bribe": 0,
-      "expected": {
-        "cash": 3461.18,
-        "netWorth": 20810.84,
-        "trust": 54,
-        "suspicion": 0,
-        "gangMembers": 8,
-        "raid": false
-      }
-    },
-    {
-      "month": 4,
-      "buyVillage": 0,
-      "buyShop": 0,
-      "buyEmptySpace": 1,
-      "build": {
-        "stall": 0,
-        "rest": 0,
-        "bar": 1,
-        "ent": 0,
-        "gam": 0
-      },
-      "feeLevel": "L",
-      "bribe": 0,
-      "expected": {
-        "cash": 1778.9,
-        "netWorth": 23553.36,
-        "trust": 56,
-        "suspicion": 0,
-        "gangMembers": 8,
-        "raid": false
-      }
-    },
-    {
-      "month": 5,
-      "buyVillage": 1,
-      "buyShop": 0,
-      "buyEmptySpace": 1,
-      "build": {
-        "stall": 0,
-        "rest": 1,
-        "bar": 0,
-        "ent": 0,
-        "gam": 0
-      },
-      "feeLevel": "L",
-      "bribe": 0,
-      "expected": {
-        "cash": 847.86,
-        "netWorth": 27500.51,
-        "trust": 61,
-        "suspicion": 2,
-        "gangMembers": 11,
-        "raid": false
-      }
-    },
-    {
-      "month": 6,
-      "buyVillage": 0,
-      "buyShop": 0,
-      "buyEmptySpace": 1,
-      "build": {
-        "stall": 1,
-        "rest": 0,
-        "bar": 0,
-        "ent": 0,
-        "gam": 0
-      },
-      "feeLevel": "L",
-      "bribe": 0,
-      "expected": {
-        "cash": 5002.32,
-        "netWorth": 33666.62,
-        "trust": 66,
-        "suspicion": 2,
-        "gangMembers": 13,
-        "raid": false
-      }
-    },
-    {
-      "month": 7,
-      "buyVillage": 0,
-      "buyShop": 0,
-      "buyEmptySpace": 1,
-      "build": {
-        "stall": 0,
-        "rest": 0,
-        "bar": 0,
-        "ent": 1,
-        "gam": 0
-      },
-      "feeLevel": "L",
-      "bribe": 0,
-      "expected": {
-        "cash": 2411.08,
-        "netWorth": 38341.17,
-        "trust": 67,
-        "suspicion": 2,
-        "gangMembers": 13,
-        "raid": false
-      }
-    },
-    {
-      "month": 8,
-      "buyVillage": 0,
-      "buyShop": 0,
-      "buyEmptySpace": 1,
-      "build": {
-        "stall": 0,
-        "rest": 1,
-        "bar": 0,
-        "ent": 0,
-        "gam": 0
-      },
-      "feeLevel": "L",
-      "bribe": 0,
-      "expected": {
-        "cash": 5350.7,
-        "netWorth": 44700.79,
-        "trust": 73,
-        "suspicion": 2,
-        "gangMembers": 13,
-        "raid": false
-      }
-    },
-    {
-      "month": 9,
-      "buyVillage": 0,
-      "buyShop": 0,
-      "buyEmptySpace": 1,
-      "build": {
-        "stall": 0,
-        "rest": 0,
-        "bar": 1,
-        "ent": 0,
-        "gam": 0
-      },
-      "feeLevel": "L",
-      "bribe": 0,
-      "expected": {
-        "cash": 10338.62,
-        "netWorth": 54163.01,
-        "trust": 78,
-        "suspicion": 7,
-        "gangMembers": 17,
-        "raid": false
-      }
-    },
-    {
-      "month": 10,
       "buyVillage": 0,
       "buyShop": 0,
       "buyEmptySpace": 0,
@@ -223,11 +62,172 @@
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 23273.18,
-        "netWorth": 67321.26,
-        "trust": 83,
-        "suspicion": 15,
-        "gangMembers": 19,
+        "cash": 9490.88,
+        "netWorth": 22235.54,
+        "trust": 56,
+        "suspicion": 0,
+        "gangMembers": 6,
+        "raid": false
+      }
+    },
+    {
+      "month": 4,
+      "buyVillage": 0,
+      "buyShop": 0,
+      "buyEmptySpace": 1,
+      "build": {
+        "stall": 0,
+        "rest": 0,
+        "bar": 0,
+        "ent": 1,
+        "gam": 0
+      },
+      "feeLevel": "L",
+      "bribe": 0,
+      "expected": {
+        "cash": 1561.76,
+        "netWorth": 21531.22,
+        "trust": 55,
+        "suspicion": 0,
+        "gangMembers": 6,
+        "raid": false
+      }
+    },
+    {
+      "month": 5,
+      "buyVillage": 0,
+      "buyShop": 0,
+      "buyEmptySpace": 1,
+      "build": {
+        "stall": 1,
+        "rest": 0,
+        "bar": 0,
+        "ent": 0,
+        "gam": 0
+      },
+      "feeLevel": "L",
+      "bribe": 0,
+      "expected": {
+        "cash": 1132.16,
+        "netWorth": 23079.81,
+        "trust": 58,
+        "suspicion": 0,
+        "gangMembers": 7,
+        "raid": false
+      }
+    },
+    {
+      "month": 6,
+      "buyVillage": 0,
+      "buyShop": 0,
+      "buyEmptySpace": 1,
+      "build": {
+        "stall": 0,
+        "rest": 1,
+        "bar": 0,
+        "ent": 0,
+        "gam": 0
+      },
+      "feeLevel": "L",
+      "bribe": 0,
+      "expected": {
+        "cash": 1594.44,
+        "netWorth": 26923.74,
+        "trust": 62,
+        "suspicion": 3,
+        "gangMembers": 10,
+        "raid": false
+      }
+    },
+    {
+      "month": 7,
+      "buyVillage": 1,
+      "buyShop": 0,
+      "buyEmptySpace": 1,
+      "build": {
+        "stall": 1,
+        "rest": 0,
+        "bar": 0,
+        "ent": 0,
+        "gam": 0
+      },
+      "feeLevel": "L",
+      "bribe": 0,
+      "expected": {
+        "cash": 3979.76,
+        "netWorth": 32794.25,
+        "trust": 67,
+        "suspicion": 3,
+        "gangMembers": 13,
+        "raid": false
+      }
+    },
+    {
+      "month": 8,
+      "buyVillage": 0,
+      "buyShop": 0,
+      "buyEmptySpace": 1,
+      "build": {
+        "stall": 0,
+        "rest": 0,
+        "bar": 0,
+        "ent": 1,
+        "gam": 0
+      },
+      "feeLevel": "L",
+      "bribe": 0,
+      "expected": {
+        "cash": 1419.38,
+        "netWorth": 37502.66,
+        "trust": 68,
+        "suspicion": 3,
+        "gangMembers": 13,
+        "raid": false
+      }
+    },
+    {
+      "month": 9,
+      "buyVillage": 0,
+      "buyShop": 0,
+      "buyEmptySpace": 1,
+      "build": {
+        "stall": 0,
+        "rest": 1,
+        "bar": 0,
+        "ent": 0,
+        "gam": 0
+      },
+      "feeLevel": "L",
+      "bribe": 0,
+      "expected": {
+        "cash": 4389.86,
+        "netWorth": 43896.2,
+        "trust": 74,
+        "suspicion": 3,
+        "gangMembers": 13,
+        "raid": false
+      }
+    },
+    {
+      "month": 10,
+      "buyVillage": 0,
+      "buyShop": 0,
+      "buyEmptySpace": 1,
+      "build": {
+        "stall": 0,
+        "rest": 0,
+        "bar": 1,
+        "ent": 0,
+        "gam": 0
+      },
+      "feeLevel": "L",
+      "bribe": 0,
+      "expected": {
+        "cash": 9426.82,
+        "netWorth": 53410.59,
+        "trust": 79,
+        "suspicion": 8,
+        "gangMembers": 17,
         "raid": false
       }
     },
@@ -246,10 +246,10 @@
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 29968.34,
-        "netWorth": 79999.58,
-        "trust": 89,
-        "suspicion": 22,
+        "cash": 15295.9,
+        "netWorth": 65261.54,
+        "trust": 85,
+        "suspicion": 15,
         "gangMembers": 20,
         "raid": false
       }
@@ -269,10 +269,10 @@
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 45375.34,
-        "netWorth": 95669.3,
-        "trust": 95,
-        "suspicion": 32,
+        "cash": 30450.9,
+        "netWorth": 80677.96,
+        "trust": 91,
+        "suspicion": 25,
         "gangMembers": 22,
         "raid": false
       }
@@ -292,10 +292,10 @@
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 61760.34,
-        "netWorth": 112322.28,
-        "trust": 100,
-        "suspicion": 42,
+        "cash": 46583.9,
+        "netWorth": 97077.6,
+        "trust": 97,
+        "suspicion": 35,
         "gangMembers": 22,
         "raid": false
       }
@@ -315,10 +315,10 @@
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 78460.34,
-        "netWorth": 129295.62,
+        "cash": 63094.9,
+        "netWorth": 113860.57,
         "trust": 100,
-        "suspicion": 52,
+        "suspicion": 45,
         "gangMembers": 22,
         "raid": false
       }
@@ -338,10 +338,10 @@
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 95160.34,
-        "netWorth": 146274.43,
+        "cash": 79794.9,
+        "netWorth": 130837.98,
         "trust": 100,
-        "suspicion": 62,
+        "suspicion": 55,
         "gangMembers": 22,
         "raid": false
       }
@@ -361,10 +361,10 @@
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 111860.34,
-        "netWorth": 163258.81,
+        "cash": 96494.9,
+        "netWorth": 147820.95,
         "trust": 100,
-        "suspicion": 72,
+        "suspicion": 65,
         "gangMembers": 22,
         "raid": false
       }
@@ -384,10 +384,10 @@
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 128560.34,
-        "netWorth": 180248.88,
+        "cash": 113194.9,
+        "netWorth": 164809.57,
         "trust": 100,
-        "suspicion": 82,
+        "suspicion": 75,
         "gangMembers": 22,
         "raid": false
       }
@@ -407,10 +407,10 @@
       "feeLevel": "L",
       "bribe": 0,
       "expected": {
-        "cash": 145260.34,
-        "netWorth": 197244.75,
+        "cash": 129894.9,
+        "netWorth": 181803.96,
         "trust": 100,
-        "suspicion": 92,
+        "suspicion": 85,
         "gangMembers": 22,
         "raid": false
       }

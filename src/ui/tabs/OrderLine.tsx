@@ -1,4 +1,4 @@
-// "Raid ordered on D2 · 6 fighters · ¥1,200 · Cancel" (plan area and Fight tab).
+// "Attack ordered on D2 · 6 fighters · ¥1,200 · Cancel" (plan area and Fight tab).
 
 import { gameData } from '../../data';
 import type { GameState } from '../../engine';

@@ -54,8 +54,8 @@ describe('Block panel', () => {
     expect(v.sell!.label).toMatch(/^Sell · ¥[\d,]+ \(the business is lost\)$/);
     expect(v.convert).toHaveLength(5);
     expect(v.convert.find((r) => r.id === 'bar')!.current).toBe(true);
-    expect(v.convert.find((r) => r.id === 'ent')).toMatchObject({ cost: '¥9,000', costNote: '¥8,000 build + ¥1,000 demolition', opens: 'Opens month 5' });
-    expect(convertPreview(readyBar(), 'A2', 'ent', data).label).toBe('Convert to Entertainment venue · ¥9,000 · opens month 5');
+    expect(v.convert.find((r) => r.id === 'rest')).toMatchObject({ cost: '¥3,500', costNote: '¥2,500 build + ¥1,000 demolition', opens: 'Opens month 3' });
+    expect(convertPreview(readyBar(), 'A2', 'rest', data).label).toBe('Convert to Restaurant · ¥3,500 · opens month 3');
   });
 
   it('a business started this month: "Can sell from next month"', () => {
@@ -73,7 +73,7 @@ describe('Street Report', () => {
       ['Bar on A2 (needs 2)', 'Staff ¥800'],
       ['Restaurant on B2 (needs 1)', 'Staff ¥400'],
     ]);
-    expect(v.all).toEqual({ label: 'Staff all · ¥1,200', error: null });
+    expect(v.all).toEqual({ label: 'Staff all · ¥1,200', error: null, confirm: 'Staffs 2 businesses · hires 3 (¥1,200) · leaves you 0 free' });
     expect(readyToOpen(staff(s, 'A2'), data).items).toHaveLength(1);
     expect(streetReportView(s, data).ready.items).toHaveLength(2);
   });
@@ -100,5 +100,29 @@ describe('18 months', () => {
     let s = newGame({ seed: 4, data });
     while (!s.over) s = endMonth(s, data);
     expect(endView(s, data).bars).toHaveLength(18);
+  });
+});
+
+describe('early lock and payback in the Build and Convert panels (S4a)', () => {
+  it('Build: venue and den show "Available from month N" until unlocked; every open type shows its payback', () => {
+    const rows = panel(buy(game(), 'A2'), 'A2').businesses;
+    expect(rows.find((r) => r.id === 'ent')!.locked).toBe('Available from month 4');
+    expect(rows.find((r) => r.id === 'gam')!.locked).toBe('Available from month 6');
+    expect(rows.find((r) => r.id === 'bar')!.locked).toBeNull();
+    for (const r of rows) expect(r.payback).toMatch(/^Pays back in ~\d+ months? on land you own$/);
+    let m4 = buy(game(), 'A2');
+    while (m4.month < 4) m4 = nextMonth(m4);
+    expect(panel(m4, 'A2').businesses.find((r) => r.id === 'ent')!.locked).toBeNull();
+  });
+
+  it('Convert: locked targets are marked too', () => {
+    const rows = panel(nextMonth(build(buy(game(), 'A2'), 'A2', 'stall')), 'A2').convert;
+    expect(rows.find((r) => r.id === 'ent')!.locked).toBe('Available from month 4');
+    expect(rows.find((r) => r.id === 'bar')!.locked).toBeNull();
+  });
+
+  it('Staff all with a single waiting business still offers the confirm line', () => {
+    const s = nextMonth(build(buy(game(200000, 4), 'A2'), 'A2', 'bar'));
+    expect(readyToOpen(s, data).all!.confirm).toMatch(/^Staffs 1 business · (hires \d+ \(¥[\d,]+\)|no hiring) · leaves you \d+ free$/);
   });
 });

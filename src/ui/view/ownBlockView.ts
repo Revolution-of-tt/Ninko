@@ -6,8 +6,12 @@ import {
   convertAction,
   earningsEstimate,
   formatYen,
+  freeGangMembers,
   isClosed,
+  isUnlocked,
   needsStaff,
+  paybackMonths,
+  unlockMonth,
   previewMove,
   salePrice,
   sellAction,
@@ -28,6 +32,14 @@ export function moveLabel(action: string, p: MovePreview): string {
   return `${action} · ${formatYen(p.cost)}${hire}`;
 }
 
+/** "Pays back in ~4 months on land you own" (engine paybackMonths; same income as "about ¥/month"). */
+function paybackText(state: GameState, block: Block, b: Business, data: GameData): string {
+  const months = paybackMonths(state, 'player', block, b.id, data);
+  if (months === null) return "Doesn't pay back: it earns less than its salaries";
+  const n = Math.max(1, Math.round(months));
+  return `Pays back in ~${n} month${n === 1 ? '' : 's'} on land you own`;
+}
+
 /** The facts every Build and Convert row shares. */
 export function businessFacts(state: GameState, block: Block, b: Business, data: GameData, delay = 0) {
   const gang = !data.staffing.onOpening || b.buildMonths + delay === 0 ? gangMembersText(b.gangMembers) : `${gangMembersText(b.gangMembers)} when it opens`;
@@ -35,6 +47,9 @@ export function businessFacts(state: GameState, block: Block, b: Business, data:
     perMonth: `about ${formatYen(earningsEstimate(state, 'player', block, data, b.id))} a month`,
     gang,
     suspicion: `${b.riskTier.replace(/^\d+ · /, '')} risk · Suspicion ${b.suspicionPerMonth >= 0 ? '+' : ''}${b.suspicionPerMonth}/month`,
+    payback: paybackText(state, block, b, data),
+    /** Early lock: "Available from month 4", or null when it can be started now. */
+    locked: isUnlocked(b.id, state.month, data) ? null : `Available from month ${unlockMonth(b.id, data)}`,
   };
 }
 
@@ -84,25 +99,44 @@ export function staffOption(state: GameState, block: Block, data: GameData): Sta
 
 // ---------- Ready to open (Street Report) ----------
 
+export interface StaffAllView {
+  /** "Staff all · ¥1,200" */
+  label: string;
+  error: string | null;
+  /** Shown before confirming: "Staffs 2 businesses · hires 3 (¥1,200) · leaves you 0 free". */
+  confirm: string;
+}
+
 export interface ReadyToOpenView {
   items: { blockId: string; text: string; label: string; error: string | null }[];
-  /** "Staff all", when more than one business is waiting. */
-  all: { label: string; error: string | null } | null;
+  /** "Staff all", when any business is waiting. */
+  all: StaffAllView | null;
 }
 
 const shortCost = (p: MovePreview) => (p.ok && p.cost > 0 ? `Staff ${formatYen(p.cost)}` : 'Staff');
 
 export function readyToOpen(state: GameState, data: GameData): ReadyToOpenView {
-  // A business closed by a raid is left out until it reopens (staffing it now costs salaries for nothing).
+  // A business closed by an attack is left out until it reopens (staffing it now costs salaries for nothing).
   const waiting = state.town.blocks.filter((b) => b.owner === 'player' && needsStaff(b, state.month, data) && !isClosed(b, state.month));
   const items = waiting.map((b) => {
     const business = data.businesses.find((x) => x.id === b.business!.type)!;
     const preview = previewMove(state, 'player', staffAction(state, 'player', b.id, data, HIRE));
     return { blockId: b.id, text: `${business.name} on ${b.id} (needs ${business.gangMembers})`, label: shortCost(preview), error: preview.error };
   });
-  if (waiting.length < 2) return { items, all: null };
-  const all = previewMove(state, 'player', staffAllAction(state, 'player', data, HIRE));
-  return { items, all: { label: all.ok && all.cost > 0 ? `Staff all · ${formatYen(all.cost)}` : 'Staff all', error: all.error } };
+  if (waiting.length === 0) return { items, all: null };
+  return { items, all: staffAllView(state, waiting.length, data) };
+}
+
+/** "Staff all": staffs every ready business from free gang members and hires the rest (GDD v3.1 §23). */
+function staffAllView(state: GameState, count: number, data: GameData): StaffAllView {
+  const result = staffAllAction(state, 'player', data, HIRE);
+  const p = previewMove(state, 'player', result);
+  const label = p.ok && p.cost > 0 ? `Staff all · ${formatYen(p.cost)}` : 'Staff all';
+  if (!result.ok) return { label, error: p.error, confirm: '' };
+  const left = freeGangMembers(result.state.town, 'player', result.state.families.player.gangMembers, data);
+  const what = count === 1 ? 'Staffs 1 business' : `Staffs ${count} businesses`;
+  const hires = p.hires > 0 ? `hires ${p.hires} (${formatYen(p.hireCost)})` : 'no hiring';
+  return { label, error: null, confirm: `${what} · ${hires} · leaves you ${left} free` };
 }
 
 // ---------- Convert ----------
@@ -116,6 +150,8 @@ export interface ConvertRow {
   opens: string;
   gang: string;
   suspicion: string;
+  payback: string;
+  locked: string | null;
   /** This is what's here already. */
   current: boolean;
 }

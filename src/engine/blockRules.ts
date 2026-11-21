@@ -1,6 +1,6 @@
 // Small rules about single blocks: price, whether a business is open, its Suspicion.
 
-import type { Business, GameData, ZoneCode } from '../data';
+import type { Business, BusinessId, GameData, ZoneCode } from '../data';
 import type { GameState } from './state';
 import type { Block, Owner, Town } from './town';
 
@@ -8,6 +8,16 @@ export function businessData(block: Block, data: GameData): Business | null {
   if (!block.business) return null;
   const type = block.business.type;
   return data.businesses.find((b) => b.id === type) ?? null;
+}
+
+/** First month a business type can be started, built or as a convert target (data `unlock`; not listed = month 1). */
+export function unlockMonth(type: BusinessId, data: GameData): number {
+  return data.unlock[type] ?? 1;
+}
+
+/** Early lock (GDD v3.1 §6.4): the same for both families. */
+export function isUnlocked(type: BusinessId, month: number, data: GameData): boolean {
+  return month >= unlockMonth(type, data);
 }
 
 /** Build time has passed (month ≥ month started + buildMonths). */

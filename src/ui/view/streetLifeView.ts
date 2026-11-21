@@ -37,7 +37,7 @@ export interface FightMoment {
   col: number;
   row: number;
   startAt: number;
-  /** "Raid on D2: WON · loot ¥6,100 · …", shown from the end of its moment to the end of Street Life. */
+  /** "Attack on D2: WON · loot ¥6,100 · …", shown from the end of its moment to the end of Street Life. */
   banner: string;
   bannerAt: number;
 }

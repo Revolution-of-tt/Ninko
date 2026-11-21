@@ -24,38 +24,38 @@ Title → **Street Report** (start of month) → **Main screen** (plan; click bl
 - **THIS MONTH IN TOWN:** big banner, e.g. "▲ Busy", with "Same for every business and both families".
 - Five small cards with each business type's multiplier for this month (e.g. Busy: stall ×1.10, restaurant ×1.15, bar ×1.30, entertainment ×1.40, gambling ×1.60).
 - Small note: riskier businesses swing more.
-- Three cards: **Rival last month** (its actions — or, when the rival moves first, **"Rival this month"** with what it just bought), **Police** ("Suspicion 18" — number only; red with "Raid at 100!" from `warnAt`), **Townspeople** ("Trust 62 · +4.8% income").
+- Three cards: **Rival last month** (its actions — or, when the rival moves first, **"Rival this month"** with what it just bought), **Police** ("Suspicion 18" — number only; red with "Police raid at 100!" from `warnAt`), **Townspeople** ("Trust 62 · +4.8% income").
 - A line under the cards: **"Land boom: Empty spaces +X% · Village and Shops +Y% since January"** and **who moves first** ("You pick first" / "Rival picks first").
-- **Ready to open** (only when a business is waiting for staff): one row per business, "Bar on D2 (needs 2)" with a button "Staff ¥800" ("Staff" when free gang members cover it), and "Staff all · ¥X" when more than one is waiting.
+- **Ready to open** (only when a business is waiting for staff): one row per business, "Bar on D2 (needs 2)" with a button "Staff ¥800" ("Staff" when free gang members cover it), and "Staff all · ¥X…" when more than one is waiting (a confirm step shows "Staffs 2 businesses · hires 1 (¥400) · leaves you 0 free", S4a).
 - Button **Start planning →**.
 
 ## 3. Main screen
-**Top bar (72px):** "NINKYŌ 任俠" + "Month N of 18" · YOU: Cash, Net Worth, Trust (bar), Suspicion (bar), **Gang members working 9/12 · 3 free** · RIVAL box (dashed): Net Worth, Gang members working 9/11 · 2 free, Cash **hidden**.
+**Top bar (72px):** "NINKYŌ 任俠" + "Month N of 18" · YOU: Cash, Net Worth, Trust (bar) "55 (+3/mo)", Suspicion (bar) "14 (−6/mo)" (hover: breakdown; S4a), **Gang members working 9/12 · 3 free** · RIVAL box (dashed): Net Worth, Gang members working 9/11 · 2 free, Cash **hidden**.
 
-**Map (left, ~990px):** 8×5 grid of tiles (~112px tall). Tile shows block id (A1…H5), name, and a sub-line:
-- Owned: business or zone name + "1 gang member" / "Under construction · opens month N" / "Demolition · opens month N" / **"Ready · needs N"** (red: waiting for staff). Your own Empty space shows what a sale would pay now ("Sell ¥3,420"); the rival's shows "No guard needed".
+**Map (left, fills the space):** 8×5 grid of tiles; the rows share the window height so the whole map fits a 13-inch laptop window (S4a). Tile shows block id (A1…H5), name, and a sub-line:
+- Owned: business or zone name + "1 gang member" / "Under construction · opens month N" / "Closed · until month N" (comes first, S4a) / **"Ready · needs N"** (red: waiting for staff). Your own Empty space shows what a sale would pay now ("Sell ¥3,420"); the rival's shows "No guard needed".
 - Free: zone name + **current** price (it rises with the land boom); empty spaces show "×1.3 income" and/or "Suspicion ×1.5" tags.
 - Landmarks: grey, name, short effect ("×1.3 income nearby", "Suspicion ×1.5 nearby", "Scenery") and a **"?" button** with a hover tooltip on Station, Shrine and Police box.
 - Village and Shops tiles also have a **"?"** tip: "Also: −1 Suspicion a month" / "Also: +5% income for all your businesses" (GDD v2.4).
 - Below the map: a KEY strip explaining borders, tags and zones.
 
-**Side panel (right, 380px):** tabs **Overview · Gang · Fees · Police · Property · Fight (later, disabled)**.
+**Side panel (right, 360px):** tabs **Overview · Gang · Fees · Police · Property · Fight**. The tab content scrolls inside the panel; the payday box and End month stay visible.
 - Overview: "Bought this month" list, current fee level, free gang members, Suspicion number, hint "Click any block on the map to buy it or build on it."
-- Gang: who works where; note "Hired when a business opens, not while it's being built."; recruit stepper (− n +), "Recruit ¥300 each · Salary ¥100 each per month" (a recruit pays ¥300 + the first salary = ¥400 up front), the current free gang members count only; **Dismiss** for free gang members only ("This month's salary comes back; the recruit cost doesn't").
+- Gang: who works where; note "Hired when a business opens, not while it's being built."; recruit stepper (− n +), "Recruit ¥300 each · Salary ¥100 each per month" (a recruit pays ¥300 + the first salary = ¥400 up front), "You'll have N (X free)" under it, and the stepper goes back to 1 after recruiting (S4a); the current free gang members count only; **Dismiss** for free gang members only ("This month's salary comes back; the recruit cost doesn't").
 - Fees: Low / Mid / High buttons for all Village blocks; note with ¥ per block and Trust change; "Trust raises or lowers all your income, up to ±20%."
-- Police: Suspicion "18 of 100", raid rule, **Bribe** button with cost and −25, next bribe cost, "Other ways to lower suspicion" (cools 5/month, restaurants −2/month, own Village blocks −1 each per month, build away from the police box).
-- Property: list of Village blocks, **Waiting for staff**, businesses (incl. under construction), Empty spaces, shops; land value note.
+- Police: Suspicion "18 of 100", police raid rule, **Bribe** button with cost and −25, next bribe cost, "Other ways to lower suspicion" (cools 5/month, restaurants −2/month, own Village blocks −1 each per month, build away from the police box).
+- Property: list of Village blocks, **Waiting for staff** (with **Staff all…** and its confirm step, S4a), businesses (incl. under construction), Empty spaces, shops; land value note.
 - Bottom of panel, always visible: **Payday this month** (Income, Salaries) and **Cash now**, and the big **End month N →** button. When cash is below ¥0 the button turns red and repeats the payday warning; ending the month then = Bankrupt.
 
 ## 4. Block panel (side panel content when a block is selected; map dims except the selected tile)
 - Tabs row stays (Property highlighted).
 - Title "D2 · Empty space" + bonus badge "Bonus · next to the shrine · ×1.3 income" (when relevant).
 - **1 · BUY THE SPACE:** price, gang members to guard it, **Buy** button → "Bought ✓".
-- **2 · BUILD A BUSINESS:** five selectable rows — name, cost, "about ¥X a month", opening time, gang members needed, suspicion level.
+- **2 · BUILD A BUSINESS:** five selectable rows — name, cost, "about ¥X a month", opening time, gang members needed, suspicion level, and "Pays back in ~N months on land you own" (S4a). A locked type (venue before month 4, den before month 6) shows **"Available from month N"** instead of its cost and can't be chosen.
 - Big confirm button (64px): "Buy + build bar · ¥5,500" / "Build bar · ¥4,000". An extra hire shows on the button ("incl. 1 new gang member, ¥400": ¥300 recruit + first salary).
 - **Your Empty space (no business):** BUILD rows ("2 gang members when it opens"; the stall "1 gang member"), plus **Sell · ¥X** with "Price ¥Y − 3% fee · land prices drop back one step after a sale" (bought this month: "Returns ¥X: price paid − 3%").
 - **After a sale this month:** Buy buttons are disabled with "No buying land after a sale this month."
-- **Your business:** what's there, **Staff** (when ready), **Convert to…** (five rows like BUILD, each with new cost + demolition fee and the new opening month; the current type is greyed out; confirm button "Convert to Bar · ¥4,125 · opens month 7"), and **Sell · ¥X (the business is lost)**. A business started this month shows "Can sell from next month."
+- **Your business:** what's there, **Staff** (when ready), **Convert to…** (five rows like BUILD, each with new cost + demolition fee, the new opening month (no demolition month since v3.1) and the payback line; the current type and locked types are greyed out; confirm button "Convert to Bar · ¥4,125 · opens month 7"), and **Sell · ¥X (the business is lost)**. A business started this month shows "Can sell from next month."
 - **Village and Shops blocks** (free, yours or the rival's) show an extra line under the title: "Also: −1 Suspicion a month" / "Also: +5% income for all your businesses".
 - For rival blocks and other blocks: show what's there (owner, business, guards) instead of buy/build.
 - *Design phase:* facts become icons/meters, not sentences.
@@ -77,13 +77,15 @@ Title → **Street Report** (start of month) → **Main screen** (plan; click bl
 ## Street Life animation (between End month and Month Report, ~5–10 s, skippable)
 Colored dots walk **along the streets between the tiles** (never through buildings) into businesses (yours and the rival's). Four kinds: Workers from the Factory, Sailors from the Port, Salarymen from the Offices and Station, Merchants from the Station and Shrine. More income = more dots; Shops blocks get a few dots too. Income numbers float up from each business. *Stage 3:* the dots become walking characters (GDD v2.0 §21).
 
-## Stage 2: fights (Raid v1, GDD v3.0 §11 and §23 "v3.0 additions", built in S3)
+## Stage 2: fights (Attack v1, GDD v3.0/v3.1 §11 and §23, built in S3, renamed "Attack" in S4a)
+Gang fights are called **Attack** everywhere; "police raid" always means the police.
+
 Placeholder style like Stage 1. Every number, chance and refusal comes from the engine; the screens only show it. The rival's cash and its fight orders are never shown.
 
-- **Top bar, rival box:** Net Worth and gang members "working / total · **N free**". When its free gang members rose since the end of last month: a yellow "+N this month free" chip ("they're arming"). Cash stays "hidden".
-- **Block panel, rival block:** a **Fight** section with **Raid…** on a valid target (open business; guarded, not-closed Village/Shops). Otherwise the button is greyed with the engine's reason: "The HQ can't be raided.", "No fights before month 3.", "You've already ordered a fight this month.", "Closed after a raid · until month 9.", "This business is still being built: nothing to steal yet." …
+- **Top bar, rival box:** Net Worth and gang members "working / total · **N free**". When its free gang members rose since the end of last month: a yellow chip "⚠ Rival hired 3 free men this month" (real hires from its month log) or "⚠ Rival has 2 more free men" (a rise without hiring) (S4a). Cash stays "hidden".
+- **Block panel, rival block:** a **Fight** section with **Attack…** on a valid target (open business; guarded, not-closed Village/Shops). Otherwise the button is greyed with the engine's reason: "The HQ can't be attacked.", "No fights before month 3.", "You've already ordered a fight this month.", "Closed after an attack · until month 9.", "This business is still being built: nothing to steal yet." …
 - **Fight panel** (replaces the Block panel; × goes back):
-  - "Raid D2 · Bar (rival)"
+  - "Attack D2 · Bar (rival)"
   - **Defense** as a sum: "2 staff + 1.5 × 1 free = 3.5" · "Counted when the fight happens at the end of the month."
   - **Fighters** slider from 1 to your free gang members + 10; "You have N free · hire N more · ¥400 each"
   - **WIN CHANCE NOW: 62%**: big, green ≥ 60%, amber 40–59%, red < 40%
@@ -91,15 +93,22 @@ Placeholder style like Stage 1. Every number, chance and refusal comes from the 
   - "If you win: loot about ¥X (this month's takings), closed 2 months (until month N+3)". The estimate leaves out the rival's Trust effect (its Trust is hidden); the banner shows the real loot.
   - "If you win: you lose 1, they lose 2 · If you lose: you lose 3, they lose 1 (if nothing changes)"
   - "Secret until Street Life · they may still hire"
-  - **Order the raid · ¥X (incl. N new gang members, ¥Y)**
-- **Plan area (Overview tab) and Fight tab:** "⚔ Raid ordered on D2 (Bar) · 6 fighters · ¥1,200" with **Cancel** (refunds the ¥ per fighter; hired gang members stay). The target tile shows "⚔ Raid ordered" (only on your screen).
+  - **Order the attack · ¥X (incl. N new gang members, ¥Y)**
+- **Plan area (Overview tab) and Fight tab:** "⚔ Attack ordered on D2 (Bar) · 6 fighters · ¥1,200" with **Cancel** (refunds the ¥ per fighter; hired gang members stay). The target tile shows "⚔ Attack ordered" (only on your screen).
 - **Fight tab:** this month's order + every fight this game (both families), newest first, as banner lines.
-- **Map tiles:** "Closed · until month N" (red, striped tile) from the month after a won raid; "Ready · needs N" after lost staff; "Unguarded · earns nothing" on a Village/Shops block that lost its guard.
+- **Map tiles:** "Closed · until month N" (red, striped tile) from the month after a won attack (it replaces every other sub-line; "Closed for the rest of the game" when N is after the last month); "Ready · needs N" after lost staff; "Unguarded · earns nothing" on a Village/Shops block that lost its guard.
 - **Block panel, your unguarded Village/Shops:** **Guard** button ("Guard · uses 1 free gang member", or "Guard · ¥400 (incl. 1 new gang member)") · "Its fee (about ¥X) pays at once."
 - **Block panel, a closed business:** "Closed · until month N · no income, Suspicion or Trust until then".
-- **Street Report:** the rival's moves show its hires ("Recruited 5") but never its order. "Ready to open" leaves out a business closed by a raid until it reopens (its Block panel can still staff it).
-- **Street Life:** fights first, first mover's first: ~1.5 s each on the target tile (red flash, shake, ⚔), then a banner at the top of the map that stays until the end: "Raid on D2: WON · loot ¥6,100 · Bar closed until month 9 · you lost 1, they lost 3" / "LOST" / "CANCELLED · target gone, refunded" / "Rival raid on your Bar (D2): THEY WON …" / "YOU HELD". Customers start walking after the fights. Skip skips everything.
-- **Month Report:** a **Fight** card (one banner line per fight that month, both families); why-lines "+30 raid" / "+5 raided" on the Suspicion card and "−4 raid" (or "−14 raid on a Village") on the Trust card.
+- **Street Report:** the rival's moves show its hires ("Recruited 5") but never its order. "Ready to open" leaves out a business closed by an attack until it reopens (its Block panel can still staff it).
+- **Street Life:** fights first, first mover's first: ~1.5 s each on the target tile (red flash, shake, ⚔), then a banner low on the map (above the key and Skip, never over the top map row) that stays until the end: "Attack on D2: WON · loot ¥6,100 · Bar closed until month 9 · you lost 1, they lost 3" / "LOST" / "CANCELLED · target gone, refunded" / "Rival attacked your Bar (D2): YOU DEFENDED · you lost 1, they lost 3" / "Rival attacked your Bar (D2): YOU LOST · Bar closed until month 9 · you lost 2, they lost 1". Customers start walking after the fights. Skip skips everything.
+- **Month Report:** a **Fight** card (one banner line per fight that month, both families); why-lines "+30 attack" / "+5 attacked" on the Suspicion card and "−4 attack" (or "−14 attack on a Village") on the Trust card; a police raid shows as "police raid → 50".
 - **Gang tab:** "Lost in fights: N" · "1 free gang member = +1.5 Defense on every block."
 - **Police tab:** "Your fights this game: N · next fight +X Suspicion".
 
+
+## S4a changes (GDD v3.1 §23 "v3.1 additions")
+- **Top bar:** "Suspicion 14 (−6/mo)" and "Trust 55 (+3/mo)" = the change at this month's end (businesses, Villages, cooling, bribes, fees, builds and a pending attack). Hover shows the breakdown, e.g. "Suspicion at the end of this month: Bar +3 · Villages −2 · Cooling −5 · Your attack (if it goes ahead) +20 = +16". When next month's projected Suspicion reaches 100: red "Suspicion 62 → next month ~104 ⚠ police raid" under the meter (otherwise "Police raid at 100!" from Suspicion 80).
+- **Early lock:** Build and Convert rows for a locked type show "Available from month 4" / "month 6", greyed and not choosable; the engine refuses with "Entertainment venue: available from month 4".
+- **Payback line** on every Build and Convert row: "Pays back in ~N months on land you own" = build time + (build cost + staff × recruit cost) ÷ (the row's "about ¥/month" − staff × salary).
+- **Staff all…** (Street Report when 2+ are waiting; Property tab when any is waiting): a confirm box "Staffs 2 businesses · hires 1 (¥400) · leaves you 0 free" with Confirm / Cancel.
+- **Layout:** fits a 1280×720 window: map rows share the height, the side panel scrolls inside, End month always visible.

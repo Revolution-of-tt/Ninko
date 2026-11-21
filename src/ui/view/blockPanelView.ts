@@ -35,6 +35,10 @@ export interface BusinessRow {
   opens: string;
   gang: string;
   suspicion: string;
+  /** "Pays back in ~N months on land you own". */
+  payback: string;
+  /** "Available from month 4" while the type is locked (early lock), else null. */
+  locked: string | null;
 }
 
 export interface BlockPanelView {
@@ -48,7 +52,7 @@ export interface BlockPanelView {
   sell: SellOption | null;
   staff: StaffOption | null;
   convert: ConvertRow[];
-  /** Stage 2: on a rival block, Raid… or the reason it can't be raided now. */
+  /** Stage 2: on a rival block, Attack… or the reason it can't be attacked now. */
   raid: { ok: boolean; reason: string | null } | null;
   /** Stage 2: your unguarded Village/Shops block: put a guard back. */
   guard: { preview: MovePreview; label: string; note: string } | null;

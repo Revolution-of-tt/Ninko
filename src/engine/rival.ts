@@ -13,7 +13,7 @@
 
 import type { Business, GameData } from '../data';
 import { bribeAction, buildAction, buyBlockAction, setFeeLevelAction } from './actions';
-import { isClosed, isReady, needsStaff } from './blockRules';
+import { isClosed, isReady, isUnlocked, needsStaff } from './blockRules';
 import { fightStepAfter, fightStepBefore, reguardAll } from './fights/rivalFights';
 import { convertAction, staffAction } from './landActions';
 import type { GameState, Habits } from './state';
@@ -65,11 +65,11 @@ function earningMonths(state: GameState, business: Business, delay: number, data
   return data.game.months - (state.month + delay + business.buildMonths) + 1;
 }
 
-/** Highest income first; skips gambling dens while Trust is below rule 4's threshold. */
+/** Highest income first; skips locked types (early lock) and gambling dens while Trust is below rule 4's threshold. */
 function businessChoices(state: GameState, who: Owner, data: GameData): Business[] {
   const lowTrust = state.families[who].trust < threshold(data, 4);
   return [...data.businesses]
-    .filter((b) => !(lowTrust && b.id === 'gam'))
+    .filter((b) => isUnlocked(b.id, state.month, data) && !(lowTrust && b.id === 'gam'))
     .sort((a, b) => b.incomePerMonth - a.incomePerMonth);
 }
 

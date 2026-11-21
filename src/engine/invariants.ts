@@ -2,7 +2,7 @@
 // Used by the 100-game tests (M5) and the auto-play test (M9). Empty list = all good.
 
 import type { GameData } from '../data';
-import { isReady } from './blockRules';
+import { isReady, unlockMonth } from './blockRules';
 import { fightProblems } from './fights/fightInvariants';
 import { workingGangMembers } from './gangMembers';
 import { paydayDue } from './payday';
@@ -68,4 +68,15 @@ export function checkInvariants(state: GameState, data: GameData, phase: 'planni
   }
   problems.push(...fightProblems(state, data));
   return problems;
+}
+
+/**
+ * Early lock (GDD v3.1 §6.4): no business type was ever started before its unlock month.
+ * Kept apart from checkInvariants because many rule tests place a den or venue by hand in early months;
+ * the full-game tests (auto-play, rival games) run both.
+ */
+export function lockProblems(state: GameState, data: GameData): string[] {
+  return state.town.blocks
+    .filter((b) => b.business && b.business.startedMonth < unlockMonth(b.business.type, data))
+    .map((b) => `${b.id}: ${b.business!.type} started before its unlock month`);
 }

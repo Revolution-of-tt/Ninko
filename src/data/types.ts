@@ -2,6 +2,7 @@
 // Every game number lives in that file; these types only describe its shape.
 
 import type { FightSettings } from './fightTypes';
+import type { RivalTierSettings, UnlockSettings } from './s4Types';
 
 export const ZONE_CODES = ['R', 'SHO', 'LOT', 'HQ', 'STN', 'SHR', 'KOB', 'FAC', 'OFF', 'PORT'] as const;
 export type ZoneCode = (typeof ZONE_CODES)[number];
@@ -137,6 +138,8 @@ export interface Business {
   trustPerMonth: number;
   slowMultiplier: number;
   busyMultiplier: number;
+  /** First month this type can be started (v14; the engine reads `unlock`, this is the sheet's copy). */
+  availableFromMonth: number;
 }
 
 export interface FeeLevel {
@@ -264,4 +267,8 @@ export interface GameData {
   /** Old Stage 1 placeholder: kept so the file loads, never read. Use `fights`. */
   fights_stage2: Record<string, unknown>;
   testAnchors: TestAnchors;
+  /** v14 early lock (GDD v3.1 §6.4). */
+  unlock: UnlockSettings;
+  /** v14 rival v2 tiers (GDD v3.1 §10.1). Validated only until S4b. */
+  rivalTiers: RivalTierSettings;
 }

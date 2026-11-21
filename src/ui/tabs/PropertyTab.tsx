@@ -1,9 +1,12 @@
 import { gameData } from '../../data';
 import { formatYen, landWorth, needsStaff, type GameState } from '../../engine';
+import StaffAll from '../StaffAll';
+import { readyToOpen } from '../view/ownBlockView';
 import { tileView } from '../view/tileView';
 import { percentText } from '../view/words';
 
-export default function PropertyTab({ state }: { state: GameState }) {
+export default function PropertyTab({ state, onStaffAll }: { state: GameState; onStaffAll: () => void }) {
+  const ready = readyToOpen(state, gameData);
   const you = state.families.player;
   const mine = state.town.blocks.filter((b) => b.owner === 'player');
   const group = (pred: (b: (typeof mine)[number]) => boolean) =>
@@ -35,6 +38,7 @@ export default function PropertyTab({ state }: { state: GameState }) {
               ))}
             </ul>
           )}
+          {s.title === 'Waiting for staff' && ready.all && <StaffAll all={ready.all} onConfirm={onStaffAll} disabled={state.over} />}
         </div>
       ))}
       <p>

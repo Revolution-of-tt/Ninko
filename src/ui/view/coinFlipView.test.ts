@@ -11,13 +11,13 @@ const text = (s: GameState) => Object.values(coinFlipView(s, data)).join(' ');
 describe('coin flip screen', () => {
   it('rival first: shows both starting amounts and what going first costs', () => {
     const v = coinFlipView(newGame({ seed: firstWhere('rival'), data }), data);
-    expect(`${v.headline} ${v.amounts}`).toBe('The rival goes first. It starts with ¥11,150; you start with ¥12,000.');
-    expect(v.fairness).toBe('Going first costs ¥850 to keep the game fair.');
+    expect(`${v.headline} ${v.amounts}`).toBe('The rival goes first. It starts with ¥10,600; you start with ¥12,000.');
+    expect(v.fairness).toBe('Going first costs ¥1,400 to keep the game fair.');
   });
 
   it('you first: the reverse', () => {
     const v = coinFlipView(newGame({ seed: firstWhere('player'), data }), data);
-    expect(`${v.headline} ${v.amounts}`).toBe('You go first. You start with ¥11,150; the rival starts with ¥12,000.');
+    expect(`${v.headline} ${v.amounts}`).toBe('You go first. You start with ¥10,600; the rival starts with ¥12,000.');
   });
 
   it('never shows the rival’s current cash', () => {

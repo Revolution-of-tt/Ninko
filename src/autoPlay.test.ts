@@ -15,6 +15,7 @@ import {
   buyAndBuildAction,
   buyBlockAction,
   checkInvariants,
+  lockProblems,
   convertAction,
   createRng,
   dismissAction,
@@ -190,7 +191,7 @@ function playGame(seed: number, t: Tally) {
     }
     s = steps.after;
     if (!s.over && s.families.player.cash < 0) t.paydayBelowZero++;
-    for (const p of [...checkInvariants(s, data, 'resolved'), ...brokenNumbers(s)]) say(p);
+    for (const p of [...checkInvariants(s, data, 'resolved'), ...lockProblems(s, data), ...brokenNumbers(s)]) say(p);
     if (s.lastReports?.player.raid) t.raids++;
     try {
       streetLifePlan(steps.beforeResults, s, streetLifeSettings, data);

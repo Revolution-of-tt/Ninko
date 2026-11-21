@@ -1,6 +1,7 @@
 import { gameData } from '../../data';
 import type { GameApi } from '../useGame';
 import { paydayWarning } from '../view/paydayWarning';
+import StaffAll from '../StaffAll';
 import { streetReportView } from '../view/reportsView';
 
 export default function StreetReport({ game, onStart }: { game: GameApi; onStart: () => void }) {
@@ -48,7 +49,7 @@ export default function StreetReport({ game, onStart }: { game: GameApi; onStart
           <div className={`card ${v.policeWarning ? 'card-danger' : ''}`}>
             <h3>Police</h3>
             <strong>{v.police}</strong>
-            {v.policeWarning && <p className="warning-text">Raid at {gameData.suspicion.raidAt}!</p>}
+            {v.policeWarning && <p className="warning-text">Police raid at {gameData.suspicion.raidAt}!</p>}
           </div>
           <div className="card">
             <h3>Townspeople</h3>
@@ -73,11 +74,7 @@ export default function StreetReport({ game, onStart }: { game: GameApi; onStart
                 </button>
               </div>
             ))}
-            {v.ready.all && (
-              <button className="wide" disabled={v.ready.all.error !== null} onClick={game.staffAll}>
-                {v.ready.all.label}
-              </button>
-            )}
+            {v.ready.all && v.ready.items.length > 1 && <StaffAll all={v.ready.all} onConfirm={game.staffAll} />}
           </div>
         )}
 

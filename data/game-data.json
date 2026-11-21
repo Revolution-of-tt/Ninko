@@ -1,6 +1,6 @@
 {
-  "_about": "Ninkyō game data (Stage 1 + Stage 2 fights). Exported from Ninkyo_Numbers_v13_2026-11-10.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
-  "version": "v13-2026-11-10",
+  "_about": "Ninkyō game data (Stage 1 + Stage 2 fights). Exported from Ninkyo_Numbers_v14_2026-11-14.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
+  "version": "v14-2026-11-14",
   "game": {
     "months": 18,
     "currency": "¥"
@@ -65,8 +65,8 @@
   },
   "turnOrder": {
     "coinFlip": true,
-    "firstMoverStartCash": 11150,
-    "rule": "A coin flip at the start decides who moves first every month for the whole game. The first mover starts with firstMoverStartCash; the other family starts with start.cash."
+    "firstMoverStartCash": 10600,
+    "rule": "A coin flip at the start decides who moves first every month for the whole game. The first mover starts with the current rival tier's firstMoverStartCash (rivalTiers.tiers[].firstMoverStartCash; this value = tiers 1-3); the other family starts with start.cash."
   },
   "cashTiming": {
     "rule": "Payday at the start of the month: this month's income comes in and all salaries go out before the Street Report. Anything that earns this month pays the moment you get it (a Village or Shops block when bought, a Street stall when built and staffed, any business when it is staffed on opening). Every purchase must be covered by cash in hand; a recruit pays the recruit cost plus the first salary. Payday is recalculated when the fee level changes, gang members are dismissed, or a business is staffed, sold or converted (income already paid this month for a business that is sold or converted is kept). Only payday can take cash below 0; still below 0 at End month = bankrupt.",
@@ -86,7 +86,7 @@
   "converting": {
     "allowed": true,
     "demolishFeeShareOfOldBuildCost": 0.25,
-    "demolishMonths": 1,
+    "demolishMonths": 0,
     "rule": "Change a business into another type (up or down). Pay the demolition fee (share × OLD build cost) + the NEW build cost. The old business is lost (its value leaves Net Worth; its staff become free); this month's income already paid for it is kept. The new business starts building after demolishMonths, then takes its normal build time, and opens once staffed. Trust on build applies to the new business."
   },
   "staffing": {
@@ -106,7 +106,8 @@
     "variedHabits": true,
     "reserveSpreadMonths": 0.5,
     "bribeSpread": 5,
-    "rule": "npm run balance: in each mirror-match game each family plays the rival rules with its own reserve (rule 2 ± reserveSpreadMonths, uniform) and bribe threshold (rule 1 ± bribeSpread, whole number). Report first-mover wins for these games (target 47–53%) and also for identical bots."
+    "rule": "npm run balance: in each mirror-match game each family plays the rival rules with its own reserve (rule 2 ± reserveSpreadMonths, uniform) and bribe threshold (rule 1 ± bribeSpread, whole number). Report first-mover wins for these games (target 47–53%) and also for identical bots.",
+    "v14": "v14: the mirror gate (rival vs rival) no longer describes the game, because the rival has tiers and the player is not a rival clone. Balance is checked in Simulations/v13_sim with a pool of styles (hfair.ts) and per-tier ladders (hladder.ts); see Sim Report v12."
   },
   "town": {
     "width": 8,
@@ -245,7 +246,8 @@
       "trustOnBuild": 1,
       "trustPerMonth": 0,
       "slowMultiplier": 0.9,
-      "busyMultiplier": 1.1
+      "busyMultiplier": 1.1,
+      "availableFromMonth": 1
     },
     {
       "id": "rest",
@@ -259,7 +261,8 @@
       "trustOnBuild": 2,
       "trustPerMonth": 1,
       "slowMultiplier": 0.85,
-      "busyMultiplier": 1.15
+      "busyMultiplier": 1.15,
+      "availableFromMonth": 1
     },
     {
       "id": "bar",
@@ -273,7 +276,8 @@
       "trustOnBuild": 0,
       "trustPerMonth": 0,
       "slowMultiplier": 0.75,
-      "busyMultiplier": 1.3
+      "busyMultiplier": 1.3,
+      "availableFromMonth": 1
     },
     {
       "id": "ent",
@@ -287,7 +291,8 @@
       "trustOnBuild": -3,
       "trustPerMonth": 0,
       "slowMultiplier": 0.65,
-      "busyMultiplier": 1.4
+      "busyMultiplier": 1.4,
+      "availableFromMonth": 4
     },
     {
       "id": "gam",
@@ -301,7 +306,8 @@
       "trustOnBuild": -8,
       "trustPerMonth": -1,
       "slowMultiplier": 0.5,
-      "busyMultiplier": 1.6
+      "busyMultiplier": 1.6,
+      "availableFromMonth": 6
     }
   ],
   "protectionFees": {
@@ -493,8 +499,287 @@
   },
   "testAnchors": {
     "note": "Engine check: with demand fixed to its EXPECTED value, normal empty spaces (no bonus/watched), automatic hiring, businesses staffed as soon as they are ready, police raids applied, and these scripted 18-month plans, every month and the final Net Worth (Empty spaces at sale value) must match within 1%.",
-    "honestFinalNetWorth": 197245,
+    "honestFinalNetWorth": 181804,
     "greedyFinalNetWorth": 178294,
     "plans": "See docs/test-plans.json"
+  },
+  "unlock": {
+    "ent": 4,
+    "gam": 6,
+    "rule": "A business type can't be STARTED (built, or chosen as the target of a convert) before this month, for both families. Types not listed are free from month 1."
+  },
+  "rivalTiers": {
+    "note": "Rival v2 (v14). One difficulty for the player; the game keeps a rival rank between games. eco/fight list the habits that differ from the base rival (rival.rules, rival.v10, fights.rival); fight = null means fights.rival as it is. Posture: from month 4, when the rival's Net Worth is behind/ahead of the player's by the given share, the habits under posture.behind / posture.ahead replace the normal ones for that month.",
+    "rank": {
+      "startTier": 1,
+      "afterWin": 1,
+      "afterLoss": -1,
+      "rule": "Stored between games. Win: one tier up (max = the top tier). Loss: one tier down (min = tier 1). The coin-flip screen shows that tier's firstMoverStartCash."
+    },
+    "tiers": [
+      {
+        "tier": 1,
+        "eco": {},
+        "fight": null,
+        "name": "Street boss (today's rival)",
+        "firstMoverStartCash": 10600
+      },
+      {
+        "tier": 2,
+        "eco": {
+          "reserveMonths": 1.25,
+          "convertMinGain": 1.5
+        },
+        "fight": null,
+        "name": "Careful boss",
+        "firstMoverStartCash": 10600
+      },
+      {
+        "tier": 3,
+        "eco": {
+          "reserveMode": "months",
+          "reserveMonths": 1.5,
+          "bribeAt": 80,
+          "fees": "rival",
+          "feeHighAt": 95,
+          "feeLowAt": 80,
+          "minBuildIncome": 900,
+          "minBuildIncomeUntil": 5,
+          "buildPick": "income",
+          "maxDens": 1,
+          "maxVenues": 1,
+          "densFrom": 10,
+          "patience": 0,
+          "saveBlocksBuy": true,
+          "buyZones": "emptyThenShops",
+          "buyPerMonth": 3,
+          "buyFirst": false,
+          "convert": false,
+          "convertMinGain": 1.3,
+          "convertMinMonths": 5,
+          "convertWhen": "beforeBuy",
+          "skipGamblingBelowTrust": 40,
+          "buildMinMonths": 3,
+          "endgameFees": true
+        },
+        "fight": {
+          "style": "rival",
+          "weakAt": 1,
+          "minChance": 0.65,
+          "strikeBackChance": 0.45,
+          "minSwing": 0,
+          "minEdge": 1,
+          "maxFighters": 20,
+          "maxSuspicion": 60,
+          "trustFloor": 40,
+          "reserveMonths": 2,
+          "attackFrom": 7,
+          "noSlow": true,
+          "townTargets": false,
+          "matchMax": 12,
+          "chestRatio": 0.5,
+          "chestAfterHit": 5,
+          "baseChest": 1,
+          "matchLowest2": true,
+          "dismissAbove": false
+        },
+        "name": "Rising boss",
+        "firstMoverStartCash": 10600
+      },
+      {
+        "tier": 4,
+        "eco": {
+          "reserveMode": "months",
+          "reserveMonths": 1,
+          "bribeAt": 80,
+          "fees": "H",
+          "feeHighAt": 101,
+          "feeLowAt": 70,
+          "minBuildIncome": 900,
+          "minBuildIncomeUntil": 5,
+          "buildPick": "income",
+          "maxDens": 1,
+          "maxVenues": 1,
+          "densFrom": 10,
+          "patience": 0,
+          "saveBlocksBuy": true,
+          "buyZones": "emptyThenShops",
+          "buyPerMonth": 3,
+          "buyFirst": false,
+          "convert": false,
+          "convertMinGain": 1.3,
+          "convertMinMonths": 5,
+          "convertWhen": "beforeBuy",
+          "skipGamblingBelowTrust": 40,
+          "buildMinMonths": 3,
+          "endgameFees": true
+        },
+        "fight": {
+          "style": "rival",
+          "weakAt": 2,
+          "minChance": 0.65,
+          "strikeBackChance": 0.45,
+          "minSwing": 0,
+          "minEdge": 1,
+          "maxFighters": 20,
+          "maxSuspicion": 60,
+          "trustFloor": 40,
+          "reserveMonths": 2,
+          "attackFrom": 3,
+          "noSlow": true,
+          "townTargets": false,
+          "matchMax": 12,
+          "chestRatio": 0.5,
+          "chestAfterHit": 5,
+          "baseChest": 1,
+          "matchLowest2": true,
+          "dismissAbove": false
+        },
+        "name": "Hard boss",
+        "firstMoverStartCash": 10200
+      },
+      {
+        "tier": 5,
+        "eco": {
+          "reserveMode": "safe",
+          "reserveMonths": 1.5,
+          "bribeAt": 80,
+          "fees": "H",
+          "feeHighAt": 101,
+          "feeLowAt": 70,
+          "minBuildIncome": 900,
+          "minBuildIncomeUntil": 5,
+          "buildPick": "income",
+          "maxDens": 1,
+          "maxVenues": 1,
+          "densFrom": 10,
+          "patience": 0,
+          "saveBlocksBuy": true,
+          "buyZones": "emptyThenShops",
+          "buyPerMonth": 3,
+          "buyFirst": false,
+          "convert": false,
+          "convertMinGain": 1.3,
+          "convertMinMonths": 5,
+          "convertWhen": "beforeBuy",
+          "skipGamblingBelowTrust": 40,
+          "buildMinMonths": 3,
+          "endgameFees": true,
+          "posture": {
+            "behindAt": 0.1,
+            "aheadAt": 0.05,
+            "behind": {
+              "reserveMonths": 1,
+              "maxDens": 2,
+              "fight": {
+                "weakAt": 4,
+                "minChance": 0.55
+              }
+            },
+            "ahead": {
+              "reserveMonths": 2,
+              "fight": {
+                "weakAt": -1,
+                "chestRatio": 0.5
+              }
+            }
+          }
+        },
+        "fight": {
+          "style": "rival",
+          "weakAt": 4,
+          "minChance": 0.65,
+          "strikeBackChance": 0.45,
+          "minSwing": 0,
+          "minEdge": 1,
+          "maxFighters": 20,
+          "maxSuspicion": 60,
+          "trustFloor": 40,
+          "reserveMonths": 2,
+          "attackFrom": 3,
+          "noSlow": true,
+          "townTargets": false,
+          "matchMax": 12,
+          "chestRatio": 0.5,
+          "chestAfterHit": 5,
+          "baseChest": 1,
+          "matchLowest2": true,
+          "dismissAbove": false
+        },
+        "name": "Veteran boss",
+        "firstMoverStartCash": 9800
+      },
+      {
+        "tier": 6,
+        "eco": {
+          "reserveMode": "safe",
+          "reserveMonths": 0.5,
+          "bribeAt": 80,
+          "fees": "H",
+          "feeHighAt": 101,
+          "feeLowAt": 70,
+          "minBuildIncome": 900,
+          "minBuildIncomeUntil": 5,
+          "buildPick": "income",
+          "maxDens": 1,
+          "maxVenues": 1,
+          "densFrom": 10,
+          "patience": 0,
+          "saveBlocksBuy": true,
+          "buyZones": "emptyThenShops",
+          "buyPerMonth": 3,
+          "buyFirst": false,
+          "convert": false,
+          "convertMinGain": 1.3,
+          "convertMinMonths": 5,
+          "convertWhen": "beforeBuy",
+          "skipGamblingBelowTrust": 40,
+          "buildMinMonths": 3,
+          "endgameFees": true,
+          "posture": {
+            "behindAt": 0.1,
+            "aheadAt": 0.05,
+            "behind": {
+              "reserveMonths": 0,
+              "maxDens": 2,
+              "fight": {
+                "weakAt": 4,
+                "minChance": 0.55
+              }
+            },
+            "ahead": {
+              "reserveMonths": 2,
+              "fight": {
+                "weakAt": -1,
+                "chestRatio": 0.5
+              }
+            }
+          }
+        },
+        "fight": {
+          "style": "rival",
+          "weakAt": 4,
+          "minChance": 0.65,
+          "strikeBackChance": 0.45,
+          "minSwing": 0,
+          "minEdge": 1,
+          "maxFighters": 20,
+          "maxSuspicion": 60,
+          "trustFloor": 40,
+          "reserveMonths": 2,
+          "attackFrom": 3,
+          "noSlow": true,
+          "townTargets": false,
+          "matchMax": 12,
+          "chestRatio": 0.5,
+          "chestAfterHit": 5,
+          "baseChest": 1,
+          "matchLowest2": true,
+          "dismissAbove": false
+        },
+        "name": "Oyabun",
+        "firstMoverStartCash": 9800
+      }
+    ]
   }
 }

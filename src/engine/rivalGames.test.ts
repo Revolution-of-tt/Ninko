@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { gameData as data } from '../data';
 import { formatYen } from './format';
-import { checkInvariants } from './invariants';
+import { checkInvariants, lockProblems } from './invariants';
 import { netWorth } from './landValue';
 import { type LossReason } from './state';
 import { endMonth, newGame } from './turnFlow';
@@ -29,7 +29,7 @@ function playGame(seed: number): GameResult {
   let raids = 0;
   while (!s.over) {
     s = simpleBotTurn(s, data);
-    violations.push(...checkInvariants(s, data, 'planning'));
+    violations.push(...checkInvariants(s, data, 'planning'), ...lockProblems(s, data));
     s = endMonth(s, data);
     violations.push(...checkInvariants(s, data, 'resolved'));
     if (s.lastReports?.rival.raid) raids++;

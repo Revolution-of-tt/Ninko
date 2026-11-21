@@ -6,7 +6,8 @@ import { gangSummary } from '../view/words';
 
 interface Props {
   state: GameState;
-  onRecruit: (count: number) => void;
+  /** true if the recruits were hired. */
+  onRecruit: (count: number) => boolean;
   onDismiss: (count: number) => void;
 }
 
@@ -52,10 +53,19 @@ export default function GangTab({ state, onRecruit, onDismiss }: Props) {
         <button onClick={() => setCount(Math.max(1, count - 1))} aria-label="Fewer to recruit">−</button>
         <span className="stepper-value">{count}</span>
         <button onClick={() => setCount(count + 1)} aria-label="More to recruit">+</button>
-        <button className="primary" disabled={state.over} onClick={() => onRecruit(count)}>
+        <button
+          className="primary"
+          disabled={state.over}
+          onClick={() => {
+            if (onRecruit(count)) setCount(1); // back to 1 after recruiting (S4a playtest fix)
+          }}
+        >
           Recruit {count} · {formatYen(count * (recruitCost + salaryPerMonth))}
         </button>
       </div>
+      <p>
+        You'll have <strong>{you.gangMembers + count}</strong> ({free + count} free)
+      </p>
       <p className="muted">
         {formatYen(recruitCost)} to recruit + first salary {formatYen(salaryPerMonth)} each, then {formatYen(salaryPerMonth)} each per month
       </p>
