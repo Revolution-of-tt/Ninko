@@ -27,7 +27,7 @@ import {
   type ActionResult,
   type GameState,
 } from '../engine';
-import { loadRank, resetRank, saveRank } from './rankStorage';
+import { loadRankWithUrl, resetRank, saveRank } from './rankStorage';
 
 export type Screen = 'title' | 'coinflip' | 'street' | 'main' | 'streetLife' | 'monthReport' | 'end';
 
@@ -80,9 +80,10 @@ export interface GameApi {
 
 export function useGame(): GameApi {
   const [screen, setScreen] = useState<Screen>('title');
-  const [rank, setRank] = useState(() => loadRank(gameData));
+  // ?tier=N (hidden, for playtests) sets the rank first; the first game below uses it.
+  const [rank, setRank] = useState(() => loadRankWithUrl(window.location.search, gameData));
   const [rankChange, setRankChange] = useState<{ from: number; to: number } | null>(null);
-  const [state, setState] = useState<GameState>(() => newGame({ seed: seedFromUrl() ?? 1, data: gameData, tier: loadRank(gameData) }));
+  const [state, setState] = useState<GameState>(() => newGame({ seed: seedFromUrl() ?? 1, data: gameData, tier: loadRankWithUrl(window.location.search, gameData) }));
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [played, setPlayed] = useState(0);

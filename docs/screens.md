@@ -119,3 +119,4 @@ Placeholder style like Stage 1. Every number, chance and refusal comes from the 
 - **Top bar, rival box:** "RIVAL" with "Rank N of 6" under it (hover: "Rival rank N of 6").
 - **End screen:** under the headline, "Rival rank: 2 → 3" after a win, "3 → 2" after a loss, "Rival rank: 3 (no change)" after a draw or at the top/bottom. The rank moves once, when the game ends; an abandoned game changes nothing.
 - **How to play:** a line about the rank; the first mover's cash "depends on the rival rank".
+- **Playtest tier switch (hidden, no button):** opening the game with `?tier=N` in the address (N = 1–6, e.g. `http://localhost:5173/?tier=6`) sets this browser's rival rank to N, in the same storage as the rank, so it stays after reloading without it and moves after each game as usual. Anything else (`?tier=7`, `?tier=abc`) is ignored. Works together with `?seed=`.
