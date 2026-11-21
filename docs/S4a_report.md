@@ -53,4 +53,4 @@
 
 ## Notes and questions for the designer
 - CLAUDE.md "Sources of truth" still names GDD v3.0. Only the words list was changed, as asked. Should it point to v3.1 for S4b?
-- The payback line uses the same formula in the Convert panel (new build cost, not the convert cost with the 25% fee). Say if the Convert panel should count the fee.
+- The Convert panel's payback line counts the old business's 25% demolition fee too (designer, Nov 20).

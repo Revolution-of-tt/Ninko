@@ -126,3 +126,17 @@ describe('early lock and payback in the Build and Convert panels (S4a)', () => {
     expect(readyToOpen(s, data).all!.confirm).toMatch(/^Staffs 1 business · (hires \d+ \(¥[\d,]+\)|no hiring) · leaves you \d+ free$/);
   });
 });
+
+describe('Convert panel payback (S4a)', () => {
+  it('counts the old business’s demolition fee', () => {
+    // A venue converted to a bar: fee ¥2,000 (25% of ¥8,000). Trust 50 = no Trust effect.
+    let s = buy(game(), 'A2');
+    s = { ...s, families: { ...s.families, player: { ...s.families.player, trust: 50 } } };
+    s = editBlock(s, 'A2', { business: { type: 'ent', startedMonth: 1, staffed: true } });
+    const bar = panel(s, 'A2').convert.find((r) => r.id === 'bar')!;
+    const build = panel(buy(editBlock(s, 'A2', { business: null }), 'B2'), 'B2').businesses.find((r) => r.id === 'bar')!;
+    // 1 + (4,000 + 2,000 + 600) / 1,400 = 5.7 → ~6, against ~4 when building on empty land.
+    expect(bar.payback).toBe('Pays back in ~6 months on land you own');
+    expect(build.payback).toBe('Pays back in ~4 months on land you own');
+  });
+});

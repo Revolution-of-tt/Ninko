@@ -33,21 +33,21 @@ export function moveLabel(action: string, p: MovePreview): string {
 }
 
 /** "Pays back in ~4 months on land you own" (engine paybackMonths; same income as "about ¥/month"). */
-function paybackText(state: GameState, block: Block, b: Business, data: GameData): string {
-  const months = paybackMonths(state, 'player', block, b.id, data);
+function paybackText(state: GameState, block: Block, b: Business, data: GameData, extraCost: number): string {
+  const months = paybackMonths(state, 'player', block, b.id, data, extraCost);
   if (months === null) return "Doesn't pay back: it earns less than its salaries";
   const n = Math.max(1, Math.round(months));
   return `Pays back in ~${n} month${n === 1 ? '' : 's'} on land you own`;
 }
 
-/** The facts every Build and Convert row shares. */
-export function businessFacts(state: GameState, block: Block, b: Business, data: GameData, delay = 0) {
+/** The facts every Build and Convert row shares. `extraCost`: a convert's demolition fee, counted in the payback. */
+export function businessFacts(state: GameState, block: Block, b: Business, data: GameData, delay = 0, extraCost = 0) {
   const gang = !data.staffing.onOpening || b.buildMonths + delay === 0 ? gangMembersText(b.gangMembers) : `${gangMembersText(b.gangMembers)} when it opens`;
   return {
     perMonth: `about ${formatYen(earningsEstimate(state, 'player', block, data, b.id))} a month`,
     gang,
     suspicion: `${b.riskTier.replace(/^\d+ · /, '')} risk · Suspicion ${b.suspicionPerMonth >= 0 ? '+' : ''}${b.suspicionPerMonth}/month`,
-    payback: paybackText(state, block, b, data),
+    payback: paybackText(state, block, b, data, extraCost),
     /** Early lock: "Available from month 4", or null when it can be started now. */
     locked: isUnlocked(b.id, state.month, data) ? null : `Available from month ${unlockMonth(b.id, data)}`,
   };
@@ -160,7 +160,7 @@ export function convertRows(state: GameState, block: Block, data: GameData): Con
   const old = data.businesses.find((b) => b.id === block.business!.type)!;
   const fee = old.buildCost * data.converting.demolishFeeShareOfOldBuildCost;
   return data.businesses.map((b) => ({
-    ...businessFacts(state, block, b, data, data.converting.demolishMonths),
+    ...businessFacts(state, block, b, data, data.converting.demolishMonths, fee),
     id: b.id,
     name: businessName(b.id, data),
     cost: formatYen(b.buildCost + fee),

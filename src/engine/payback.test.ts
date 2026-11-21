@@ -24,3 +24,11 @@ describe('payback hint (Build and Convert panels)', () => {
     expect(paybackMonths(bonus, 'player', block(bonus, 'A2'), 'bar', data)).toBeCloseTo(1 + 4600 / (income - 200), 6);
   });
 });
+
+describe('payback hint when converting', () => {
+  it('adds the demolition fee (25% of the old build cost) to the cost', () => {
+    const s = buy(withFamily(game(), 'player', { trust: 50 }), 'A2');
+    const fee = 500 * data.converting.demolishFeeShareOfOldBuildCost; // converting a stall: ¥125
+    expect(paybackMonths(s, 'player', block(s, 'A2'), 'bar', data, fee)).toBeCloseTo(1 + (4000 + 125 + 600) / (1600 - 200), 6);
+  });
+});
