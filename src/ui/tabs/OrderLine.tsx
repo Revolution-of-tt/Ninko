@@ -2,6 +2,7 @@
 
 import { gameData } from '../../data';
 import type { GameState } from '../../engine';
+import ConfirmButton from '../preview/ConfirmButton';
 import { orderLine } from '../view/fightTextView';
 
 export default function OrderLine({ state, onCancel, empty }: { state: GameState; onCancel: () => void; empty?: string }) {
@@ -10,9 +11,9 @@ export default function OrderLine({ state, onCancel, empty }: { state: GameState
   return (
     <div className="order-line">
       <span>⚔ {line}</span>
-      <button disabled={state.over} onClick={onCancel} title="Refunds the ¥ per fighter; hired gang members stay">
+      <ConfirmButton state={state} move={{ kind: 'cancelAttack' }} disabled={state.over} onClick={onCancel} chips={false} title="Refunds the ¥ per fighter; hired gang members stay">
         Cancel
-      </button>
+      </ConfirmButton>
     </div>
   );
 }

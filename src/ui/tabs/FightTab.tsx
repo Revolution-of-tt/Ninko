@@ -2,6 +2,7 @@
 
 import { gameData } from '../../data';
 import type { GameState } from '../../engine';
+import Tip from '../Tip';
 import { fightHistory } from '../view/fightTextView';
 import OrderLine from './OrderLine';
 
@@ -10,11 +11,13 @@ export default function FightTab({ state, onCancel }: { state: GameState; onCanc
   return (
     <div className="tab-body">
       <h3>This month</h3>
-      <OrderLine state={state} onCancel={onCancel} empty="No attack ordered. Click a rival business to attack it." />
+      <OrderLine state={state} onCancel={onCancel} empty="No attack ordered. Click a rival business." />
 
-      <h3>Fights this game</h3>
+      <h3>
+        ⚔ Fights this game <Tip text="The rival's orders stay secret until Street Life." />
+      </h3>
       {history.length === 0 ? (
-        <p className="muted">No fights yet.</p>
+        <p className="muted">None yet.</p>
       ) : (
         <ul className="plain-list fight-card">
           {history.map((line, i) => (
@@ -22,7 +25,6 @@ export default function FightTab({ state, onCancel }: { state: GameState; onCanc
           ))}
         </ul>
       )}
-      <p className="muted small">The rival's orders stay secret until Street Life.</p>
     </div>
   );
 }

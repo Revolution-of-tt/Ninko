@@ -44,3 +44,4 @@ export type { SuspicionParts } from './resolveMonth';
 export { policeRaidAhead, suspicionForecast, trustForecast, type MeterForecast, type MeterPart } from './meterForecast';
 export { paybackMonths } from './payback';
 export { clampTier, nextRank, tierCount } from './rank';
+export { previewAction, previewNumbers, runMove, type ActionPreview, type MoveOptions, type PlayerMove, type PreviewNumbers } from './preview';

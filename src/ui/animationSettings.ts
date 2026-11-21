@@ -51,3 +51,11 @@ export const streetLifeSettings = {
 };
 
 export type StreetLifeSettings = typeof streetLifeSettings;
+
+/** S5a: rival turn replay and the guide (visual only). */
+export const replaySettings = {
+  /** Each rival move shows this long (seconds). */
+  stepSeconds: 0.6,
+  /** Pause after the last move before the replay ends by itself (seconds). */
+  endPauseSeconds: 0.6,
+};

@@ -35,16 +35,16 @@
 
 .tile:focus-visible,
 .tile.selected {
-  outline: 3px solid var(--select);
+  outline: 4px solid var(--select);
   outline-offset: 1px;
 }
 
 .tile-you {
-  border: 2px solid var(--text);
+  border: 2px solid var(--you);
 }
 
 .tile-rival {
-  border: 2px dashed var(--text);
+  border: 2px dashed var(--rival);
 }
 
 .tile-landmark,
@@ -93,8 +93,9 @@
 }
 
 .badge-you {
-  background: var(--text);
-  color: #fff;
+  background: var(--you);
+  border-color: var(--you);
+  color: var(--on-dark);
 }
 
 .tag {
@@ -105,13 +106,13 @@
 }
 
 .tag-bonus {
-  background: #e7f3e8;
+  background: var(--money-in-tint);
   color: var(--bonus);
 }
 
 .tag-watched {
-  background: #fdf1f0;
-  color: var(--danger);
+  background: var(--suspicion-tint);
+  color: var(--suspicion);
 }
 
 /* "?" hover tip on Station, Shrine, Police box */
@@ -137,7 +138,7 @@
   width: 220px;
   padding: 8px;
   background: var(--text);
-  color: #fff;
+  color: var(--on-dark);
   border-radius: 6px;
   font-size: 12px;
   z-index: 10;
@@ -168,11 +169,11 @@
 }
 
 .key-you {
-  border: 2px solid var(--text);
+  border: 2px solid var(--you);
 }
 
 .key-rival {
-  border: 2px dashed var(--text);
+  border: 2px dashed var(--rival);
 }
 
 .key-landmark {
@@ -273,7 +274,7 @@
   right: 10px;
   bottom: 10px;
   background: var(--text);
-  color: #fff;
+  color: var(--on-dark);
   border-color: var(--text);
 }
 
@@ -282,6 +283,14 @@
 }
 
 .tile-sub.needs-staff {
-  color: #b3261e;
+  color: var(--money-out);
   font-weight: 700;
+}
+
+.badge-rival {
+  color: var(--rival);
+  border-color: var(--rival);
+}
+.tile-scenery .tile-sub {
+  color: var(--info);
 }

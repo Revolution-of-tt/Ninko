@@ -1,15 +1,6 @@
 /* Placeholder visual language from docs/screens.md */
 :root {
-  --bg: #f4f4f2;
-  --panel: #ffffff;
-  --border: #cfcfcb;
-  --text: #1f1f1f;
-  --text-2: #5e5e5a;
-  --danger: #b3261e;
-  --select: #2457c5;
-  --landmark: #e4e4e0;
-  --bonus: #2e7d32;
-  --road: #dcd8cd;
+  /* Colours: colors.css (S5a). */
   --road-width: 15px;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   color: var(--text);
@@ -45,7 +36,7 @@ button:disabled {
 
 button.primary {
   background: var(--text);
-  color: #fff;
+  color: var(--on-dark);
   border-color: var(--text);
 }
 
@@ -61,7 +52,7 @@ button.wide {
 .warning-box {
   border: 1px solid var(--danger);
   color: var(--danger);
-  background: #fdf1f0;
+  background: var(--money-out-tint);
   border-radius: 6px;
   padding: 8px 10px;
   margin: 0 0 12px;
@@ -77,7 +68,7 @@ button.wide {
 }
 
 .data-error {
-  background: #fff;
+  background: var(--on-dark);
   border: 1px solid var(--danger);
   padding: 1rem;
   max-width: 90vw;

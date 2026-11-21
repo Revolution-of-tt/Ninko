@@ -1,5 +1,7 @@
 import { gameData } from '../../data';
 import { bribeCost, fightsStarted, formatYen, nextFightSuspicion, type GameState } from '../../engine';
+import ConfirmButton from '../preview/ConfirmButton';
+import Tip from '../Tip';
 import { businessName, signed } from '../view/words';
 
 interface Props {
@@ -14,43 +16,37 @@ export default function PoliceTab({ state, onBribe }: Props) {
   const paidSoFar = you.bribesSoFar + you.thisMonth.bribes;
   const bribedThisMonth = you.thisMonth.bribes >= maxPerMonth;
   const calming = gameData.businesses.filter((b) => b.suspicionPerMonth < 0);
+  const ways = [
+    `Cools ${cooldownPerMonth} a month.`,
+    ...calming.map((b) => `${businessName(b.id, gameData)}: ${b.suspicionPerMonth} a month.`),
+    `Village blocks: ${signed(gameData.blockEffects.villageSuspicionPerBlockPerMonth)} each a month.`,
+    'Build away from the Police box.',
+  ].join(' ');
 
   return (
     <div className="tab-body">
-      <p className="big-number">
-        Suspicion {Math.round(you.suspicion)} <span className="muted">of {raidAt}</span>
+      <p className="big-number police-number">
+        👮 Suspicion {Math.round(you.suspicion)} <span className="muted">of {raidAt}</span>
+        <Tip text={`At ${raidAt}: police raid. You lose your most suspicious open business, and Suspicion drops to ${afterRaid}.`} />
       </p>
-      {you.suspicion >= warnAt && <p className="warning-box">Warning: a police raid comes at {raidAt}.</p>}
-      <p className="muted">
-        At {raidAt}: police raid. You lose your most suspicious open business, and Suspicion drops to {afterRaid}.
-      </p>
+      {you.suspicion >= warnAt && <p className="warning-box police-warning">Police raid at {raidAt}!</p>}
 
       {gameData.fights.enabled && (
         <p>
-          Your fights this game: <strong>{fightsStarted(state, 'player')}</strong> · next fight +
-          {nextFightSuspicion(state, 'player', gameData)} Suspicion
+          Fights: <strong>{fightsStarted(state, 'player')}</strong> · next +{nextFightSuspicion(state, 'player', gameData)} Suspicion
         </p>
       )}
 
-      <h3>Bribe the police</h3>
-      <button className="primary wide" disabled={state.over || bribedThisMonth} onClick={onBribe}>
+      <h3>
+        Bribe <Tip text={`Max ${maxPerMonth} per month. Next bribe: ${formatYen(bribeCost(paidSoFar + (bribedThisMonth ? 0 : 1), gameData))}.`} />
+      </h3>
+      <ConfirmButton state={state} move={{ kind: 'bribe' }} className="wide act-bribe" disabled={state.over || bribedThisMonth} onClick={onBribe} guide="bribe">
         {bribedThisMonth ? 'Bribed this month ✓' : `Bribe · ${formatYen(bribeCost(paidSoFar, gameData))} · −${suspicionRemoved} Suspicion`}
-      </button>
-      <p className="muted">
-        Max {maxPerMonth} per month. Next bribe: {formatYen(bribeCost(paidSoFar + (bribedThisMonth ? 0 : 1), gameData))}
-      </p>
+      </ConfirmButton>
 
-      <h3>Other ways to lower Suspicion</h3>
-      <ul className="plain-list">
-        <li>It cools by {cooldownPerMonth} every month.</li>
-        {calming.map((b) => (
-          <li key={b.id}>
-            {businessName(b.id, gameData)}: {b.suspicionPerMonth} per month.
-          </li>
-        ))}
-        <li>Own Village blocks ({signed(gameData.blockEffects.villageSuspicionPerBlockPerMonth)} each per month).</li>
-        <li>Build away from the Police box.</li>
-      </ul>
+      <p className="muted small">
+        Other ways down <Tip text={ways} />
+      </p>
     </div>
   );
 }

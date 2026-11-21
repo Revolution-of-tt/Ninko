@@ -22,8 +22,35 @@ export interface Line {
 }
 
 const ARROWS: Record<DemandLevel, string> = { slow: '▼', normal: '●', busy: '▲', expected: '●' };
+/** S5a §3.2: one banner says what the month means; the multiplier cards sit behind "details". */
+const DEMAND_HINT: Record<DemandLevel, string> = {
+  slow: ' · risky businesses earn less',
+  normal: '',
+  busy: ' · risky businesses earn more',
+  expected: '',
+};
+
+/** Splits a line into text and block ids ("Bought E3 (¥2,453)" → "Bought ", E3, " (¥2,453)"), for clickable ids. */
+export function withBlockLinks(text: string, blockIds: string[]): { text: string; blockId: string | null }[] {
+  const ids = new Set(blockIds);
+  return text
+    .split(/\b([A-Z][0-9]{1,2})\b/)
+    .filter((part) => part !== '')
+    .map((part) => ({ text: part, blockId: ids.has(part) ? part : null }));
+}
 
 // ---------- Street Report ----------
+
+/** The rival moves the player sees this month: its turn this month if it moved first, else last month's. */
+export function rivalMovesShown(state: GameState) {
+  const rivalFirst = state.firstMover === 'rival' && !state.soloEconomy;
+  return rivalFirst ? state.families.rival.thisMonth.log : (state.lastReports?.rival.log ?? []);
+}
+
+/** S5a §3.5: blocks the rival changed in those moves (vermilion "NEW" dot until your planning ends). */
+export function newRivalBlocks(state: GameState): Set<string> {
+  return new Set(rivalMovesShown(state).flatMap((e) => ('blockId' in e ? [e.blockId] : [])));
+}
 
 export interface StreetReportView {
   monthText: string;
@@ -49,11 +76,11 @@ export function landBoomText(state: GameState, data: GameData): string {
 export function streetReportView(state: GameState, data: GameData): StreetReportView {
   const you = state.families.player;
   const rivalFirst = state.firstMover === 'rival' && !state.soloEconomy;
-  const rivalLog = rivalFirst ? state.families.rival.thisMonth.log : (state.lastReports?.rival.log ?? []);
+  const rivalLog = rivalMovesShown(state);
   const effect = trustMultiplier(you.trust, data) - 1;
   return {
     monthText: `Month ${state.month} of ${data.game.months}`,
-    demandBanner: `${ARROWS[state.demand]} ${demandName(state.demand)}`,
+    demandBanner: `${ARROWS[state.demand]} ${demandName(state.demand)}${DEMAND_HINT[state.demand]}`,
     businessCards: data.businesses.map((b) => ({
       name: businessName(b.id, data),
       multiplier: multiplierText(demandMultiplier(b, state.demand, data)),

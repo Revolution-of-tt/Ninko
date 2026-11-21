@@ -39,17 +39,19 @@ describe('Fight panel', () => {
     expect([v.chanceText, v.colour]).toEqual(['42%', 'amber']);
     expect(fightPanelView(s, 'D3', 6, data)).toMatchObject({ chanceText: '62%', colour: 'green' });
     expect(fightPanelView(s, 'D3', 1, data).colour).toBe('red');
-    expect(v.costLine).toBe('¥200 × 4 · Suspicion +20 (your 1st fight) · Trust −4');
-    expect(v.ifWin).toBe("If you win: loot about ¥1,600 (this month's takings), closed 2 months (until month 6)");
-    expect(v.losses).toBe('If you win: you lose 1, they lose 2 · If you lose: you lose 2, they lose 1 (if nothing changes)');
-    expect(v.secretNote).toBe('Secret until Street Life · they may still hire');
+    expect(v.costLine).toBe('¥200 × 4 · Suspicion +20 · Trust −4');
+    expect(v.costNote).toBe('Suspicion: your 1st fight. Trust: Trust −4.');
+    expect(v.ifWin).toBe('Win: loot ~¥1,600 · closed until month 6');
+    expect(v.losses).toBe('Lost if you win: you 1, they 2 · if you lose: you 2, they 1');
+    expect(v.secretNote).toContain('Secret until Street Life · they may still hire');
+    expect(v.defenseNote).toBe('Counted when the fight happens at the end of the month.');
     expect(v.confirmLabel).toBe('Order the attack · ¥800');
     expect(v.hireText).toBeNull();
   });
 
   it("the loot estimate leaves out the rival's Trust effect (its Trust is hidden)", () => {
     const trusted = syncPayday(withFamily(s, 'rival', { trust: 90 }), 'rival', data);
-    expect(fightPanelView(trusted, 'D3', 4, data).ifWin).toContain('loot about ¥1,600');
+    expect(fightPanelView(trusted, 'D3', 4, data).ifWin).toContain('loot ~¥1,600');
   });
 
   it('hiring: "hire N more · ¥400 each" and the cost in the button', () => {
@@ -61,9 +63,11 @@ describe('Fight panel', () => {
 
   it('a Village target and a 2nd fight show the extras', () => {
     const second: GameState = { ...s, fightLog: [{ attacker: 'player', cancelled: false } as FightRecord] };
-    expect(fightPanelView(second, 'A5', 2, data).costLine).toBe('¥200 × 2 · Suspicion +30 (your 2nd fight) · Trust −4 −10 Village (= −14)');
+    expect(fightPanelView(second, 'A5', 2, data).costLine).toBe('¥200 × 2 · Suspicion +30 · Trust −14');
+    expect(fightPanelView(second, 'A5', 2, data).costNote).toBe('Suspicion: your 2nd fight. Trust: Trust −4 −10 Village.');
     const near = setBlock(s, 'A4', { owner: 'rival', business: { type: 'bar', startedMonth: 1, staffed: true } });
-    expect(fightPanelView(near, 'A4', 2, data).costLine).toContain('Trust −4 −2 next to a Village (= −6)');
+    expect(fightPanelView(near, 'A4', 2, data).costLine).toContain('Trust −6');
+    expect(fightPanelView(near, 'A4', 2, data).costNote).toContain('Trust −4 −2 next to a Village');
   });
 });
 

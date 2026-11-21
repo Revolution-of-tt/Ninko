@@ -39,6 +39,10 @@ export interface BusinessRow {
   payback: string;
   /** "Available from month 4" while the type is locked (early lock), else null. */
   locked: string | null;
+  /** S5a: the row shows cost · ¥/mo · needs N + Suspicion; the rest is in the hover. */
+  perMonthShort: string;
+  gangShort: string;
+  suspicionPerMonth: number;
 }
 
 export interface BlockPanelView {

@@ -45,11 +45,11 @@
 }
 
 .bar-you {
-  background: var(--text);
+  background: var(--you);
 }
 
 .bar-rival {
-  border: 2px dashed var(--text);
+  border: 2px dashed var(--rival);
   border-bottom: none;
   background: var(--panel);
 }

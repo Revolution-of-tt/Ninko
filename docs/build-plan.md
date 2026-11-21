@@ -150,4 +150,9 @@ Month order (this is how the sheet calculates; match it):
 **Result (Nov 20):** 481 tests pass, build passes. Tier 1 = the old rival exactly (all old rival tests unchanged). `npm run balance` (500 games per tier): every win, fight, attack, police raid and loss count equals the design sim in all six tiers except one tier-2 game (player wins 14.8% vs 14.6%). Net Worth averages are within ¥55 a game. All of it comes from one timing difference: the sim counts an attack's Suspicion for that month's Shops rent, our engine (GDD §11.3) at the month end. Rival losses 0 in every tier; 0 rule problems. Details: `docs/S4b_report.md`.
 **Decided while building:** no fighter cap for tiers 1–2 (designer); `patience` must be 0 (not implemented, as allowed by the spec); the rank moves once, when the game ends; the old mirror-match balance is replaced by the per-tier report.
 
-**Current:** data v14, GDD v3.1, rival v2.
+## S5a · Guided first game + clarity pass (spec `docs/S5a_guide_spec.md`, screens only)
+**Goal:** first-timers learn by doing: a guided first game, one-time tips, a colour code, a result preview on every confirm, fewer words, the rival's turn replayed.
+**You'll see:** "Guide me" on the Title; the Old Boss bubble with a pulsing arrow in months 1–4; "¥12,000 → ¥8,500" under every confirm and in the top bar; purple Suspicion; "+ Recruit" in the top bar; the rival's moves replayed with NEW dots; "Customers: Workers" on grey blocks; How to play opens on "The short version".
+**Result (Nov 21):** 509 tests pass, build passes, `npm run balance` identical to before S5a (`docs/balance-before-S5a.txt`). Words −29% overall (Block panel −53%; the map and reports are mostly numbers). Guided game checked in the browser with `?seed=1` (you first) and `?seed=2` (rival first). Details: `docs/S5a_report.md`.
+
+**Current:** data v14, GDD v3.1, rival v2, S5a screens.

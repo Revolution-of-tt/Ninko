@@ -4,6 +4,7 @@ import StaffAll from '../StaffAll';
 import { readyToOpen } from '../view/ownBlockView';
 import { tileView } from '../view/tileView';
 import { percentText } from '../view/words';
+import Tip from '../Tip';
 
 export default function PropertyTab({ state, onStaffAll }: { state: GameState; onStaffAll: () => void }) {
   const ready = readyToOpen(state, gameData);
@@ -28,7 +29,7 @@ export default function PropertyTab({ state, onStaffAll }: { state: GameState; o
             {s.title} <span className="muted">({s.items.length})</span>
           </h3>
           {s.items.length === 0 ? (
-            <p className="muted">None.</p>
+            <p className="muted">—</p>
           ) : (
             <ul className="plain-list">
               {s.items.map((i) => (
@@ -42,8 +43,8 @@ export default function PropertyTab({ state, onStaffAll }: { state: GameState; o
         </div>
       ))}
       <p>
-        Land value: <strong>{formatYen(landWorth(state, 'player', gameData))}</strong>{' '}
-        <span className="muted">(Village, Shops and HQ grow {percentText(gameData.land.valueGrowthPerMonth)} a month; Empty spaces count at what they'd sell for)</span>
+        Land value: <strong>{formatYen(landWorth(state, 'player', gameData))}</strong>
+        <Tip text={`Village, Shops and HQ grow ${percentText(gameData.land.valueGrowthPerMonth)} a month; Empty spaces count at what they'd sell for.`} />
       </p>
       <p>
         Business value: <strong>{formatYen(you.businessValue)}</strong>

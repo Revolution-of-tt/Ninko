@@ -53,7 +53,7 @@
 
 .plain-list li {
   padding: 4px 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border-soft);
 }
 
 .facts {
@@ -112,8 +112,12 @@
   font-size: 12px;
 }
 
+.fee-button {
+  border-color: var(--trust);
+}
+
 .fee-button.active {
-  border: 2px solid var(--select);
+  border: 3px solid var(--select);
 }
 
 .panel-bottom {
@@ -148,7 +152,7 @@
   min-height: 56px;
   margin-top: 10px;
   background: var(--text);
-  color: #fff;
+  color: var(--on-dark);
   font-size: 16px;
   font-weight: 600;
 }
@@ -180,18 +184,18 @@ button.close {
 }
 
 .badge-line.bonus {
-  background: #e7f3e8;
+  background: var(--money-in-tint);
   color: var(--bonus);
 }
 
 .badge-line.effect {
-  background: #eef1f6;
+  background: var(--you-tint);
   color: inherit;
 }
 
 .badge-line.watched {
-  background: #fdf1f0;
-  color: var(--danger);
+  background: var(--suspicion-tint);
+  color: var(--suspicion);
 }
 
 .business-rows {
@@ -210,7 +214,7 @@ button.close {
 }
 
 .business-row.chosen {
-  border: 2px solid var(--select);
+  border: 3px solid var(--select);
 }
 
 .row-top {
@@ -242,9 +246,9 @@ button.confirm {
   width: 100%;
   min-height: 64px;
   margin-top: 10px;
-  background: var(--select);
-  border-color: var(--select);
-  color: #fff;
+  background: var(--you);
+  border-color: var(--you);
+  color: var(--on-dark);
   font-size: 15px;
   font-weight: 600;
 }
@@ -265,7 +269,7 @@ button.confirm {
 
 /* A business waiting for its gang members (Street Report) */
 .ready-box {
-  border: 2px solid #b3261e;
+  border: 2px solid var(--money-out);
   border-radius: 6px;
   padding: 10px 12px;
   margin: 10px 0;
@@ -299,4 +303,26 @@ button.confirm {
 .staff-all-buttons {
   display: flex;
   gap: 8px;
+}
+
+/* Buttons take the colour of what they do (S5a §3.1). Every one also says it in words or ⚔. */
+button.act-economy:not(:disabled) {
+  background: var(--you);
+  border-color: var(--you);
+  color: var(--on-dark);
+}
+button.act-attack:not(:disabled) {
+  background: var(--fight);
+  border-color: var(--fight);
+  color: var(--on-dark);
+}
+button.act-bribe:not(:disabled) {
+  background: var(--suspicion);
+  border-color: var(--suspicion);
+  color: var(--on-dark);
+}
+button.act-sell:not(:disabled) {
+  background: var(--panel);
+  border: 2px solid var(--money-in);
+  color: var(--money-in);
 }

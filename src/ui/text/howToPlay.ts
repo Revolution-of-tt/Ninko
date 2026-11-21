@@ -3,6 +3,15 @@
 import type { GameData } from '../../data';
 import { formatYen } from '../../engine';
 
+/** S5a §2.5: "The short version", shown on top. The full rules sit under "Rules in full". */
+export const shortVersion = (data: GameData): string[] => [
+  'Buy Empty spaces and build businesses on them.',
+  "Staff each business when it's ready, or it earns nothing.",
+  'Low fees → Trust → more income. Risky businesses → Suspicion → police raids.',
+  'Keep a few free gang members: they defend you.',
+  `Richest family (Net Worth) after ${data.game.months} months wins.`,
+];
+
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 function demolition(months: number): string {

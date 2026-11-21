@@ -3,6 +3,7 @@
 
 import type { GameData } from '../../data';
 import { blockPrice, formatYen, isClosed, isOpen, needsStaff, ordersOf, salePrice, type Block, type GameState } from '../../engine';
+import { customerSourceText, customersTip } from './customerView';
 import { blockEffectText, businessName, gangMembersText, multiplierText, zoneTileName } from './words';
 
 export type TileKind = 'you' | 'rival' | 'free' | 'landmark' | 'scenery';
@@ -87,7 +88,7 @@ export function tileView(block: Block, state: GameState, data: GameData): TileVi
     return { ...base, kind: 'landmark', title: zoneTileName(block.zone, data), subline: landmarkSubline(block, data), tooltip: zone?.role ?? null };
   }
   if (SCENERY.includes(block.zone)) {
-    return { ...base, kind: 'scenery', title: zoneTileName(block.zone, data), subline: 'Scenery' };
+    return { ...base, kind: 'scenery', title: zoneTileName(block.zone, data), subline: customerSourceText(block.zone), tooltip: customersTip };
   }
   if (block.owner === null) {
     return {

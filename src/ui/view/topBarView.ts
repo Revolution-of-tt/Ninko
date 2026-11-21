@@ -109,3 +109,14 @@ export function topBarView(state: GameState, data: GameData): TopBarView {
     rivalRank: rankText(state.rivalTier, data),
   };
 }
+
+/** S5a §3.3: how much Trust and Suspicion moved at last month's end ("+3"), for a one-time pulse. */
+export function meterPulse(state: GameState): { trust: string | null; suspicion: string | null } {
+  const r = state.lastReports?.player;
+  if (!r) return { trust: null, suspicion: null };
+  const delta = (a: number, b: number) => {
+    const d = Math.round(b) - Math.round(a);
+    return d === 0 ? null : signed(d);
+  };
+  return { trust: delta(r.trustBefore, r.trustAfter), suspicion: delta(r.suspicionBefore, r.suspicionAfter) };
+}

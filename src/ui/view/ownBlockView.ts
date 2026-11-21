@@ -43,8 +43,13 @@ function paybackText(state: GameState, block: Block, b: Business, data: GameData
 /** The facts every Build and Convert row shares. `extraCost`: a convert's demolition fee, counted in the payback. */
 export function businessFacts(state: GameState, block: Block, b: Business, data: GameData, delay = 0, extraCost = 0) {
   const gang = !data.staffing.onOpening || b.buildMonths + delay === 0 ? gangMembersText(b.gangMembers) : `${gangMembersText(b.gangMembers)} when it opens`;
+  const income = earningsEstimate(state, 'player', block, data, b.id);
   return {
-    perMonth: `about ${formatYen(earningsEstimate(state, 'player', block, data, b.id))} a month`,
+    perMonth: `about ${formatYen(income)} a month`,
+    /** S5a short row facts: "¥2,080/mo", "needs 2", Suspicion number. */
+    perMonthShort: `${formatYen(income)}/mo`,
+    gangShort: `needs ${b.gangMembers}`,
+    suspicionPerMonth: b.suspicionPerMonth,
     gang,
     suspicion: `${b.riskTier.replace(/^\d+ · /, '')} risk · Suspicion ${b.suspicionPerMonth >= 0 ? '+' : ''}${b.suspicionPerMonth}/month`,
     payback: paybackText(state, block, b, data, extraCost),
@@ -152,6 +157,9 @@ export interface ConvertRow {
   suspicion: string;
   payback: string;
   locked: string | null;
+  perMonthShort: string;
+  gangShort: string;
+  suspicionPerMonth: number;
   /** This is what's here already. */
   current: boolean;
 }

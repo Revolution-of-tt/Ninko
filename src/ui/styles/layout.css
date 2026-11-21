@@ -116,13 +116,18 @@
   background: var(--text);
 }
 
-.meter-fill.danger {
-  background: var(--danger);
+/* Suspicion is purple (S5a §3.1): red only means money out. */
+.meter-fill.suspicion {
+  background: var(--suspicion);
+}
+
+.meter-fill.trust {
+  background: var(--trust);
 }
 
 .suspicion-warning .stat-value,
 .warning-text {
-  color: var(--danger);
+  color: var(--suspicion);
 }
 
 .warning-text {

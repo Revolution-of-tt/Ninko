@@ -1,0 +1,49 @@
+/* The colour code (S5a spec §3.1). The ONE place for colours: every other stylesheet uses these.
+   Placeholder palette: Stage 3 replaces the art but keeps the meaning.
+   Rule: a colour never stands alone. It always comes with an icon or text (colour-blind safe). */
+:root {
+  /* Meanings */
+  --you: #2b4fa8;          /* indigo: your tiles, "You", economy buttons */
+  --rival: #c2410c;        /* vermilion: rival tiles, rival box, rival replay */
+  --money-in: #1e7f4f;     /* green: income, loot, "+¥", sale prices */
+  --money-out: #b3261e;    /* red: costs, salaries, "−¥", bankrupt warnings */
+  --trust: #b7791f;        /* gold: Trust meter, Trust changes, fee buttons */
+  --suspicion: #6b3fa0;    /* purple: Suspicion meter, police raid, bribe */
+  --fight: #8b1a1a;        /* dark red + ⚔: Attack buttons, fight panel, banners */
+  --info: #5e5e5a;         /* grey: "?" tips, scenery blocks, notes */
+  --guide: #0f766e;        /* teal: guide bubble, pulse outline, arrow */
+  --warn-bg: #fff3cd;      /* amber chip background (rival free men, win chance 40–59%) */
+  --warn-text: #7a5200;
+  --amber: #b26a00;
+
+  /* Light tints of the meanings (backgrounds) */
+  --you-tint: #eef2fb;
+  --rival-tint: #fdf0ea;
+  --money-in-tint: #e7f3ec;
+  --money-out-tint: #fdf1f0;
+  --suspicion-tint: #f3eefa;
+  --trust-tint: #fbf4e8;
+  --fight-tint: rgba(139, 26, 26, 0.18);
+  --fight-tint-strong: rgba(139, 26, 26, 0.45);
+  --fight-stripe: rgba(139, 26, 26, 0.07);
+  --guide-tint: #e6f4f2;
+
+  /* Neutrals */
+  --bg: #f4f4f2;
+  --panel: #ffffff;
+  --border: #cfcfcb;
+  --border-soft: #eeeeee;
+  --text: #1f1f1f;
+  --text-2: #5e5e5a;
+  --on-dark: #ffffff;
+  --landmark: #e4e4e0;
+  --road: #dcd8cd;
+  --overlay: rgba(31, 31, 31, 0.45);
+
+  /* Old names, kept so older rules read the new meanings */
+  --danger: var(--money-out);
+  --bonus: var(--money-in);
+  /* Selection is a thick dark outline, so it never looks like "you" (S5a §3.1). */
+  --select: var(--text);
+  /* Street Life customer dots are drawn on a canvas: their colours stay in animationSettings.ts. */
+}

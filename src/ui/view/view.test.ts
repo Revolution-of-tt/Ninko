@@ -39,7 +39,7 @@ describe('map tiles', () => {
     const shrine = tile(s, 'A2');
     expect(shrine).toMatchObject({ kind: 'landmark', title: 'Shrine', subline: '×1.3 income nearby' });
     expect(shrine.tooltip).toBe(data.town.zones.find((z) => z.code === 'SHR')!.role);
-    expect(tile(game(), 'H1')).toMatchObject({ kind: 'scenery', title: 'Factory', subline: 'Scenery', tooltip: null });
+    expect(tile(game(), 'H1')).toMatchObject({ kind: 'scenery', title: 'Factory', subline: 'Customers: Workers' });
   });
 });
 

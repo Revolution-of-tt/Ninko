@@ -29,7 +29,7 @@ const withFamily = (s: GameState, who: 'player' | 'rival', change: Partial<Famil
 describe('Street Report', () => {
   it('shows demand, each business’s multiplier, police and townspeople', () => {
     const v = streetReportView(withFamily(game(), 'player', { trust: 62, suspicion: 18 }), data);
-    expect(v.demandBanner).toBe('▲ Busy');
+    expect(v.demandBanner).toBe('▲ Busy · risky businesses earn more');
     expect(v.businessCards.map((c) => c.multiplier)).toEqual(['×1.1', '×1.15', '×1.3', '×1.4', '×1.6']);
     expect(v.police).toBe('Suspicion 18');
     expect(v.policeWarning).toBe(false);

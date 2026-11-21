@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import DataError from './ui/DataError';
+import './ui/styles/colors.css';
 import './ui/styles/base.css';
 import './ui/styles/layout.css';
 import './ui/styles/map.css';
@@ -8,6 +9,7 @@ import './ui/styles/panel.css';
 import './ui/styles/screens.css';
 import './ui/styles/end.css';
 import './ui/styles/fights.css';
+import './ui/styles/clarity.css';
 
 const root = createRoot(document.getElementById('root')!);
 

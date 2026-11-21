@@ -54,9 +54,13 @@ export interface FightPanelView {
   chanceText: string;
   colour: ChanceColour;
   costLine: string;
+  /** S5a: behind the cost line's "?". */
+  costNote: string;
   ifWin: string;
   losses: string;
   secretNote: string;
+  /** S5a: behind the Defense "?". */
+  defenseNote: string;
   preview: MovePreview;
   confirmLabel: string;
 }
@@ -85,11 +89,9 @@ export function fightPanelView(state: GameState, blockId: string, fighters: numb
   if (isNearVillage(state, block) && f.nearVillageTrust) trustParts.push(`−${f.nearVillageTrust} next to a Village`);
   const trust = fightTrustCost(state, block, data);
   const nth = fightsStarted(state, 'player') + 1;
-  const costLine = [
-    `${formatYen(f.prepCost)} × ${fighters}`,
-    `Suspicion +${nextFightSuspicion(state, 'player', data)} (your ${ordinal(nth)} fight)`,
-    trustParts.length > 1 ? `${trustParts.join(' ')} (= −${trust})` : trustParts[0],
-  ].join(' · ');
+  const costLine = [`${formatYen(f.prepCost)} × ${fighters}`, `Suspicion +${nextFightSuspicion(state, 'player', data)}`, `Trust −${trust}`].join(' · ');
+  // S5a: the why behind the cost line sits in a "?".
+  const costNote = `Suspicion: your ${ordinal(nth)} fight. Trust: ${trustParts.join(' ')}.`;
 
   const until = state.month + 1 + f.closeMonths;
   const defenders = d.guards + d.free;
@@ -108,11 +110,11 @@ export function fightPanelView(state: GameState, blockId: string, fighters: numb
     chanceText: `${Math.round(chance * 100)}%`,
     colour: chanceColour(chance),
     costLine,
-    ifWin: `If you win: loot about ${formatYen(lootEstimate(state, block, data))} (this month's takings), closed ${f.closeMonths} months (until month ${until})`,
-    losses:
-      `If you win: you lose ${win.attackers}, they lose ${win.defenders} · ` +
-      `If you lose: you lose ${lose.attackers}, they lose ${lose.defenders} (if nothing changes)`,
-    secretNote: 'Secret until Street Life · they may still hire',
+    costNote,
+    ifWin: `Win: loot ~${formatYen(lootEstimate(state, block, data))} · closed until month ${until}`,
+    losses: `Lost if you win: you ${win.attackers}, they ${win.defenders} · if you lose: you ${lose.attackers}, they ${lose.defenders}`,
+    secretNote: `Secret until Street Life · they may still hire. Loot = this month's takings; closed ${f.closeMonths} months. Losses: if nothing changes.`,
+    defenseNote: 'Counted when the fight happens at the end of the month.',
     preview,
     confirmLabel: moveLabel(`Order the attack`, preview),
   };

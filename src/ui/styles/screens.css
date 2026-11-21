@@ -72,7 +72,7 @@ button.big {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(31, 31, 31, 0.45);
+  background: var(--overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -125,12 +125,13 @@ button.big {
 }
 
 .coin-you {
-  background: var(--text);
-  color: #fff;
+  background: var(--you);
+  color: var(--on-dark);
 }
 
 .coin-rival {
-  border: 3px dashed var(--text);
+  border: 3px dashed var(--rival);
+  color: var(--rival);
 }
 
 @keyframes coin-flip {
@@ -169,11 +170,11 @@ button.big {
 }
 
 .demand-busy {
-  background: #e7f3e8;
+  background: var(--money-in-tint);
 }
 
 .demand-slow {
-  background: #fdf1f0;
+  background: var(--money-out-tint);
 }
 
 .card-row {

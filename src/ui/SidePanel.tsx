@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { gameData } from '../data';
 import { forecast, formatYen } from '../engine';
 import BlockPanel from './BlockPanel';
@@ -35,8 +34,9 @@ function Forecast({ game }: { game: GameApi }) {
   );
 }
 
-export default function SidePanel({ game }: { game: GameApi }) {
-  const [tab, setTab] = useState<Tab>('Overview');
+export default function SidePanel({ game, onEndMonth }: { game: GameApi; onEndMonth: () => void }) {
+  const tab = game.tab as Tab;
+  const setTab = game.setTab;
   const { state } = game;
   const endLabel = state.over ? 'Game over' : `End month ${state.month} →`;
   const blockOpen = game.selected !== null;
@@ -52,6 +52,7 @@ export default function SidePanel({ game }: { game: GameApi }) {
             <button
               key={t}
               role="tab"
+              data-guide={`tab-${t}`}
               aria-selected={active}
               className={active ? 'active' : ''}
               onClick={() => {
@@ -82,7 +83,7 @@ export default function SidePanel({ game }: { game: GameApi }) {
 
       <div className="panel-bottom">
         <Forecast game={game} />
-        <button className={`end-month ${warning ? 'warned' : ''}`} disabled={state.over} onClick={game.endMonth}>
+        <button className={`end-month ${warning ? 'warned' : ''}`} disabled={state.over} onClick={onEndMonth} data-guide="end-month">
           {endLabel}
           {warning && <span className="end-month-warning">{warning}</span>}
         </button>
