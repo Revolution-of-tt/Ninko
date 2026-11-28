@@ -1,6 +1,13 @@
 # S5c report: grey-block bonus, rival placement, stall screens
 *Nov 28, 2026 · data **v16** · GDD **v3.3** ("What changed in v3.3", §5, §6.4, §10.1, §12, §23 "v3.3 additions") · spec: `docs/S5c_spec.md`*
 
+## Update (Nov 28): balance targets v16.1, all six tiers exact
+- **Designer decision:** keep the game's rule. The rival's behind/ahead check uses Net Worth as the top bar shows it, including land bought this month. The designer fixed the sim instead (`simFixPostureNW`) and sent `docs/balance-targets-v16.1.json`. Only tiers 5–6 change, because of seed 418. `docs/balance-targets-v16.json` is kept.
+- `npm run balance` now reads v16.1: **every number matches the design sim in all six tiers**. Rival losses 0, 0 rule problems, 0 cancelled fights, 0 rival attacks on Village or Shops blocks. The game's code is unchanged.
+- **Stall line under the row:** kept (designer OK).
+
+The sections below are the first S5c run against v16, kept as found.
+
 ## Checks
 - `npm test`: **551 tests pass** (523 before S5c).
 - `npm run build`: passes.
@@ -29,7 +36,7 @@ The two games split there, and that one game changes the averages. Every other g
 
 **Proof.** Both engines were played game by game (seeds 1–500) for tiers 5 and 6: only seed 418 differs. One temporary run with the game's posture check changed to the sim's way (leave out land bought this month) matched **all six tiers exactly, every number**. That change was undone right away. So the grey bonus and `placeAware` are implemented exactly as in the sim. Tiers 1–4 don't use posture, which is why they were already exact.
 
-**Question for you (nothing changed):** which one is the rule?
+**Question for you (nothing changed):** which one is the rule? *(Answered: (a), see the update at the top.)*
 - **(a) Keep the game (recommended):** "behind/ahead of yours" uses Net Worth as the top bar shows it, including land bought this month. Fix the sim (count `thisMonth.landBought` in `nwOf`) and re-export the v16 targets for tiers 5–6.
 - **(b) Match the sim:** the posture check leaves out land bought this month. That's a 3-line change in `src/engine/rivalProfile.ts`, and the balance then matches v16 exactly.
 
@@ -70,5 +77,5 @@ It only matters when the player moves first and buys a lot in the month the riva
 **Screens** (details in `docs/screens.md` "S5c changes")
 - New file `src/ui/view/greyView.ts` (wording to edit freely) for the tile badges, the grey "?" tip, the panel badges, the "×1.2 Port" row tag, the "×1.2 port" Month Report note and the stall row line (+¥125 = `converting.demolishFeeShareOfOldBuildCost` × the stall's build cost).
 - `guide.ts` has the stall hint (`stallHint`) and the late-stall tip (`stallsLate`, settings `stallsTipFrom` 10 and `stallsTipCount` 2). `howToPlay.ts` has the grey-block line (built from the data) and the stall wording.
-- **One choice I made:** the spec only says to replace the payback line, which lives in the row's hover. I also show the stall line as a small visible line under the stall row, because nobody reads hovers (S5a). Say if you want it in the hover only.
+- **One choice I made:** the spec only says to replace the payback line, which lives in the row's hover. I also show the stall line as a small visible line under the stall row, because nobody reads hovers (S5a). Designer: keep it.
 - Tests: `greyView.test.ts` (9 tests) and an updated `ownBlockView.test.ts` (the stall row no longer shows a payback).

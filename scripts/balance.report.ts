@@ -2,12 +2,12 @@
 // Rival v2 (GDD v3.2 §10.1, docs/Rival_v2_spec.md): for each rival tier, the PLAYER plays the tier-1
 // rival habits (fixed habits) and the rival plays that tier; seeds 1–500; the first mover starts
 // with that tier's firstMoverStartCash. Each number is printed next to the design sim's
-// (docs/balance-targets-v16.json). The v16 targets assume the player bot plays tier 1 INCLUDING tier 1's
+// (docs/balance-targets-v16.1.json = v16 with the sim's posture fix, S5c). The v16 targets assume the player bot plays tier 1 INCLUDING tier 1's
 // eco keys (so placeAware is on) and has no fighter cap in any tier; the report checks that first.
 // The old mirror matches (both families = the rival) no longer describe the game and are gone.
 
 import { it } from 'vitest';
-import targetsFile from '../docs/balance-targets-v16.json';
+import targetsFile from '../docs/balance-targets-v16.1.json';
 import { gameData as data } from '../src/data';
 import {
   checkInvariants,
