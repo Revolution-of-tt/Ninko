@@ -24,14 +24,14 @@ const ids = (bs: { id: string }[]) => bs.map((b) => b.id);
 
 describe('profiles', () => {
   it('tier 1 is exactly today’s rival', () => {
-    expect(tierProfile(data, 1)).toEqual(baseProfile(data));
+    expect(tierProfile(data, 1)).toEqual({ ...baseProfile(data), placeAware: true });
     expect(baseProfile(data)).toMatchObject({ reserveMode: 'months', reserveMonths: 2, bribeAt: 70, fees: 'rival', maxDens: Infinity, buyZones: 'all', convert: true });
     expect(baseProfile(data).fight).toMatchObject({ ...data.fights.rival, maxFighters: Infinity, attackFrom: 0, noSlow: false, chestRatio: 1, chestAfterHit: 0 });
   });
 
   it('a tier replaces only its own keys; fight: null keeps fights.rival', () => {
     const t2 = tierProfile(data, 2);
-    expect(t2).toEqual({ ...baseProfile(data), reserveMonths: 1.25, convertMinGain: 1.5 });
+    expect(t2).toEqual({ ...baseProfile(data), reserveMonths: 1.25, convertMinGain: 1.5, placeAware: true });
     const t6 = tierProfile(data, 6);
     expect(t6).toMatchObject({ reserveMode: 'safe', reserveMonths: 0.5, fees: 'H', maxDens: 1, maxVenues: 1, densFrom: 10, buyZones: 'emptyThenShops', buyPerMonth: 3, convert: false });
     expect(t6.fight).toMatchObject({ weakAt: 99, minChance: 0.65, maxFighters: 20, attackFrom: 3, noSlow: true, chestRatio: 0.5, chestAfterHit: 5, dismissAbove: false });

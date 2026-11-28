@@ -2,14 +2,12 @@
 // Rival v2 (GDD v3.2 §10.1, docs/Rival_v2_spec.md): for each rival tier, the PLAYER plays the tier-1
 // rival habits (fixed habits) and the rival plays that tier; seeds 1–500; the first mover starts
 // with that tier's firstMoverStartCash. Each number is printed next to the design sim's
-// (docs/balance-targets-v15.json; tiers 1–2 there are the no-fighter-cap run, as the game).
-// Known (S5b, designer: note it): tiers 3–6 in that file were made with the sim's default player, which
-// attacks with at most 12 fighters; the game's player has no cap. Every count matches; only the
-// player's average Net Worth differs (¥1–30 a game). A run with the player capped at 12 matches exactly.
+// (docs/balance-targets-v16.json). The v16 targets assume the player bot plays tier 1 INCLUDING tier 1's
+// eco keys (so placeAware is on) and has no fighter cap in any tier; the report checks that first.
 // The old mirror matches (both families = the rival) no longer describe the game and are gone.
 
 import { it } from 'vitest';
-import targetsFile from '../docs/balance-targets-v15.json';
+import targetsFile from '../docs/balance-targets-v16.json';
 import { gameData as data } from '../src/data';
 import {
   checkInvariants,
@@ -20,13 +18,12 @@ import {
   netWorth,
   newGame,
   ruleBasedTurn,
+  tierProfile,
   type GameState,
 } from '../src/engine';
 
 const GAMES = targetsFile.games;
 const PLAYER_TIER = 1;
-/** Tiers whose targets used the sim's 12-fighter player cap (see the note above). */
-const KNOWN_CAP_GAP = [3, 4, 5, 6];
 
 type Target = (typeof targetsFile.tiers)[number];
 
@@ -131,18 +128,28 @@ function tierReport(tier: number, rs: GameStats[]): { lines: string[]; differs: 
   return { lines, differs: table.filter((r) => !same(r)).length };
 }
 
+/** The player bot the v16 targets assume: tier-1 habits incl. tier 1's eco keys, no fighter cap. */
+function playerBotProblems(): string[] {
+  const p = tierProfile(data, PLAYER_TIER);
+  const out: string[] = [];
+  if (p.placeAware !== true) out.push('player bot: placeAware should be on (tier 1 eco)');
+  if (p.fight.maxFighters !== Infinity) out.push(`player bot: fighter cap ${p.fight.maxFighters} (should be none)`);
+  return out;
+}
+
 it(`balance report (rival v2: ${GAMES} games per tier)`, () => {
+  const bot = playerBotProblems();
+  if (bot.length > 0) throw new Error(bot.join('; '));
   const seeds = Array.from({ length: GAMES }, (_, i) => i + 1);
   const out = [
     '',
     `=== Ninkyō balance report · data ${data.version} · rival v2 · ${GAMES} games per tier (seeds 1–${GAMES}) ===`,
-    `Player = tier-${PLAYER_TIER} rival habits (fixed); rival = the tier; a coin flip decides who moves first.`,
+    `Player = tier-${PLAYER_TIER} rival habits (fixed, incl. placeAware, no fighter cap); rival = the tier; a coin flip decides who moves first.`,
   ];
   let differs = 0;
   for (const { tier } of data.rivalTiers.tiers) {
     const report = tierReport(tier, seeds.map((seed) => playGame(seed, tier)));
     out.push(...report.lines);
-    if (KNOWN_CAP_GAP.includes(tier)) out.push('Known: targets made with the sim player capped at 12 fighters (game: no cap); player Net Worth may differ by a few ¥.');
     differs += report.differs;
   }
   out.push('', differs === 0 ? 'Every number matches the design sim.' : `${differs} numbers differ from the design sim (see DIFFERS).`, '');

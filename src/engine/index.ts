@@ -13,6 +13,7 @@ export { activeTownBlocks, blockPrice, businessSuspicion, isActiveTownBlock, isC
 export { availableGangMembers, freeGangMembers, workingGangMembers } from './gangMembers';
 export { bribe, bribeCost, buyBlock, convertBusiness, recruit, sellBlock, setFeeLevel, staffBusiness, startBusiness } from './orders';
 export { earningsEstimate, monthIncome, trustMultiplier, type IncomeBreakdown } from './income';
+export { greyBonusFor, greyBonusesOn, greyMultiplier, type GreyBonus } from './greyBonus';
 export { applyRaid, pickRaidTarget, type RaidResult } from './raid';
 export { resolveMonth, type MonthReport } from './resolveMonth';
 export { formatYen } from './format';

@@ -24,6 +24,8 @@ export interface GuideNumbers {
   trustLoseAt: number;
   /** "Entertainment venue" (the first type that unlocks after month 1). */
   biggerBusiness: string;
+  /** S5c: what converting a stall costs on top of the new build cost (¥125 from the data). */
+  stallUpgrade: string;
 }
 
 /** Guide settings (not game rules): when some tips trigger. Designer-tunable here, not in data/. */
@@ -36,6 +38,9 @@ export const guideSettings = {
   townFullMonth: 13,
   /** The guide suggests this business in step 3 (any type counts as done). */
   suggestedBusiness: 'bar',
+  /** S5c: "Stalls are a start, not an end" from this month, when you own this many stalls or more. */
+  stallsTipFrom: 10,
+  stallsTipCount: 2,
 };
 
 export const guideText = {
@@ -66,6 +71,9 @@ export const guideText = {
     farewell: (n: GuideNumbers) => `The district is yours. Beat the rival's Net Worth by month ${n.months}.`,
   },
 
+  /** S5c: optional extra line under step 3+ when you own another Empty space you can't build the suggested business on. */
+  stallHint: (n: GuideNumbers) => `Put a stall here for now. Upgrade it later for +${n.stallUpgrade}.`,
+
   tips: {
     policeClose: (_n: GuideNumbers) => 'The police are close. Bribe (Police tab) or build a restaurant.',
     slowMonth: (_n: GuideNumbers) => 'Slow month: risky businesses earn less. Maybe wait to spend.',
@@ -79,6 +87,7 @@ export const guideText = {
     landGone: (_n: GuideNumbers) => 'Land is almost gone. Village and Shops blocks also help (see their ?).',
     townFull: (_n: GuideNumbers) => 'The town is full. Now: convert, staff, set fees, bribe, attack.',
     lowTrust: (n: GuideNumbers) => `The town is turning on you. At ${n.trustLoseAt} Trust you lose.`,
+    stallsLate: (_n: GuideNumbers) => "Stalls are a start, not an end. Convert them while there's time.",
   },
 };
 

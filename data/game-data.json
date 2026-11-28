@@ -1,6 +1,6 @@
 {
-  "_about": "Ninkyō game data (Stage 1 + Stage 2 fights). Exported from Ninkyo_Numbers_v15_2026-11-28.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
-  "version": "v15-2026-11-28",
+  "_about": "Ninkyō game data (Stage 1 + Stage 2 fights). Exported from Ninkyo_Numbers_v16_2026-11-28.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
+  "version": "v16-2026-11-28",
   "game": {
     "months": 18,
     "currency": "¥"
@@ -107,6 +107,7 @@
     "reserveSpreadMonths": 0.5,
     "bribeSpread": 5,
     "rule": "npm run balance: in each mirror-match game each family plays the rival rules with its own reserve (rule 2 ± reserveSpreadMonths, uniform) and bribe threshold (rule 1 ± bribeSpread, whole number). Report first-mover wins for these games (target 47–53%) and also for identical bots.",
+    "v16": "v16: balance per tier in Simulations/v14_sim with every family choosing business + space by real income (placeAware): hregress_v16.ts (FIX=1); fairness hfairgrey.ts; see Exploration Checkpoint 8.",
     "v15": "v15: balance is checked per tier in Simulations/v14_sim (hstep3.ts, hregress.ts with the attacker-income sim fix); see Exploration Checkpoint 7.",
     "v14": "v14: the mirror gate (rival vs rival) no longer describes the game, because the rival has tiers and the player is not a rival clone. Balance is checked in Simulations/v13_sim with a pool of styles (hfair.ts) and per-tier ladders (hladder.ts); see Sim Report v12."
   },
@@ -520,7 +521,9 @@
     "tiers": [
       {
         "tier": 1,
-        "eco": {},
+        "eco": {
+          "placeAware": true
+        },
         "fight": null,
         "name": "Street boss (today's rival)",
         "firstMoverStartCash": 10600
@@ -529,7 +532,8 @@
         "tier": 2,
         "eco": {
           "reserveMonths": 1.25,
-          "convertMinGain": 1.5
+          "convertMinGain": 1.5,
+          "placeAware": true
         },
         "fight": null,
         "name": "Careful boss",
@@ -561,7 +565,8 @@
           "convertWhen": "beforeBuy",
           "skipGamblingBelowTrust": 40,
           "buildMinMonths": 3,
-          "endgameFees": true
+          "endgameFees": true,
+          "placeAware": true
         },
         "fight": {
           "style": "rival",
@@ -614,6 +619,7 @@
           "skipGamblingBelowTrust": 40,
           "buildMinMonths": 3,
           "endgameFees": true,
+          "placeAware": true,
           "shopsFrom": 8
         },
         "fight": {
@@ -693,6 +699,7 @@
               }
             }
           },
+          "placeAware": true,
           "shopsFrom": 8
         },
         "fight": {
@@ -772,6 +779,7 @@
               }
             }
           },
+          "placeAware": true,
           "shopsFrom": 8
         },
         "fight": {
@@ -806,5 +814,17 @@
         "firstMoverStartCash": 9800
       }
     ]
-  }
+  },
+  "greyBonus": {
+    "PORT": {
+      "bar": 1.2
+    },
+    "OFF": {
+      "rest": 1.2
+    },
+    "FAC": {
+      "stall": 1.5
+    }
+  },
+  "greyBonusRule": "v16: a business sharing a side with a grey block listed in greyBonus (zone code -> business id -> multiplier) earns that multiplier on its base income, on top of the station/shrine bonus, the Shops bonus, demand and Trust. A block next to two matching grey blocks takes the larger multiplier (no stacking). Same for both families."
 }

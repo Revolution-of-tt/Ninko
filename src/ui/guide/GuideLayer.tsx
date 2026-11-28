@@ -35,12 +35,15 @@ function findTarget(t: GuideTarget): HTMLElement | null {
   return null;
 }
 
-function findAlso(t: GuideTarget): HTMLElement[] {
-  return t.also.map((n) => document.querySelector(`[data-guide="${n}"]`)).filter(visible);
+function findAlso(t: GuideTarget, hintTile: string | null): HTMLElement[] {
+  const named = t.also.map((n) => document.querySelector(`[data-guide="${n}"]`));
+  // S5c: the stall hint's Empty space is outlined too (no arrow).
+  const tile = hintTile ? document.querySelector(`[data-tile="${hintTile}"]`) : null;
+  return [...named, tile].filter(visible);
 }
 
 /** Re-measures a few times a second (layout moves when panels open). */
-function useRects(t: GuideTarget | null) {
+function useRects(t: GuideTarget | null, hintTile: string | null) {
   const [rects, setRects] = useState<{ main: Rect | null; also: Rect[]; key: Rect | null; keyButton: Rect | null }>({ main: null, also: [], key: null, keyButton: null });
   useEffect(() => {
     const measure = () => {
@@ -49,7 +52,7 @@ function useRects(t: GuideTarget | null) {
       const main = t ? findTarget(t) : null;
       setRects({
         main: main ? rectOf(main) : null,
-        also: t ? findAlso(t).map(rectOf) : [],
+        also: t ? findAlso(t, hintTile).map(rectOf) : [],
         key: visible(key) ? rectOf(key) : null,
         keyButton: visible(keyButton) ? rectOf(keyButton) : null,
       });
@@ -61,7 +64,7 @@ function useRects(t: GuideTarget | null) {
       window.clearInterval(id);
       window.removeEventListener('resize', measure);
     };
-  }, [t ? JSON.stringify(t) : '']); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [t ? JSON.stringify(t) : '', hintTile]); // eslint-disable-line react-hooks/exhaustive-deps
   return rects;
 }
 
@@ -114,7 +117,7 @@ interface Props {
 
 export default function GuideLayer({ guide, onSkip }: Props) {
   const { step, tip } = guide;
-  const rects = useRects(step?.target ?? null);
+  const rects = useRects(step?.target ?? null, step?.hint?.tile ?? null);
   const showing = Boolean(step || tip);
   useKeyStripRoom(showing);
   if (!showing) return null;
@@ -136,6 +139,7 @@ export default function GuideLayer({ guide, onSkip }: Props) {
         <div className="guide-body">
           <p className="guide-speaker">{guideText.speaker}</p>
           <p className="guide-line">{step ? step.text : tip!.text}</p>
+          {step?.hint && <p className="guide-hint">{step.hint.text}</p>}
           {step && step.id !== 'farewell' && (
             <div className="guide-foot">
               <span className="guide-dots" aria-label={guideText.stepOf(step.number, step.total)}>

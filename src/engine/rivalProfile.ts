@@ -73,6 +73,8 @@ export interface RivalProfile {
   buyFirst: boolean;
   /** v15: from this month, free Shops blocks come first in the buying order (0 = off). */
   shopsFrom: number;
+  /** v16: build picks (space × business) by block-based net income; convert compares the same nets. */
+  placeAware: boolean;
   convert: boolean;
   convertMinGain: number;
   convertMinMonths: number;
@@ -114,6 +116,7 @@ export function baseProfile(data: GameData): RivalProfile {
     buyPerMonth: Infinity,
     buyFirst: false,
     shopsFrom: 0,
+    placeAware: false,
     convert: data.converting.allowed,
     convertMinGain: v10.convertMinIncomeGain,
     convertMinMonths: v10.convertMinEarnMonths,

@@ -141,3 +141,15 @@ Data v15: only rival tiers 4–6 change (Shops first from month 8, attack whenev
 - **One-time tip "rivalArming"** (same signal as the chip): "Free men defend every block: the rival's and yours." (was "The rival is arming. Keep some free men at home.").
 - **Street Life:** "Workers" dots and their legend dot are brown `#8A5A2B` (were vermilion; vermilion means the rival only).
 
+
+## S5c changes (grey-block bonus, stall screens; GDD v3.3 §5, §6.4, §12, §23 "v3.3 additions"; spec `docs/S5c_spec.md` §4)
+Data v16 adds `greyBonus` (Port → bar ×1.2, Offices → restaurant ×1.2, Factory → stall ×1.5). Wording: `src/ui/view/greyView.ts` (badges, tips, tags, stall line), `src/ui/text/guide.ts` (stall hint, late-stall tip), `src/ui/text/howToPlay.ts`. Every number comes from the data.
+- **Map tiles:** an Empty space (free, or yours and still empty) sharing a side with a matching grey block gets a green badge next to the ×1.3 / Suspicion ×1.5 tags: "×1.2 bar", "×1.2 restaurant", "×1.5 stall". It goes away once a business stands on it.
+- **Grey block "?" tip:** "Customers: Sailors · bars next door earn ×1.2" (Offices: "Customers: Salarymen · restaurants next door earn ×1.2"; Factory: "Customers: Workers · stalls next door earn ×1.5").
+- **Block panel badges:** such a space also shows "×1.2 bar · next to the Port" under the Bonus / Watched badges.
+- **Build / Convert rows:** "¥X/mo" (and the hover's "about ¥X a month") includes the grey bonus on that block; a row that gets it shows a small green "×1.2 Port" tag after the Suspicion chip.
+- **Stall row (Build):** a small italic line under the row, "Cheap now, upgrade later: converting costs only +¥125" (25% × the stall's build cost, from `converting`); the row's hover shows the same line instead of "Pays back in ~N months".
+- **Guide (step 3 on):** once you own a business, if you own another empty Empty space where you can't afford a bar (with its hires), the bubble adds a smaller second line "Put a stall here for now. Upgrade it later for +¥125." and outlines that space (no arrow). It never blocks and goes away once the space is built on.
+- **One-time tip "stallsLate":** from month 10, if you own 2+ stalls: "Stalls are a start, not an end. Convert them while there's time." (`guideSettings.stallsTipFrom` / `stallsTipCount`; priority just before "Land is almost gone").
+- **Month Report:** a business line with the grey bonus says "×1.2 port" in its note, like "bonus ×1.3".
+- **How to play (Rules in full):** new line "Grey blocks favour one business each: bars by the Port, restaurants by the Offices, stalls by the Factory." The stall sentence now says "A Street stall, a cheap start you can upgrade later, is staffed as you build it."

@@ -18,6 +18,9 @@ export interface RowFacts {
   suspicion: string;
   payback: string;
   costNote?: string;
+  /** S5c: "×1.2 Port" grey-block tag, and a short visible line (the stall row). */
+  greyTag?: string | null;
+  note?: string | null;
 }
 
 interface Props {
@@ -55,7 +58,9 @@ export default function BusinessRowButton({ row, chosen, disabled, rightText, on
         <span className="sus-chip" aria-label={`Suspicion ${signed(row.suspicionPerMonth)} a month`}>
           👮 {signed(row.suspicionPerMonth)}
         </span>
+        {row.greyTag && <span className="grey-chip">{row.greyTag}</span>}
       </span>
+      {row.note && !row.locked && <span className="row-note">{row.note}</span>}
     </button>
   );
 }

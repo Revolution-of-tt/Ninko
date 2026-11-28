@@ -22,6 +22,7 @@ import {
 } from '../../engine';
 import { businessFacts, convertRows, moveLabel, sellOption, staffOption, type ConvertRow, type SellOption, type StaffOption } from './ownBlockView';
 import { raidOption } from './fightPanelView';
+import { greyPanelBadges, stallRowLine } from './greyView';
 import { tileView } from './tileView';
 import { blockEffectText, businessName, gangMembersText, guardsText, multiplierText } from './words';
 
@@ -43,6 +44,10 @@ export interface BusinessRow {
   perMonthShort: string;
   gangShort: string;
   suspicionPerMonth: number;
+  /** S5c: "×1.2 Port" when the grey-block bonus applies on this block. */
+  greyTag: string | null;
+  /** S5c: a short line shown on the row (the stall's "Cheap now, upgrade later…"). */
+  note: string | null;
 }
 
 export interface BlockPanelView {
@@ -86,12 +91,15 @@ function badges(block: Block, state: GameState, data: GameData): BlockPanelView[
     const by = nextTo(block, state, ['KOB'], (a, b) => blockDistance(a, b) === 1, data);
     out.push({ kind: 'watched', text: `Watched · near the ${by} · Suspicion ${multiplierText(data.watchedSpace.suspicionMultiplier)}` });
   }
+  for (const text of greyPanelBadges(block, state, data)) out.push({ kind: 'bonus', text });
   return out;
 }
 
 function businessRows(state: GameState, block: Block, data: GameData): BusinessRow[] {
   return data.businesses.map((b) => ({
     ...businessFacts(state, block, b, data),
+    // S5c: the stall's role (a cheap start you upgrade later) replaces its payback line.
+    ...(b.id === 'stall' ? { payback: stallRowLine(data), note: stallRowLine(data) } : {}),
     id: b.id,
     name: businessName(b.id, data),
     cost: formatYen(b.buildCost),

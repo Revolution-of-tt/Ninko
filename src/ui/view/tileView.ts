@@ -4,6 +4,7 @@
 import type { GameData } from '../../data';
 import { blockPrice, formatYen, isClosed, isOpen, needsStaff, ordersOf, salePrice, type Block, type GameState } from '../../engine';
 import { customerSourceText, customersTip } from './customerView';
+import { greyBadges, greyTip } from './greyView';
 import { blockEffectText, businessName, gangMembersText, multiplierText, zoneTileName } from './words';
 
 export type TileKind = 'you' | 'rival' | 'free' | 'landmark' | 'scenery';
@@ -36,10 +37,12 @@ function guardsNeeded(block: Block, data: GameData): number {
   return data.town.zones.find((z) => z.code === block.zone)?.guards ?? 0;
 }
 
-function spaceTags(block: Block, data: GameData): string[] {
+function spaceTags(block: Block, state: GameState, data: GameData): string[] {
   const tags: string[] = [];
   if (block.bonus) tags.push(`${multiplierText(data.bonusSpace.incomeMultiplier)} income`);
   if (block.watched) tags.push(`Suspicion ${multiplierText(data.watchedSpace.suspicionMultiplier)}`);
+  // S5c: "×1.2 bar" next to a matching grey block.
+  tags.push(...greyBadges(block, state, data));
   return tags;
 }
 
@@ -88,7 +91,7 @@ export function tileView(block: Block, state: GameState, data: GameData): TileVi
     return { ...base, kind: 'landmark', title: zoneTileName(block.zone, data), subline: landmarkSubline(block, data), tooltip: zone?.role ?? null };
   }
   if (SCENERY.includes(block.zone)) {
-    return { ...base, kind: 'scenery', title: zoneTileName(block.zone, data), subline: customerSourceText(block.zone), tooltip: customersTip };
+    return { ...base, kind: 'scenery', title: zoneTileName(block.zone, data), subline: customerSourceText(block.zone), tooltip: greyTip(block.zone, data) ?? customersTip };
   }
   if (block.owner === null) {
     return {
@@ -96,7 +99,7 @@ export function tileView(block: Block, state: GameState, data: GameData): TileVi
       kind: 'free',
       title: zoneTileName(block.zone, data),
       subline: formatYen(blockPrice(block, data, state)),
-      tags: spaceTags(block, data),
+      tags: spaceTags(block, state, data),
     };
   }
   const title = block.business ? businessName(block.business.type, data) : zoneTileName(block.zone, data);
@@ -105,6 +108,6 @@ export function tileView(block: Block, state: GameState, data: GameData): TileVi
     kind: block.owner === 'player' ? 'you' : 'rival',
     title,
     subline: ownedSubline(block, state, data),
-    tags: block.business ? [] : spaceTags(block, data),
+    tags: block.business ? [] : spaceTags(block, state, data),
   };
 }

@@ -13,6 +13,7 @@ import {
   type MonthReport,
 } from '../../engine';
 import { readyToOpen, type ReadyToOpenView } from './ownBlockView';
+import { greyReportNote } from './greyView';
 import { businessName, demandName, gangMembersText, multiplierText, percentText, signed } from './words';
 
 export interface Line {
@@ -125,6 +126,8 @@ export function monthReportView(report: MonthReport, data: GameData): MonthRepor
   for (const b of inc.businesses) {
     const notes = [`${demandName(report.demand)} ${multiplierText(b.demandMultiplier)}`];
     if (b.bonus) notes.push(`bonus ${multiplierText(data.bonusSpace.incomeMultiplier)}`);
+    const grey = greyReportNote(b.greyMultiplier, b.greyZone, data);
+    if (grey) notes.push(grey);
     if (b.shopsMultiplier !== 1) notes.push(`${multiplierText(b.shopsMultiplier)} shops`);
     lines.push({ label: `${businessName(b.type, data)} (${b.blockId})`, value: formatYen(b.amount), note: notes.join(' · ') });
   }

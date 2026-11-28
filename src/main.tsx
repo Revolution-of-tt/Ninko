@@ -10,6 +10,7 @@ import './ui/styles/screens.css';
 import './ui/styles/end.css';
 import './ui/styles/fights.css';
 import './ui/styles/clarity.css';
+import './ui/styles/grey.css';
 
 const root = createRoot(document.getElementById('root')!);
 

@@ -28,6 +28,16 @@ function lockedLine(data: GameData): string[] {
   return [`${text.charAt(0).toUpperCase()}${text.slice(1)} (building or converting).`];
 }
 
+/** S5c: "Grey blocks favour one business each: bars by the Port, …" (data `greyBonus`). */
+function greyLine(data: GameData): string[] {
+  const g = data.greyBonus;
+  if (!g) return [];
+  const many = (id: string) => `${(data.businesses.find((b) => b.id === id)?.name ?? id).replace(/^Street /, '').toLowerCase()}s`;
+  const place = (zone: string) => data.town.zones.find((z) => z.code === zone)?.name ?? zone;
+  const parts = Object.entries(g).flatMap(([zone, list]) => Object.keys(list ?? {}).map((id) => `${many(id)} by the ${place(zone)}`));
+  return parts.length ? [`Grey blocks favour one business each: ${parts.join(', ')}.`] : [];
+}
+
 export function howToPlay(data: GameData): string[] {
   const lot = data.town.zones.find((z) => z.code === 'LOT');
   const village = data.town.zones.find((z) => z.code === 'R');
@@ -35,9 +45,10 @@ export function howToPlay(data: GameData): string[] {
     `You run a yakuza family in Hanabishi-chō for ${data.game.months} months. Finish richer (higher Net Worth) than the rival family, without making the townspeople suffer.`,
     `Each month starts with payday: income comes in and salaries go out. Read the Street Report (this month's demand), plan with the cash you have, then press End month. Trust and Suspicion are worked out at the end of the month.`,
     `Anything that earns this month pays the moment you get it: a Village or Shops block when you buy it, a business when you staff it.`,
-    `Businesses are built without staff. When one is ready to open, staff it (Street Report or click its block), hiring the missing gang members if needed. Until then it earns nothing. A Street stall is staffed as you build it.`,
+    `Businesses are built without staff. When one is ready to open, staff it (Street Report or click its block), hiring the missing gang members if needed. Until then it earns nothing. A Street stall, a cheap start you can upgrade later, is staffed as you build it.`,
     `Buy any free block on the map: pay its price and post its guards (Empty spaces need none). Gang members cost ${formatYen(data.gangMembers.recruitCost)} to recruit and ${formatYen(data.gangMembers.salaryPerMonth)} a month each, working or free; the first salary is paid when hired. You can dismiss free gang members in the Gang tab: this month's salary comes back, the recruit cost doesn't.`,
     `Build businesses on your Empty spaces${lot ? ` (from ${formatYen(lot.price ?? 0)})` : ''}. Riskier businesses earn more but raise Suspicion and can hurt Trust. Spaces next to the Station or Shrine earn ×${data.bonusSpace.incomeMultiplier}.`,
+    ...greyLine(data),
     ...lockedLine(data),
     `Spaces next to the Police box are ${pct(1 - data.watchedSpace.priceMultiplier)} cheaper, but businesses there get ×${data.watchedSpace.suspicionMultiplier} Suspicion.`,
     `Shops blocks pay ${formatYen(data.shops.rentPerMonth)} rent each month (halved while your Suspicion is over ${data.shops.unsafeAboveSuspicion}). Each Shops block you own also adds ${pct(data.blockEffects.shopsBusinessIncomeBonusPerBlock)} income to all your businesses.`,

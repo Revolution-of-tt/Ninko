@@ -1,6 +1,6 @@
 // Grey blocks (Factory, Port, Offices) show who comes from them (S5a spec §3.6).
 // The names come from the Street Life settings, so the map and the animation always agree.
-// Honest note: today these blocks don't change income (a gameplay role is explored later).
+// S5c (data v16): each one also favours one business next door (greyBonus); see greyView.ts.
 
 import { streetLifeSettings } from '../animationSettings';
 

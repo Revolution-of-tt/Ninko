@@ -21,6 +21,7 @@ import {
   type GameState,
   type MovePreview,
 } from '../../engine';
+import { greyRowTag } from './greyView';
 import { businessName, gangMembersText, shareText } from './words';
 
 const HIRE = { hireMissing: true };
@@ -53,6 +54,10 @@ export function businessFacts(state: GameState, block: Block, b: Business, data:
     gang,
     suspicion: `${b.riskTier.replace(/^\d+ · /, '')} risk · Suspicion ${b.suspicionPerMonth >= 0 ? '+' : ''}${b.suspicionPerMonth}/month`,
     payback: paybackText(state, block, b, data, extraCost),
+    /** S5c: "×1.2 Port" when this business gets the grey-block bonus here ("about ¥X" includes it). */
+    greyTag: greyRowTag(state, block, b.id, data),
+    /** S5c: a short line shown on the row (the Build panel's stall row), or null. */
+    note: null as string | null,
     /** Early lock: "Available from month 4", or null when it can be started now. */
     locked: isUnlocked(b.id, state.month, data) ? null : `Available from month ${unlockMonth(b.id, data)}`,
   };
@@ -160,6 +165,8 @@ export interface ConvertRow {
   perMonthShort: string;
   gangShort: string;
   suspicionPerMonth: number;
+  greyTag: string | null;
+  note: string | null;
   /** This is what's here already. */
   current: boolean;
 }

@@ -3,6 +3,7 @@
 
 import { BUSINESS_IDS, FEE_LEVEL_IDS, ZONE_CODES } from './types';
 import { validateFights } from './validateFights';
+import { validateGrey } from './validateGrey';
 import { validateS4 } from './validateS4';
 
 type Obj = Record<string, unknown>;
@@ -199,6 +200,7 @@ export function validateGameData(raw: unknown): string[] {
   checkV10Sections(raw, problems);
   problems.push(...validateFights(raw));
   problems.push(...validateS4(raw));
+  problems.push(...validateGrey(raw));
   return problems;
 }
 

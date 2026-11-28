@@ -17,6 +17,7 @@ import { isClosed, isReady, isUnlocked, needsStaff } from './blockRules';
 import { fightStepAfter, fightStepBefore, reguardAll } from './fights/rivalFights';
 import { monthIncome } from './income';
 import { convertAction, staffAction } from './landActions';
+import { placeNet, placements } from './rivalPlacement';
 import { profileFor, profileThisMonth, type RivalProfile } from './rivalProfile';
 import type { GameState } from './state';
 import type { Block, Owner } from './town';
@@ -70,11 +71,16 @@ function owned(state: GameState, who: Owner, type: BusinessId): number {
   return state.town.blocks.filter((b) => b.owner === who && b.business?.type === type).length;
 }
 
+/** The tier's minBuildIncome while it applies (until minBuildIncomeUntil; 0 = always), else 0. */
+function minBuildIncomeNow(state: GameState, p: RivalProfile): number {
+  return p.minBuildIncome > 0 && (p.minBuildIncomeUntil === 0 || state.month <= p.minBuildIncomeUntil) ? p.minBuildIncome : 0;
+}
+
 /** Types it would start now, highest income first (rules 3–4 and the tier's build habits). */
 export function businessChoices(state: GameState, who: Owner, p: RivalProfile, data: GameData, delay = 0): Business[] {
   const lowTrust = state.families[who].trust < p.skipGamblingBelowTrust;
   const m = state.month;
-  const minIncome = p.minBuildIncome > 0 && (p.minBuildIncomeUntil === 0 || m <= p.minBuildIncomeUntil) ? p.minBuildIncome : 0;
+  const minIncome = minBuildIncomeNow(state, p);
   return [...data.businesses]
     .filter((b) => isUnlocked(b.id, m + delay, data))
     .filter((b) => !(lowTrust && b.id === 'gam'))
@@ -86,11 +92,20 @@ export function businessChoices(state: GameState, who: Owner, p: RivalProfile, d
 }
 
 // Rules 3–4: build the best affordable business on an owned empty space (bonus first, then unwatched).
+// v16 placeAware: the best affordable (space × business) pair by block-based net (rivalPlacement.ts).
 function tryBuild(state: GameState, who: Owner, p: RivalProfile, data: GameData): GameState | null {
   const spaces = state.town.blocks
     .filter((b) => b.owner === who && b.zone === 'LOT' && !b.business)
     .sort((a, b) => Number(b.bonus) - Number(a.bonus) || Number(a.watched) - Number(b.watched));
   if (spaces.length === 0) return null;
+  if (p.placeAware) {
+    const choices = businessChoices(state, who, { ...p, minBuildIncome: 0 }, data);
+    for (const { block, business } of placements(state, spaces, choices, minBuildIncomeNow(state, p), data)) {
+      const r = buildAction(state, who, block.id, business.id, data, { hireMissing: true });
+      if (r.ok && keepsReserve(r.state, who, p, data)) return r.state;
+    }
+    return null;
+  }
   for (const business of businessChoices(state, who, p, data)) {
     const r = buildAction(state, who, spaces[0].id, business.id, data, { hireMissing: true });
     if (r.ok && keepsReserve(r.state, who, p, data)) return r.state;
@@ -134,7 +149,11 @@ function tryConvert(state: GameState, who: Owner, p: RivalProfile, data: GameDat
   for (const block of ready) {
     const delay = data.converting.demolishMonths;
     for (const target of businessChoices(state, who, p, data, delay)) {
-      if (target.incomePerMonth < income(block) * p.convertMinGain) continue;
+      // v16 placeAware: compare block-based nets (grey bonus, ×1.3, salaries) instead of base incomes.
+      const gains = p.placeAware
+        ? placeNet(state, block, target.id, data) >= placeNet(state, block, block.business!.type, data) * p.convertMinGain
+        : target.incomePerMonth >= income(block) * p.convertMinGain;
+      if (!gains) continue;
       if (earningMonths(state, target, delay, data) < p.convertMinMonths) continue;
       const r = convertAction(state, who, block.id, target.id, data, { hireMissing: true });
       if (r.ok && keepsReserve(r.state, who, p, data)) return r.state;

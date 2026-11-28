@@ -271,4 +271,10 @@ export interface GameData {
   unlock: UnlockSettings;
   /** v14 rival v2 tiers (GDD v3.1 §10.1). Validated only until S4b. */
   rivalTiers: RivalTierSettings;
+  /** v16 grey-block bonus (GDD v3.3 §5): zone code of a grey block → business id → income multiplier (≥ 1).
+   *  Optional: missing = no grey bonus (exactly v15). */
+  greyBonus?: GreyBonusSettings;
+  greyBonusRule?: string;
 }
+
+export type GreyBonusSettings = Partial<Record<ZoneCode, Partial<Record<BusinessId, number>>>>;

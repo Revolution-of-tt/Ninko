@@ -26,6 +26,11 @@ const TRIGGERS: { id: TipId; when: (s: GameState, d: GameData) => boolean }[] = 
   { id: 'lowCash', when: (s, d) => s.families.player.cash < s.families.player.gangMembers * d.gangMembers.salaryPerMonth },
   { id: 'noFree', when: (s, d) => s.month >= d.fights.firstMonth && freeGangMembers(s.town, 'player', s.families.player.gangMembers, d) === 0 },
   { id: 'rivalArming', when: (s, d) => d.fights.enabled && rivalFreeText(s, d) !== null },
+  // S5c: stalls left standing late lose (sims); convert them.
+  {
+    id: 'stallsLate',
+    when: (s) => s.month >= guideSettings.stallsTipFrom && s.town.blocks.filter((b) => b.owner === 'player' && b.business?.type === 'stall').length >= guideSettings.stallsTipCount,
+  },
   { id: 'landGone', when: (s) => s.town.blocks.filter((b) => b.zone === 'LOT' && b.owner === null).length <= guideSettings.emptySpacesLeftAt },
   { id: 'townFull', when: (s) => s.month === guideSettings.townFullMonth },
   { id: 'slowMonth', when: (s) => s.demand === 'slow' },

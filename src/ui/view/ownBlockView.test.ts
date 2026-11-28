@@ -109,7 +109,9 @@ describe('early lock and payback in the Build and Convert panels (S4a)', () => {
     expect(rows.find((r) => r.id === 'ent')!.locked).toBe('Available from month 4');
     expect(rows.find((r) => r.id === 'gam')!.locked).toBe('Available from month 6');
     expect(rows.find((r) => r.id === 'bar')!.locked).toBeNull();
-    for (const r of rows) expect(r.payback).toMatch(/^Pays back in ~\d+ months? on land you own$/);
+    for (const r of rows.filter((x) => x.id !== 'stall')) expect(r.payback).toMatch(/^Pays back in ~\d+ months? on land you own$/);
+    // S5c: the stall row says what a stall is for instead.
+    expect(rows.find((r) => r.id === 'stall')!.payback).toBe('Cheap now, upgrade later: converting costs only +¥125');
     let m4 = buy(game(), 'A2');
     while (m4.month < 4) m4 = nextMonth(m4);
     expect(panel(m4, 'A2').businesses.find((r) => r.id === 'ent')!.locked).toBeNull();

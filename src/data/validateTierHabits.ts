@@ -38,6 +38,8 @@ const ECO: Record<string, Check> = {
   saveBlocksBuy: bool,
   // v15: Shops first in the buying order from this month (a whole month, 1 or more).
   shopsFrom: (v) => Number.isInteger(v) && (v as number) >= 1,
+  // v16: pick business + space together by block-based net income (S5c spec §3).
+  placeAware: bool,
 };
 
 /** fight keys (style 'rival'). */

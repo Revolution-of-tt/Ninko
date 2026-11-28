@@ -3,8 +3,9 @@
 // step whose action was already done earlier is skipped. Tested in guideSteps.test.ts.
 
 import type { GameData } from '../../data';
-import { blockPrice, freeGangMembers, needsStaff, sharesSide, type Block, type GameState } from '../../engine';
+import { blockPrice, buildAction, formatYen, freeGangMembers, needsStaff, sharesSide, type Block, type GameState } from '../../engine';
 import { guideSettings, guideText, type GuideNumbers, type GuideStepId } from '../text/guide';
+import { stallUpgradeFee } from './greyView';
 import { businessName, zoneTileName } from './words';
 
 export type GuideScreen = 'title' | 'coinflip' | 'replay' | 'street' | 'main' | 'streetLife' | 'monthReport' | 'end';
@@ -34,6 +35,8 @@ export interface GuideStepView {
   /** 1-based, for "Step 3 of 10". */
   number: number;
   total: number;
+  /** S5c: optional stall hint under the line, with the Empty space it means (outlined, no arrow). Never blocks. */
+  hint: { text: string; tile: string } | null;
 }
 
 /** The ten numbered steps, in order (the farewell line comes after them). */
@@ -105,6 +108,7 @@ export function guideNumbers(ctx: GuideContext): GuideNumbers {
     months: data.game.months,
     trustLoseAt: data.trust.loseAt,
     biggerBusiness: bigger?.name ?? '',
+    stallUpgrade: formatYen(stallUpgradeFee(data)),
   };
 }
 
@@ -168,6 +172,22 @@ function stepTarget(id: GuideStepId, ctx: GuideContext): GuideTarget {
 }
 
 /**
+ * S5c guide step 3 hint: once you own a business, another Empty space of yours with nothing on it
+ * where you can't afford the suggested business (with its hires). Null otherwise.
+ */
+export function stallHintSpace(state: GameState, data: GameData): Block | null {
+  if (!ownsBusiness(state)) return null;
+  const spaces = yourBlocks(state).filter((b) => b.zone === 'LOT' && b.business === null);
+  return spaces.find((b) => !buildAction(state, 'player', b.id, guideSettings.suggestedBusiness as never, data, { hireMissing: true }).ok) ?? null;
+}
+
+function stallHint(id: GuideStepId, ctx: GuideContext): GuideStepView['hint'] {
+  if (GUIDE_STEPS.indexOf(id) < GUIDE_STEPS.indexOf('build')) return null;
+  const space = stallHintSpace(ctx.state, ctx.data);
+  return space ? { text: guideText.stallHint(guideNumbers(ctx)), tile: space.id } : null;
+}
+
+/**
  * The step to show now, or null. `done` = steps already finished in this game (a step stays done
  * even if its check would fail later, e.g. free gang members used up after staffing).
  */
@@ -182,6 +202,7 @@ export function currentGuideStep(ctx: GuideContext, done: ReadonlySet<GuideStepI
     target: stepTarget(id, ctx),
     number: id === 'farewell' ? GUIDE_STEPS.length : GUIDE_STEPS.indexOf(id) + 1,
     total: GUIDE_STEPS.length,
+    hint: id === 'farewell' ? null : stallHint(id, ctx),
   };
 }
 
