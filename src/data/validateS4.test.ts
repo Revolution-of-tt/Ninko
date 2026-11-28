@@ -64,3 +64,36 @@ describe('rivalTiers habit keys (S4b)', () => {
     expect(validateGameData(d)).toContain('rivalTiers.tiers[0].firstMoverStartCash: should be at most start.cash (12000)');
   });
 });
+
+describe('rivalTiers v15 keys (S5b): eco.shopsFrom and fight.late', () => {
+  it('loads the v15 tiers 4–6', () => {
+    for (const i of [3, 4, 5]) {
+      const t = gameData.rivalTiers.tiers[i];
+      expect(t.eco.shopsFrom).toBe(8);
+      expect(t.fight?.weakAt).toBe(99);
+      expect(t.fight?.late).toEqual({ from: 13, minChance: 0.6, minEdge: 0.7, maxSuspicion: 75, maxFighters: 30 });
+    }
+    for (const i of [0, 1, 2]) expect(gameData.rivalTiers.tiers[i].eco.shopsFrom).toBeUndefined();
+  });
+
+  it('shopsFrom must be a whole month, 1 or more', () => {
+    for (const bad of [0, 7.5, '8']) {
+      const d = copy();
+      d.rivalTiers.tiers[3].eco.shopsFrom = bad;
+      expect(validateGameData(d)).toContain(`rivalTiers.tiers[3].eco.shopsFrom: value ${JSON.stringify(bad)} isn't allowed`);
+    }
+  });
+
+  it('late needs from and only knows minChance, minEdge, maxSuspicion, maxFighters', () => {
+    const d = copy();
+    delete d.rivalTiers.tiers[4].fight.late.from;
+    d.rivalTiers.tiers[5].fight.late.weakAt = 4;
+    d.rivalTiers.tiers[5].fight.late.minChance = 'high';
+    d.rivalTiers.tiers[3].fight.late = 13;
+    const p = validateGameData(d);
+    expect(p).toContain('rivalTiers.tiers[4].fight.late.from: missing (the month the late keys start)');
+    expect(p).toContain('rivalTiers.tiers[5].fight.late.weakAt: unknown key');
+    expect(p).toContain(`rivalTiers.tiers[5].fight.late.minChance: value "high" isn't allowed`);
+    expect(p).toContain('rivalTiers.tiers[3].fight.late: should be { from, minChance?, minEdge?, maxSuspicion?, maxFighters? }');
+  });
+});

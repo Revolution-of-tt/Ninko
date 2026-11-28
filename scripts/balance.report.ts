@@ -1,12 +1,15 @@
 // Balance report: `npm run balance`. A report, not a pass/fail test.
-// Rival v2 (GDD v3.1 §10.1, docs/Rival_v2_spec.md): for each rival tier, the PLAYER plays the tier-1
+// Rival v2 (GDD v3.2 §10.1, docs/Rival_v2_spec.md): for each rival tier, the PLAYER plays the tier-1
 // rival habits (fixed habits) and the rival plays that tier; seeds 1–500; the first mover starts
 // with that tier's firstMoverStartCash. Each number is printed next to the design sim's
-// (docs/balance-targets-v14.json; tiers 1–2: the designer's no-fighter-cap re-run, Nov 20).
+// (docs/balance-targets-v15.json; tiers 1–2 there are the no-fighter-cap run, as the game).
+// Known (S5b, designer: note it): tiers 3–6 in that file were made with the sim's default player, which
+// attacks with at most 12 fighters; the game's player has no cap. Every count matches; only the
+// player's average Net Worth differs (¥1–30 a game). A run with the player capped at 12 matches exactly.
 // The old mirror matches (both families = the rival) no longer describe the game and are gone.
 
 import { it } from 'vitest';
-import targetsFile from '../docs/balance-targets-v14.json';
+import targetsFile from '../docs/balance-targets-v15.json';
 import { gameData as data } from '../src/data';
 import {
   checkInvariants,
@@ -22,14 +25,10 @@ import {
 
 const GAMES = targetsFile.games;
 const PLAYER_TIER = 1;
+/** Tiers whose targets used the sim's 12-fighter player cap (see the note above). */
+const KNOWN_CAP_GAP = [3, 4, 5, 6];
 
 type Target = (typeof targetsFile.tiers)[number];
-
-/** Tiers 1–2 without a fighter cap (designer's re-run, S4b answer 1); player wins are unchanged. */
-const NO_CAP: Record<number, Partial<Target>> = {
-  1: { fightsPerGame: 0.626, rivalAttacksPerGame: 0.296, playerAttacksPerGame: 0.33, avgNetWorthPlayer: 271460, avgNetWorthRival: 273600 },
-  2: { fightsPerGame: 0.81, rivalAttacksPerGame: 0.34, playerAttacksPerGame: 0.47, avgNetWorthPlayer: 260234, avgNetWorthRival: 287136 },
-};
 
 interface GameStats {
   playerFirst: boolean;
@@ -116,13 +115,13 @@ function same(r: Row): boolean {
 }
 
 function tierReport(tier: number, rs: GameStats[]): { lines: string[]; differs: number } {
-  const t: Target = { ...targetsFile.tiers.find((x) => x.tier === tier)!, ...(NO_CAP[tier] ?? {}) };
+  const t: Target = targetsFile.tiers.find((x) => x.tier === tier)!;
   const table = rows(rs, t);
   const losses = (who: 'playerLoss' | 'rivalLoss', why: string) => rs.filter((r) => r[who] === why).length;
   const problems = rs.flatMap((r) => r.problems);
   const lines = [
     '',
-    `TIER ${tier} · ${data.rivalTiers.tiers.find((x) => x.tier === tier)!.name} · first mover starts with ${formatYen(t.firstMoverStartCash)}${NO_CAP[tier] ? ' · targets: no-cap re-run' : ''}`,
+    `TIER ${tier} · ${data.rivalTiers.tiers.find((x) => x.tier === tier)!.name} · first mover starts with ${formatYen(t.firstMoverStartCash)}`,
     `${'Measure'.padEnd(26)}${'Engine'.padStart(12)}${'Design sim'.padStart(14)}`,
     ...table.map((r) => `${r.label.padEnd(26)}${r.format(r.engine).padStart(12)}${r.format(r.target).padStart(14)}  ${same(r) ? 'same' : 'DIFFERS'}`),
     `Rival losses: bankrupt ${losses('rivalLoss', 'bankrupt')} · Trust 0 ${losses('rivalLoss', 'trust')} · HQ lost ${losses('rivalLoss', 'hqLost')} (must be 0)`,
@@ -143,6 +142,7 @@ it(`balance report (rival v2: ${GAMES} games per tier)`, () => {
   for (const { tier } of data.rivalTiers.tiers) {
     const report = tierReport(tier, seeds.map((seed) => playGame(seed, tier)));
     out.push(...report.lines);
+    if (KNOWN_CAP_GAP.includes(tier)) out.push('Known: targets made with the sim player capped at 12 fighters (game: no cap); player Net Worth may differ by a few ¥.');
     differs += report.differs;
   }
   out.push('', differs === 0 ? 'Every number matches the design sim.' : `${differs} numbers differ from the design sim (see DIFFERS).`, '');

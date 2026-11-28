@@ -98,8 +98,12 @@ function tryBuild(state: GameState, who: Owner, p: RivalProfile, data: GameData)
   return null;
 }
 
-/** Rule 5 order: empty spaces (bonus, normal, watched), then Shops, then Village ('all') or never ('emptyThenShops'). */
-function buyOrder(block: Block, p: RivalProfile): number {
+/**
+ * Rule 5 order: empty spaces (bonus, normal, watched), then Shops, then Village ('all') or never ('emptyThenShops').
+ * v15 shopsFrom: from that month, Shops come before every other block.
+ */
+export function buyOrder(block: Block, p: RivalProfile, month: number): number {
+  if (p.shopsFrom > 0 && month >= p.shopsFrom && block.zone === 'SHO') return -1;
   if (block.zone === 'LOT') return block.bonus ? 0 : block.watched ? 2 : 1;
   if (block.zone === 'SHO') return 3;
   if (block.zone === 'R' && p.buyZones === 'all') return 4;
@@ -110,8 +114,8 @@ function buyOrder(block: Block, p: RivalProfile): number {
 function tryBuy(state: GameState, who: Owner, p: RivalProfile, data: GameData): GameState | null {
   if (state.families[who].thisMonth.boughtBlocks.length >= p.buyPerMonth) return null;
   const candidates = state.town.blocks
-    .filter((b) => b.owner === null && buyOrder(b, p) < 9)
-    .sort((a, b) => buyOrder(a, p) - buyOrder(b, p));
+    .filter((b) => b.owner === null && buyOrder(b, p, state.month) < 9)
+    .sort((a, b) => buyOrder(a, p, state.month) - buyOrder(b, p, state.month));
   for (const block of candidates) {
     const r = buyBlockAction(state, who, block.id, data, { hireMissing: true });
     if (r.ok && keepsReserve(r.state, who, p, data)) return r.state;

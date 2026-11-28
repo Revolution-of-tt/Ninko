@@ -157,9 +157,14 @@ button.recruit-open { min-height: 32px; padding: 0 10px; font-size: 12px; font-w
 .guide-arrow.up { animation-name: guide-bob-up; }
 @keyframes guide-bob-down { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
 @keyframes guide-bob-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+/* S5b: while the guide talks, the Key strip makes room for the bubble (the map rows get shorter). */
+.guide-showing .map-key {
+  min-height: var(--guide-room, 96px);
+  align-items: flex-end;
+}
 .guide-bubble {
   position: fixed;
-  max-width: 360px;
+  max-width: 520px;
   display: flex;
   gap: 10px;
   padding: 10px 12px;

@@ -36,6 +36,8 @@ const ECO: Record<string, Check> = {
   // Not implemented: only 0 is allowed. saveBlocksBuy only matters while saving for a bigger business (patience > 0).
   patience: oneOf(0),
   saveBlocksBuy: bool,
+  // v15: Shops first in the buying order from this month (a whole month, 1 or more).
+  shopsFrom: (v) => Number.isInteger(v) && (v as number) >= 1,
 };
 
 /** fight keys (style 'rival'). */
@@ -60,6 +62,24 @@ const FIGHT: Record<string, Check> = {
   matchLowest2: bool,
   dismissAbove: bool,
 };
+
+/** v15 fight.late: from month `from` these fight keys replace the normal ones (after posture). */
+const LATE: Record<string, Check> = {
+  from: (v) => Number.isInteger(v) && (v as number) >= 1,
+  minChance: num,
+  minEdge: num,
+  maxSuspicion: num,
+  maxFighters: num,
+};
+
+function checkLate(late: unknown, where: string, problems: string[]): void {
+  if (!isObj(late)) {
+    problems.push(`${where}: should be { from, minChance?, minEdge?, maxSuspicion?, maxFighters? }`);
+    return;
+  }
+  if (late.from === undefined) problems.push(`${where}.from: missing (the month the late keys start)`);
+  checkKeys(late, LATE, where, problems);
+}
 
 function checkKeys(obj: Obj, known: Record<string, Check>, where: string, problems: string[], skip: string[] = []): void {
   for (const [key, value] of Object.entries(obj)) {
@@ -98,5 +118,8 @@ function checkPosture(p: unknown, where: string, problems: string[]): void {
 export function checkTierHabits(eco: Obj, fight: Obj | null, where: string, problems: string[]): void {
   checkKeys(eco, ECO, `${where}.eco`, problems, ['posture']);
   if (eco.posture !== undefined) checkPosture(eco.posture, `${where}.eco.posture`, problems);
-  if (fight) checkKeys(fight, FIGHT, `${where}.fight`, problems);
+  if (fight) {
+    checkKeys(fight, FIGHT, `${where}.fight`, problems, ['late']);
+    if (fight.late !== undefined) checkLate(fight.late, `${where}.fight.late`, problems);
+  }
 }

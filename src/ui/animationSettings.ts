@@ -34,7 +34,7 @@ export const streetLifeSettings = {
    * Offices and Station, Merchants from the Station and Shrine.
    */
   customers: {
-    workers: { label: 'Workers', color: '#C2410C' },
+    workers: { label: 'Workers', color: '#8A5A2B' }, // brown (S5b): vermilion means the rival only
     sailors: { label: 'Sailors', color: '#1D4ED8' },
     salarymen: { label: 'Salarymen', color: '#4B5563' },
     merchants: { label: 'Merchants', color: '#15803D' },

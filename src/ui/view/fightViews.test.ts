@@ -168,12 +168,18 @@ describe('Street Life and the rival box', () => {
     expect(freeJump(s, 'rival', data)).toBe(0); // no history yet
   });
 
-  it('rival box: "hired N free men" only for real hires, else "has N more free men"', () => {
+  it('rival box: "hired N men" only for real hires, else "has N more free men", with the Defense note (S5b)', () => {
     const s = { ...fightGame({ rivalFree: 6 }), freeHistory: { player: [0], rival: [3] } };
     const hired = (n: number) => ({ ...s, families: { ...s.families, rival: { ...s.families.rival, thisMonth: { ...s.families.rival.thisMonth, recruited: n } } } });
-    expect(rivalFreeText(hired(3), data)).toBe('⚠ Rival hired 3 free men this month');
-    expect(rivalFreeText(hired(1), data)).toBe('⚠ Rival hired 1 free man this month (+2 more free)');
-    expect(rivalFreeText(hired(0), data)).toBe('⚠ Rival has 3 more free men');
+    const r = data.fights.response;
+    expect(rivalFreeText(hired(3), data)).toBe(`Rival hired 3 men · its Defense +${3 * r} on every block`);
+    expect(rivalFreeText(hired(1), data)).toBe(`Rival hired 1 man (+2 more free) · its Defense +${1 * r} on every block`);
+    expect(rivalFreeText(hired(0), data)).toBe(`Rival has 3 more free men · its Defense +${3 * r} on every block`);
+    expect(rivalFreeText(hired(3), data)).not.toMatch(/⚠|attack/i);
+    // GDD example (response 1.5): 10 hires → +15.
+    expect(r).toBe(1.5);
+    const ten = { ...hired(10), freeHistory: { player: [0], rival: [-4] } };
+    expect(rivalFreeText(ten, data)).toBe('Rival hired 10 men · its Defense +15 on every block');
     expect(rivalFreeText({ ...s, freeHistory: { player: [0], rival: [6] } }, data)).toBeNull();
   });
 });

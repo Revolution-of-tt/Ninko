@@ -1,6 +1,6 @@
 {
-  "_about": "Ninkyō game data (Stage 1 + Stage 2 fights). Exported from Ninkyo_Numbers_v14_2026-11-14.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
-  "version": "v14-2026-11-14",
+  "_about": "Ninkyō game data (Stage 1 + Stage 2 fights). Exported from Ninkyo_Numbers_v15_2026-11-28.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
+  "version": "v15-2026-11-28",
   "game": {
     "months": 18,
     "currency": "¥"
@@ -107,6 +107,7 @@
     "reserveSpreadMonths": 0.5,
     "bribeSpread": 5,
     "rule": "npm run balance: in each mirror-match game each family plays the rival rules with its own reserve (rule 2 ± reserveSpreadMonths, uniform) and bribe threshold (rule 1 ± bribeSpread, whole number). Report first-mover wins for these games (target 47–53%) and also for identical bots.",
+    "v15": "v15: balance is checked per tier in Simulations/v14_sim (hstep3.ts, hregress.ts with the attacker-income sim fix); see Exploration Checkpoint 7.",
     "v14": "v14: the mirror gate (rival vs rival) no longer describes the game, because the rival has tiers and the player is not a rival clone. Balance is checked in Simulations/v13_sim with a pool of styles (hfair.ts) and per-tier ladders (hladder.ts); see Sim Report v12."
   },
   "town": {
@@ -509,7 +510,7 @@
     "rule": "A business type can't be STARTED (built, or chosen as the target of a convert) before this month, for both families. Types not listed are free from month 1."
   },
   "rivalTiers": {
-    "note": "Rival v2 (v14). One difficulty for the player; the game keeps a rival rank between games. eco/fight list the habits that differ from the base rival (rival.rules, rival.v10, fights.rival); fight = null means fights.rival as it is. Posture: from month 4, when the rival's Net Worth is behind/ahead of the player's by the given share, the habits under posture.behind / posture.ahead replace the normal ones for that month.",
+    "note": "Rival v2 (v14, tiers 4-6 updated in v15: eco.shopsFrom = Shops first in the buying order from that month; fight.late = from month late.from these fight keys replace the normal ones). One difficulty for the player; the game keeps a rival rank between games. eco/fight list the habits that differ from the base rival (rival.rules, rival.v10, fights.rival); fight = null means fights.rival as it is. Posture: from month 4, when the rival's Net Worth is behind/ahead of the player's by the given share, the habits under posture.behind / posture.ahead replace the normal ones for that month.",
     "rank": {
       "startTier": 1,
       "afterWin": 1,
@@ -612,11 +613,12 @@
           "convertWhen": "beforeBuy",
           "skipGamblingBelowTrust": 40,
           "buildMinMonths": 3,
-          "endgameFees": true
+          "endgameFees": true,
+          "shopsFrom": 8
         },
         "fight": {
           "style": "rival",
-          "weakAt": 2,
+          "weakAt": 99,
           "minChance": 0.65,
           "strikeBackChance": 0.45,
           "minSwing": 0,
@@ -631,6 +633,13 @@
           "matchMax": 12,
           "chestRatio": 0.5,
           "chestAfterHit": 5,
+          "late": {
+            "from": 13,
+            "minChance": 0.6,
+            "minEdge": 0.7,
+            "maxSuspicion": 75,
+            "maxFighters": 30
+          },
           "baseChest": 1,
           "matchLowest2": true,
           "dismissAbove": false
@@ -683,11 +692,12 @@
                 "chestRatio": 0.5
               }
             }
-          }
+          },
+          "shopsFrom": 8
         },
         "fight": {
           "style": "rival",
-          "weakAt": 4,
+          "weakAt": 99,
           "minChance": 0.65,
           "strikeBackChance": 0.45,
           "minSwing": 0,
@@ -702,6 +712,13 @@
           "matchMax": 12,
           "chestRatio": 0.5,
           "chestAfterHit": 5,
+          "late": {
+            "from": 13,
+            "minChance": 0.6,
+            "minEdge": 0.7,
+            "maxSuspicion": 75,
+            "maxFighters": 30
+          },
           "baseChest": 1,
           "matchLowest2": true,
           "dismissAbove": false
@@ -754,11 +771,12 @@
                 "chestRatio": 0.5
               }
             }
-          }
+          },
+          "shopsFrom": 8
         },
         "fight": {
           "style": "rival",
-          "weakAt": 4,
+          "weakAt": 99,
           "minChance": 0.65,
           "strikeBackChance": 0.45,
           "minSwing": 0,
@@ -773,6 +791,13 @@
           "matchMax": 12,
           "chestRatio": 0.5,
           "chestAfterHit": 5,
+          "late": {
+            "from": 13,
+            "minChance": 0.6,
+            "minEdge": 0.7,
+            "maxSuspicion": 75,
+            "maxFighters": 30
+          },
           "baseChest": 1,
           "matchLowest2": true,
           "dismissAbove": false

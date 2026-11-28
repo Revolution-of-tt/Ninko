@@ -114,3 +114,10 @@ describe('End month snapshot (for the animation)', () => {
     expect(beforeResults.lastReports).toBeNull(); // results not worked out yet
   });
 });
+
+describe('customer colours (S5b)', () => {
+  it('Workers are brown; no customer dot uses the rival vermilion', () => {
+    expect(settings.customers.workers.color).toBe('#8A5A2B');
+    for (const c of Object.values(settings.customers)) expect(c.color.toLowerCase()).not.toBe('#c2410c');
+  });
+});

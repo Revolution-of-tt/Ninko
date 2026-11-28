@@ -1,8 +1,9 @@
 // The guide bubble, pulsing outline and arrow (S5a spec §2.2). It never blocks: the layer lets
-// every click through, and the bubble sits low on the left of the map (never over the top map
-// row or the End month button). The same bubble shows one-time tips with "Got it".
+// every click through. S5b: the bubble sits over the Key strip under the map, right of the Key
+// button; while it shows, the strip grows to the bubble's height (the map rows get a little
+// shorter) so no map tile is covered. The same bubble shows one-time tips with "Got it".
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { guideText } from '../text/guide';
 import type { GuideTarget } from '../view/guideSteps';
 import type { GuideApi } from './useGuide';
@@ -40,12 +41,18 @@ function findAlso(t: GuideTarget): HTMLElement[] {
 
 /** Re-measures a few times a second (layout moves when panels open). */
 function useRects(t: GuideTarget | null) {
-  const [rects, setRects] = useState<{ main: Rect | null; also: Rect[]; map: Rect | null }>({ main: null, also: [], map: null });
+  const [rects, setRects] = useState<{ main: Rect | null; also: Rect[]; key: Rect | null; keyButton: Rect | null }>({ main: null, also: [], key: null, keyButton: null });
   useEffect(() => {
     const measure = () => {
-      const map = document.querySelector('.map-area');
+      const key = document.querySelector('.map-key');
+      const keyButton = document.querySelector('.map-key > .details-toggle');
       const main = t ? findTarget(t) : null;
-      setRects({ main: main ? rectOf(main) : null, also: t ? findAlso(t).map(rectOf) : [], map: visible(map) ? rectOf(map) : null });
+      setRects({
+        main: main ? rectOf(main) : null,
+        also: t ? findAlso(t).map(rectOf) : [],
+        key: visible(key) ? rectOf(key) : null,
+        keyButton: visible(keyButton) ? rectOf(keyButton) : null,
+      });
     };
     measure();
     const id = window.setInterval(measure, 250);
@@ -73,6 +80,33 @@ function Arrow({ r }: { r: Rect }) {
   );
 }
 
+/** While the bubble shows, the Key strip is as tall as the bubble (CSS var --guide-room on <html>). */
+function useKeyStripRoom(showing: boolean) {
+  const last = useRef(0);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!showing) {
+      root.classList.remove('guide-showing');
+      last.current = 0;
+      return;
+    }
+    root.classList.add('guide-showing');
+    const measure = () => {
+      const h = document.getElementById('guide-bubble')?.offsetHeight ?? 0;
+      if (h > 0 && h !== last.current) {
+        last.current = h;
+        root.style.setProperty('--guide-room', `${h}px`);
+      }
+    };
+    measure();
+    const id = window.setInterval(measure, 250);
+    return () => {
+      window.clearInterval(id);
+      root.classList.remove('guide-showing');
+    };
+  }, [showing]);
+}
+
 interface Props {
   guide: GuideApi;
   onSkip: () => void;
@@ -81,8 +115,13 @@ interface Props {
 export default function GuideLayer({ guide, onSkip }: Props) {
   const { step, tip } = guide;
   const rects = useRects(step?.target ?? null);
-  if (!step && !tip) return null;
-  const bubbleStyle = rects.map ? { left: rects.map.left + 12, bottom: window.innerHeight - (rects.map.top + rects.map.height) + 56 } : { left: 16, bottom: 72 };
+  const showing = Boolean(step || tip);
+  useKeyStripRoom(showing);
+  if (!showing) return null;
+  // Bottom-aligned with the Key strip, just right of the Key button.
+  const bubbleStyle = rects.key
+    ? { left: (rects.keyButton ? rects.keyButton.left + rects.keyButton.width : rects.key.left) + 12, bottom: window.innerHeight - (rects.key.top + rects.key.height) }
+    : { left: 16, bottom: 16 };
 
   return (
     <div className="guide-layer">
@@ -90,7 +129,7 @@ export default function GuideLayer({ guide, onSkip }: Props) {
       {step && rects.main && <Arrow r={rects.main} />}
       {step && rects.also.map((r, i) => <Outline key={i} r={r} />)}
 
-      <div className={`guide-bubble ${tip ? 'is-tip' : ''}`} style={bubbleStyle} role="status" aria-live="polite">
+      <div id="guide-bubble" className={`guide-bubble ${tip ? 'is-tip' : ''}`} style={bubbleStyle} role="status" aria-live="polite">
         <div className="guide-portrait" aria-hidden="true">
           {guideText.portrait}
         </div>

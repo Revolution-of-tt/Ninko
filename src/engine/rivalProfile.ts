@@ -1,7 +1,8 @@
 // Rival v2 (GDD v3.1 §10.1, docs/Rival_v2_spec.md): the habits a rule-based family plays by.
 // Base profile = rival.rules + rival.v10 + fights.rival (today's rival). A tier = the base with that
 // tier's rivalTiers.tiers[].eco / .fight keys replaced. Posture (behind / ahead by Net Worth, from
-// month 4) replaces some keys for one month. Habits only: the rules are the same for both families.
+// month 4) replaces some keys for one month. v15: from fight.late.from, the late keys replace the same
+// fight keys (after posture), and eco.shopsFrom puts Shops first in the buying order. Habits only: the rules are the same for both families.
 
 import type { GameData, RivalFightSettings } from '../data';
 import { netWorth } from './landValue';
@@ -20,6 +21,16 @@ export interface FightProfile extends RivalFightSettings {
   chestRatio: number;
   /** War chest at least this for 3 months after being attacked (0 = off). */
   chestAfterHit: number;
+  /** v15: from month `from`, these keys replace the same fight keys (after posture). */
+  late?: LateFight;
+}
+
+export interface LateFight {
+  from: number;
+  minChance?: number;
+  minEdge?: number;
+  maxSuspicion?: number;
+  maxFighters?: number;
 }
 
 export type FeePolicy = 'rival' | 'L' | 'M' | 'H';
@@ -60,6 +71,8 @@ export interface RivalProfile {
   buyZones: 'all' | 'emptyThenShops';
   buyPerMonth: number;
   buyFirst: boolean;
+  /** v15: from this month, free Shops blocks come first in the buying order (0 = off). */
+  shopsFrom: number;
   convert: boolean;
   convertMinGain: number;
   convertMinMonths: number;
@@ -100,6 +113,7 @@ export function baseProfile(data: GameData): RivalProfile {
     buyZones: 'all',
     buyPerMonth: Infinity,
     buyFirst: false,
+    shopsFrom: 0,
     convert: data.converting.allowed,
     convertMinGain: v10.convertMinIncomeGain,
     convertMinMonths: v10.convertMinEarnMonths,
@@ -133,13 +147,20 @@ export function postureOf(state: GameState, who: Owner, p: RivalProfile, data: G
   return null;
 }
 
-/** The profile for this month: the posture's keys replace the normal ones. */
+/** From late.from: the late keys replace the same fight keys (`from` itself is not a fight key). */
+function withLate(fight: FightProfile, month: number): FightProfile {
+  if (!fight.late || month < fight.late.from) return fight;
+  const { from: _from, ...keys } = fight.late;
+  return { ...fight, ...keys };
+}
+
+/** The profile for this month. Order: tier keys → posture (behind / ahead) → late. */
 export function profileThisMonth(state: GameState, who: Owner, p: RivalProfile, data: GameData): RivalProfile {
   const pos = postureOf(state, who, p, data);
   const mod = pos ? p.posture![pos] : undefined;
-  if (!mod) return p;
+  if (!mod) return { ...p, fight: withLate(p.fight, state.month) };
   const { fight, ...eco } = mod;
-  return { ...p, ...(eco as Partial<RivalProfile>), fight: { ...p.fight, ...(fight ?? {}) } };
+  return { ...p, ...(eco as Partial<RivalProfile>), fight: withLate({ ...p.fight, ...(fight ?? {}) }, state.month) };
 }
 
 /** The family's tier for this game: the rival plays state.rivalTier; any other rule-based family tier 1. */

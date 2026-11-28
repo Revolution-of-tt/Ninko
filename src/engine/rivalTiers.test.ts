@@ -34,7 +34,7 @@ describe('profiles', () => {
     expect(t2).toEqual({ ...baseProfile(data), reserveMonths: 1.25, convertMinGain: 1.5 });
     const t6 = tierProfile(data, 6);
     expect(t6).toMatchObject({ reserveMode: 'safe', reserveMonths: 0.5, fees: 'H', maxDens: 1, maxVenues: 1, densFrom: 10, buyZones: 'emptyThenShops', buyPerMonth: 3, convert: false });
-    expect(t6.fight).toMatchObject({ weakAt: 4, minChance: 0.65, maxFighters: 20, attackFrom: 3, noSlow: true, chestRatio: 0.5, chestAfterHit: 5, dismissAbove: false });
+    expect(t6.fight).toMatchObject({ weakAt: 99, minChance: 0.65, maxFighters: 20, attackFrom: 3, noSlow: true, chestRatio: 0.5, chestAfterHit: 5, dismissAbove: false });
     expect(t6.posture).toMatchObject({ behindAt: 0.1, aheadAt: 0.05 });
   });
 
@@ -165,7 +165,7 @@ describe('posture (behind / ahead by Net Worth, from month 4)', () => {
   it('replaces the keys for that month, fight keys included', () => {
     expect(profileThisMonth(at(4, 0.89), 'rival', p, data)).toMatchObject({ reserveMonths: 0, maxDens: 2, fight: { weakAt: 4, minChance: 0.55, chestRatio: 0.5 } });
     expect(profileThisMonth(at(4, 1.06), 'rival', p, data)).toMatchObject({ reserveMonths: 2, maxDens: 1, fight: { weakAt: -1, minChance: 0.65 } });
-    expect(profileThisMonth(at(4, 1), 'rival', p, data)).toBe(p);
+    expect(profileThisMonth(at(4, 1), 'rival', p, data)).toEqual(p);
   });
 });
 

@@ -7,7 +7,7 @@ const copy = () => structuredClone(rawGameData) as Record<string, any>;
 describe('fights section (data v13)', () => {
   it('loads with the designer numbers', () => {
     const f = gameData.fights;
-    expect(gameData.version).toBe('v14-2026-11-14');
+    expect(gameData.version).toBe('v15-2026-11-28');
     expect(f.enabled).toBe(true);
     expect([f.home, f.sharpness, f.response, f.prepCost]).toEqual([1.35, 2, 1.5, 200]);
     expect([f.suspAtt, f.suspAttStep, f.suspDef, f.trustAtt]).toEqual([20, 10, 5, 4]);

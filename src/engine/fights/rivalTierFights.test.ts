@@ -1,11 +1,11 @@
 // Rival v2 fight habits (docs/Rival_v2_spec.md "fight keys"): attackFrom, noSlow, weakAt (−1 = only
-// strikes back), maxFighters, chestRatio, chestAfterHit, dismissAbove false.
+// strikes back; 99 = always, v15), maxFighters, chestRatio, chestAfterHit, dismissAbove false, late (v15).
 
 import { describe, expect, it } from 'vitest';
 import { gameData as data, type BusinessId } from '../../data';
 import { workingGangMembers } from '../gangMembers';
 import { syncPayday } from '../payday';
-import { tierProfile, type FightProfile } from '../rivalProfile';
+import { profileThisMonth, tierProfile, type FightProfile } from '../rivalProfile';
 import type { GameState } from '../state';
 import type { Owner } from '../town';
 import { fightGame, free, setBlock, withFamily } from './fightTestSupport';
@@ -38,9 +38,23 @@ describe('when it attacks', () => {
     expect(order(decideRaid(town({ demand: 'busy' }), 'rival', data, t(3)))).not.toBeNull();
   });
 
-  it('weakAt: tier 6 attacks when you have 4 free, tier 3 only at ≤ 1', () => {
+  it('weakAt: tier 6 attacks when you have 4 free, tier 3 only at ≤ 1; behind (weakAt 4) not at 5', () => {
     expect(order(decideRaid(town({ playerFree: 4, rivalFree: 12 }), 'rival', data, t(6)))?.targetId).toBe('C3');
     expect(order(decideRaid(town({ playerFree: 4, rivalFree: 12 }), 'rival', data, t(3)))).toBeNull();
+    expect(order(decideRaid(town({ playerFree: 5, rivalFree: 12 }), 'rival', data, { ...t(6), weakAt: 4 }))).toBeNull();
+  });
+
+  it('weakAt 99 (tiers 4–6, v15): attacks whenever the usual test passes', () => {
+    const s = town({ playerFree: 2, rivalFree: 12 });
+    expect(order(decideRaid(s, 'rival', data, t(6)))?.targetId).toBe('C3');
+    expect(order(decideRaid(s, 'rival', data, { ...t(6), weakAt: 1 }))).toBeNull();
+  });
+
+  it('late (v15): from month 13 Suspicion up to 75 is fine (cap 60 before)', () => {
+    const at = (month: number) => withFamily(town({ month }), 'rival', { suspicion: 70 });
+    const fightIn = (s: GameState) => profileThisMonth(s, 'rival', tierProfile(data, 4), data).fight;
+    expect(order(decideRaid(at(12), 'rival', data, fightIn(at(12))))).toBeNull();
+    expect(order(decideRaid(at(13), 'rival', data, fightIn(at(13))))?.targetId).toBe('C3');
   });
 
   it('weakAt −1 (ahead): only strikes back', () => {

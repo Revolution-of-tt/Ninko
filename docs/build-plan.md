@@ -155,4 +155,9 @@ Month order (this is how the sheet calculates; match it):
 **You'll see:** "Guide me" on the Title; the Old Boss bubble with a pulsing arrow in months 1–4; "¥12,000 → ¥8,500" under every confirm and in the top bar; purple Suspicion; "+ Recruit" in the top bar; the rival's moves replayed with NEW dots; "Customers: Workers" on grey blocks; How to play opens on "The short version".
 **Result (Nov 21):** 509 tests pass, build passes, `npm run balance` identical to before S5a (`docs/balance-before-S5a.txt`). Words −29% overall (Block panel −53%; the map and reports are mostly numbers). Guided game checked in the browser with `?seed=1` (you first) and `?seed=2` (rival first). Details: `docs/S5a_report.md`.
 
-**Current:** data v14, GDD v3.1, rival v2, S5a screens.
+## S5b · Rival tiers 4–6 + small S5a follow-ups (GDD v3.2, data v15)
+**Goal:** tiers 4–6 buy Shops from month 8 (`eco.shopsFrom`), attack whenever it is worth it (`fight.weakAt` 99) and push late from month 13 (`fight.late`); the rival chip says what the new men do; the guide bubble moves over the Key strip; brown Workers dots.
+**You'll see:** "Rival hired 10 men · its Defense +15 on every block"; the guide bubble under the map with no tile covered; brown Workers dots in Street Life; a tier 4–6 rival that takes Shops and attacks more in months 13–18.
+**Result (Nov 28):** 523 tests pass, build passes. `npm run balance` against `docs/balance-targets-v15.json`: tiers 1–2 match exactly (tier 2 is no longer 1 game off); tiers 3–6 match in every count (wins, fights, attacks, police raids, losses, rival Net Worth); only the player's average Net Worth differs by ¥1–30 a game, because those targets were made with the sim's player capped at 12 fighters (the game has no cap; a run with the cap matches exactly). Designer: note it. Rival losses 0. Details: `docs/S5b_report.md`.
+
+**Current:** data v15, GDD v3.2, rival v2 (tiers 4–6 v15), S5a screens + S5b follow-ups.

@@ -1,4 +1,4 @@
-// What the top bar shows (screens.md §3, GDD v3.1 §23). Rival cash is never included.
+// What the top bar shows (screens.md §3, GDD v3.2 §23). Rival cash is never included.
 
 import type { GameData } from '../../data';
 import {
@@ -37,7 +37,7 @@ export interface TopBarView {
   gang: string;
   rivalNetWorth: string;
   rivalGang: string;
-  /** "⚠ Rival hired 3 free men this month", "⚠ Rival has 2 more free men", or null. */
+  /** "Rival hired 10 men · its Defense +15 on every block", "Rival has 2 more free men · its Defense +3 on every block", or null. */
   rivalFreeJump: string | null;
   /** "Rival rank 3 of 6" */
   rivalRank: string;
@@ -70,16 +70,26 @@ function tip(label: string, f: MeterForecast, data: GameData): string {
 
 const perMonth = (f: MeterForecast) => `(${signed(f.change)}/mo)`;
 
-const men = (n: number) => (n === 1 ? '1 free man' : `${n} free men`);
+const men = (n: number) => (n === 1 ? '1 man' : `${n} men`);
 
-/** Only real hires count as "hired"; a rise without hiring (e.g. staff freed by a convert) is "more free men". */
+/** "its Defense +15 on every block": each free gang member adds fights.response Defense to every block (GDD §11). */
+function defenseNote(n: number, data: GameData): string {
+  const d = Math.round(n * data.fights.response * 10) / 10;
+  return `its Defense +${d} on every block`;
+}
+
+/**
+ * S5b (GDD v3.2 §23): says what the rise means (they defend), never suggests an attack.
+ * Only real hires count as "hired" (and for the Defense number); a rise without hiring (e.g. staff
+ * freed by a convert) is "more free men", with the Defense of that rise.
+ */
 export function rivalFreeText(state: GameState, data: GameData): string | null {
   const jump = freeJump(state, 'rival', data);
   if (jump <= 0) return null;
   const hired = Math.min(jump, state.families.rival.thisMonth.recruited);
-  if (hired === 0) return `⚠ Rival has ${jump} more free ${jump === 1 ? 'man' : 'men'}`;
+  if (hired === 0) return `Rival has ${jump} more free ${jump === 1 ? 'man' : 'men'} · ${defenseNote(jump, data)}`;
   const rest = jump - hired;
-  return `⚠ Rival hired ${men(hired)} this month${rest > 0 ? ` (+${rest} more free)` : ''}`;
+  return `Rival hired ${men(hired)}${rest > 0 ? ` (+${rest} more free)` : ''} · ${defenseNote(hired, data)}`;
 }
 
 export function topBarView(state: GameState, data: GameData): TopBarView {
