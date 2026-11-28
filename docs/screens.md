@@ -82,7 +82,7 @@ Gang fights are called **Attack** everywhere; "police raid" always means the pol
 
 Placeholder style like Stage 1. Every number, chance and refusal comes from the engine; the screens only show it. The rival's cash and its fight orders are never shown.
 
-- **Top bar, rival box:** Net Worth and gang members "working / total · **N free**". When its free gang members rose since the end of last month: a yellow chip "Rival hired 3 men · its Defense +4.5 on every block" (real hires from its month log) or "Rival has 2 more free men · its Defense +3 on every block" (a rise without hiring) (S4a, wording S5b). Cash stays "hidden".
+- **Top bar, rival box:** Net Worth and gang members "working / total · **N free**". When its free gang members rose since the end of last month: a vermilion chip (S5b; was yellow) "Rival hired 3 men · its Defense +4.5 on every block" (real hires from its month log) or "Rival has 2 more free men · its Defense +3 on every block" (a rise without hiring) (S4a, wording S5b). Cash stays "hidden".
 - **Block panel, rival block:** a **Fight** section with **Attack…** on a valid target (open business; guarded, not-closed Village/Shops). Otherwise the button is greyed with the engine's reason: "The HQ can't be attacked.", "No fights before month 3.", "You've already ordered a fight this month.", "Closed after an attack · until month 9.", "This business is still being built: nothing to steal yet." …
 - **Fight panel** (replaces the Block panel; × goes back):
   - "Attack D2 · Bar (rival)"
@@ -136,7 +136,8 @@ Screens only: no rule, rival habit or number changed (`npm run balance` gives th
 
 ## S5b changes (rival tiers 4–6, small S5a follow-ups; GDD v3.2 §10.1 and §23)
 Data v15: only rival tiers 4–6 change (Shops first from month 8, attack whenever it is worth it, late push from month 13). On screen:
-- **Rival chip** (top bar, rival box): says what the new men do, without the ⚠ and without suggesting an attack. "Rival hired 10 men · its Defense +15 on every block" (number = hires × `fights.response`, 1.5). A rise without hiring: "Rival has 2 more free men · its Defense +3 on every block". Hires and a rise together: "Rival hired 1 man (+2 more free) · its Defense +1.5 on every block" (the Defense number counts the hires only, as the GDD says). Same yellow chip, same moment as before.
+- **Rival chip** (top bar, rival box): says what the new men do, without the ⚠ and without suggesting an attack. "Rival hired 10 men · its Defense +15 on every block" (number = hires × `fights.response`, 1.5). A rise without hiring: "Rival has 2 more free men · its Defense +3 on every block". Hires and a rise together: "Rival hired 1 man (+2 more free) · its Defense +1.5 on every block" (the Defense number counts the hires only, as the GDD says). Same moment as before; the chip is now rival vermilion (text on a light vermilion tint), not the amber warning colour.
 - **Guide bubble:** sits over the **Key strip** under the map, right of the Key link, instead of over map row 5. While a guide step or tip shows, the Key strip grows to the bubble's height (the map rows get about 10% shorter), so no tile is covered; the map goes back to full height when the bubble goes away. With the key opened, the bubble covers part of the key list while it shows.
+- **One-time tip "rivalArming"** (same signal as the chip): "Free men defend every block: the rival's and yours." (was "The rival is arming. Keep some free men at home.").
 - **Street Life:** "Workers" dots and their legend dot are brown `#8A5A2B` (were vermilion; vermilion means the rival only).
 

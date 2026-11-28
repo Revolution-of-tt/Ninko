@@ -17,13 +17,13 @@
   color: var(--fight);
 }
 
-/* Rival box: free gang members jumped */
+/* Rival box: free gang members jumped (S5b: rival vermilion, not a warning; always with its text) */
 .free-jump {
   margin-left: 6px;
   padding: 1px 6px;
   border-radius: 8px;
-  background: var(--warn-bg);
-  color: var(--warn-text);
+  background: var(--rival-tint);
+  color: var(--rival);
   font-size: 11px;
   font-weight: 700;
 }

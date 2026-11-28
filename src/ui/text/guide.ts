@@ -72,7 +72,7 @@ export const guideText = {
     busyMonth: (_n: GuideNumbers) => 'Busy month: everyone earns more. Attack loot is bigger too.',
     readyClosed: (n: GuideNumbers) => `Your ${n.business.toLowerCase()} is ready but closed. Staff it first.`,
     noFree: (_n: GuideNumbers) => "No free gang members: you're an easy target.",
-    rivalArming: (_n: GuideNumbers) => 'The rival is arming. Keep some free men at home.',
+    rivalArming: (_n: GuideNumbers) => "Free men defend every block: the rival's and yours.", // S5b: says what the men do, no attack implied
     attacked: (n: GuideNumbers) =>
       `They closed your ${n.business.toLowerCase()} for ${n.closeMonths} months. Free men at home make you harder to hit.`,
     lowCash: (_n: GuideNumbers) => 'Careful: next payday may not cover salaries.',

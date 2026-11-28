@@ -4,7 +4,7 @@
 :root {
   /* Meanings */
   --you: #2b4fa8;          /* indigo: your tiles, "You", economy buttons */
-  --rival: #c2410c;        /* vermilion: rival tiles, rival box, rival replay */
+  --rival: #c2410c;        /* vermilion: rival tiles, rival box, rival replay, rival free-men chip */
   --money-in: #1e7f4f;     /* green: income, loot, "+¥", sale prices */
   --money-out: #b3261e;    /* red: costs, salaries, "−¥", bankrupt warnings */
   --trust: #b7791f;        /* gold: Trust meter, Trust changes, fee buttons */
@@ -12,7 +12,7 @@
   --fight: #8b1a1a;        /* dark red + ⚔: Attack buttons, fight panel, banners */
   --info: #5e5e5a;         /* grey: "?" tips, scenery blocks, notes */
   --guide: #0f766e;        /* teal: guide bubble, pulse outline, arrow */
-  --warn-bg: #fff3cd;      /* amber chip background (rival free men, win chance 40–59%) */
+  --warn-bg: #fff3cd;      /* amber chip background (win chance 40–59%) */
   --warn-text: #7a5200;
   --amber: #b26a00;
 

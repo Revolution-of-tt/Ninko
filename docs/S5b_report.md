@@ -52,9 +52,10 @@
 | 5 | 1.0% → 0.8% | 0.204 → 0.254 | 0.740 → 1.022 | ¥336,686 → ¥337,709 |
 | 6 | 0.4% → 0.6% | 0.216 → 0.286 | 0.834 → 1.110 | ¥341,208 → ¥342,233 |
 
-## Noticed, not changed
-- The one-time tip "rivalArming" (S5a, `src/ui/text/guide.ts`) still says "The rival is arming. Keep some free men at home." It shows with the same signal as the chip and hints at an attack. If you want it to match the new chip ("they defend"), give me a new line.
-- The chip is still the amber "warning" colour. I kept it as the spec only asked for the wording.
+## Follow-up (designer, Nov 28)
+- The tip "rivalArming" now says "Free men defend every block: the rival's and yours." (was "The rival is arming. Keep some free men at home.").
+- The rival chip uses the rival colour (vermilion text on the light vermilion tint) instead of the amber warning colour. It is still text plus colour, with no ⚠.
+- The ¥1–30 player Net Worth difference at tiers 3–6 is accepted (the sim targets cap the player at 12 fighters). The "Known:" line stays in the balance report.
 
 ## Balance output (`npm run balance`)
 ```
