@@ -1,10 +1,12 @@
 // The guided first game (S5a spec §2.3) as plain functions: which step shows, what it points at,
-// and when it is done. A step is done when the GAME STATE shows it (never a Next button), and a
-// step whose action was already done earlier is skipped. Tested in guideSteps.test.ts.
+// and when it is done. A step is done when the GAME STATE shows it, and a step whose action was
+// already done earlier is skipped. S5d: the three TIMED steps (nothing to click) also have a
+// "Got it" button (designer-approved exception to "never a Next button"). Tested in guideSteps.test.ts.
 
 import type { GameData } from '../../data';
 import { blockPrice, buildAction, formatYen, freeGangMembers, needsStaff, sharesSide, type Block, type GameState } from '../../engine';
 import { guideSettings, guideText, type GuideNumbers, type GuideStepId } from '../text/guide';
+import { buildPreview } from './blockPanelView';
 import { stallUpgradeFee } from './greyView';
 import { businessName, zoneTileName } from './words';
 
@@ -37,12 +39,14 @@ export interface GuideStepView {
   total: number;
   /** S5c: optional stall hint under the line, with the Empty space it means (outlined, no arrow). Never blocks. */
   hint: { text: string; tile: string } | null;
+  /** S5d: an explain-only step with a "Got it" button (the TIMED steps). */
+  gotIt: boolean;
 }
 
 /** The ten numbered steps, in order (the farewell line comes after them). */
 export const GUIDE_STEPS: GuideStepId[] = ['payday', 'pickSpace', 'build', 'recruit', 'endMonth', 'staff', 'fees', 'suspicion', 'defense', 'bigger'];
 /** One-month information steps: they show in their month even if an earlier step still waits. */
-const TIMED: GuideStepId[] = ['suspicion', 'defense', 'bigger'];
+export const TIMED: GuideStepId[] = ['suspicion', 'defense', 'bigger'];
 
 const target = (guide: string[] = [], tile: string | null = null, also: string[] = []): GuideTarget => ({ guide, tile, also });
 
@@ -84,6 +88,28 @@ export function guideSpace(state: GameState, data: GameData): Block | null {
   return [...pool].sort((a, b) => score(a) - score(b) || price(a) - price(b) || a.id.localeCompare(b.id))[0];
 }
 
+/**
+ * S5d: what the bigger business (step 10) costs on the Empty space you have selected, else on the
+ * space the guide would pick: the same engine check as the Block panel's "Not enough cash: this
+ * costs …" (buildPreview), run once with your real cash (can you afford it?) and once with the cash
+ * check out of the way (the full cost: land + build + hires). Null if there is no Empty space.
+ */
+export function biggerCheck(state: GameState, data: GameData, selected: string | null): { cost: number; affordable: boolean } | null {
+  const type = biggerType(data);
+  if (!type) return null;
+  const sel = state.town.blocks.find((b) => b.id === selected);
+  const space = sel && sel.zone === 'LOT' && sel.business === null && sel.owner !== 'rival' ? sel : guideSpace(state, data);
+  if (!space) return null;
+  const now = buildPreview(state, space.id, type as never, data).preview;
+  const p = state.families.player;
+  const rich = { ...state, families: { ...state.families, player: { ...p, cash: Number.MAX_SAFE_INTEGER } } };
+  const full = buildPreview(rich, space.id, type as never, data).preview;
+  // Only "can't afford" counts: if the move fails for another reason too, the usual line stays.
+  return { cost: full.ok ? full.cost : 0, affordable: now.ok || !full.ok };
+}
+
+const biggerType = (data: GameData) => data.businesses.find((b) => (data.unlock[b.id] ?? 1) > 1)?.id ?? null;
+
 function landmarkNear(block: Block | null, state: GameState, data: GameData): string {
   if (!block?.bonus) return '';
   const near = state.town.blocks.find((b) => (b.zone === 'STN' || b.zone === 'SHR') && sharesSide(block, b));
@@ -96,6 +122,7 @@ export function guideNumbers(ctx: GuideContext): GuideNumbers {
   const type = first?.business?.type ?? guideSettings.suggestedBusiness;
   const staff = data.businesses.find((b) => b.id === type)?.gangMembers ?? 0;
   const bigger = data.businesses.find((b) => (data.unlock[b.id] ?? 1) > 1);
+  const check = biggerCheck(state, data, ctx.selected);
   return {
     landmark: landmarkNear(guideSpace(state, data), state, data),
     business: businessName(type as never, data),
@@ -108,6 +135,7 @@ export function guideNumbers(ctx: GuideContext): GuideNumbers {
     months: data.game.months,
     trustLoseAt: data.trust.loseAt,
     biggerBusiness: bigger?.name ?? '',
+    biggerCost: formatYen(check?.cost ?? 0),
     stallUpgrade: formatYen(stallUpgradeFee(data)),
   };
 }
@@ -166,9 +194,16 @@ function stepTarget(id: GuideStepId, ctx: GuideContext): GuideTarget {
     case 'fees': return selected === null && tab === 'Fees' ? target(['fee-L']) : target(['tab-Fees']);
     case 'suspicion': return target(['suspicion']);
     case 'defense': return target(['free']);
-    case 'bigger': return target(['row-ent']);
+    // The row only, never the Buy button (S5d: so a "Save up" step doesn't point at a refused Buy).
+    case 'bigger': return target([`row-${biggerType(data) ?? 'ent'}`]);
     case 'farewell': return target();
   }
+}
+
+/** S5d: step 10 says "Save up" when you can't afford the bigger business. */
+function biggerSave(ctx: GuideContext): boolean {
+  const check = biggerCheck(ctx.state, ctx.data, ctx.selected);
+  return check !== null && !check.affordable;
 }
 
 /**
@@ -198,11 +233,12 @@ export function currentGuideStep(ctx: GuideContext, done: ReadonlySet<GuideStepI
   if (!id) return null;
   return {
     id,
-    text: guideText.steps[id](guideNumbers(ctx)),
+    text: id === 'bigger' && biggerSave(ctx) ? guideText.biggerSave(guideNumbers(ctx)) : guideText.steps[id](guideNumbers(ctx)),
     target: stepTarget(id, ctx),
     number: id === 'farewell' ? GUIDE_STEPS.length : GUIDE_STEPS.indexOf(id) + 1,
     total: GUIDE_STEPS.length,
     hint: id === 'farewell' ? null : stallHint(id, ctx),
+    gotIt: TIMED.includes(id),
   };
 }
 
@@ -211,6 +247,11 @@ export function markDoneSteps(ctx: GuideContext, done: ReadonlySet<GuideStepId>)
   const next = new Set(done);
   for (const id of [...GUIDE_STEPS, 'farewell' as const]) if (stepDone(id, ctx)) next.add(id);
   return next;
+}
+
+/** S5d: "Got it" on a TIMED step: it joins the done steps (guide progress) and never comes back this game. */
+export function gotItStep(id: GuideStepId, done: ReadonlySet<GuideStepId>): Set<GuideStepId> {
+  return TIMED.includes(id) ? new Set([...done, id]) : new Set(done);
 }
 
 /** The guide is over: every step done (or the farewell dismissed). */

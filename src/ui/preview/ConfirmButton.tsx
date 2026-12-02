@@ -5,14 +5,20 @@
 import type { ReactNode } from 'react';
 import { gameData } from '../../data';
 import { previewAction, type GameState, type PlayerMove } from '../../engine';
-import { previewChips } from '../view/previewView';
+import { labelledChips, previewChips, salaryChange, type PreviewChip } from '../view/previewView';
 import { usePreview } from './PreviewContext';
 
-export function PreviewChips({ state, move }: { state: GameState; move: PlayerMove }) {
-  const chips = previewChips(previewAction(state, move, gameData));
+/** S5d `labelled`: every number with a word in front, plus the salaries change (Recruit / Dismiss). */
+export function PreviewChips({ state, move, labelled = false }: { state: GameState; move: PlayerMove; labelled?: boolean }) {
+  const p = previewAction(state, move, gameData);
+  const chips = labelled ? labelledChips(p, salaryChange(state, move, gameData)) : previewChips(p);
+  return <ChipLine chips={chips} />;
+}
+
+export function ChipLine({ chips, className = '' }: { chips: PreviewChip[]; className?: string }) {
   if (chips.length === 0) return null;
   return (
-    <p className="preview-chips" aria-label="Result">
+    <p className={`preview-chips ${className}`} aria-label="Result">
       {chips.map((c) => (
         <span key={c.key} className={`chip chip-${c.tone}`}>
           {c.text}
@@ -33,9 +39,11 @@ interface Props {
   chips?: boolean;
   title?: string;
   guide?: string;
+  /** S5d: labelled chips ("Cash … → …", "Free gang members …", "Salaries …/mo"). */
+  labelled?: boolean;
 }
 
-export default function ConfirmButton({ state, move, onClick, disabled, className = '', children, chips = true, title, guide }: Props) {
+export default function ConfirmButton({ state, move, onClick, disabled, className = '', children, chips = true, title, guide, labelled = false }: Props) {
   const { setHovered } = usePreview();
   const on = () => setHovered(move);
   const off = () => setHovered(null);
@@ -57,7 +65,7 @@ export default function ConfirmButton({ state, move, onClick, disabled, classNam
       >
         {children}
       </button>
-      {chips && !disabled && <PreviewChips state={state} move={move} />}
+      {chips && !disabled && <PreviewChips state={state} move={move} labelled={labelled} />}
     </>
   );
 }

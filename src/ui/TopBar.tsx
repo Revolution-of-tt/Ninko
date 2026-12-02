@@ -55,7 +55,15 @@ export default function TopBar({ state, game, pulseKey = null }: Props) {
   const v = topBarView(state, gameData);
   const { move } = usePreview();
   const preview = useMemo(
-    () => (game && move ? topBarPreview(previewAction(state, move, gameData), state.families.player.trust, state.families.player.suspicion) : null),
+    () =>
+      game && move
+        ? topBarPreview(
+            previewAction(state, move, gameData),
+            state.families.player.trust,
+            state.families.player.suspicion,
+            move.kind === 'recruit' || move.kind === 'dismiss', // S5d: "→ 4 free" only for Recruit / Dismiss
+          )
+        : null,
     [game, move, state],
   );
   const pulse = meterPulse(state);
@@ -108,9 +116,9 @@ export default function TopBar({ state, game, pulseKey = null }: Props) {
             v.suspicionWarning && <span className="warning-text">👮 Police raid at {v.raidAt}!</span>
           )}
         </div>
-        <div className="stat gang-stat">
+        <div className="stat gang-stat" data-guide="free">
           <span className="stat-label">Gang members</span>
-          <span className="stat-value" data-guide="free">
+          <span className="stat-value free-value">
             {v.gang}
             {preview?.free && <span className="arrow-preview">→ {preview.free}</span>}
           </span>

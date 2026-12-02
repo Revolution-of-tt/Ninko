@@ -37,6 +37,7 @@ export default function RecruitPopover({ game }: { game: GameApi }) {
             move={move}
             className="wide act-economy"
             guide="recruit-confirm"
+            labelled
             onClick={() => {
               if (game.recruit(count)) {
                 setCount(1);

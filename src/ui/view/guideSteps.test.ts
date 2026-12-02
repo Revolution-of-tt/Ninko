@@ -4,8 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { gameData as data } from '../../data';
 import { endMonth, newGame, previewAction, runMove, type GameState, type PlayerMove } from '../../engine';
 import { guideSettings } from '../text/guide';
-import { currentGuideStep, freeAfterOpening, guideSpace, markDoneSteps, stepDone, type GuideContext, type GuideScreen } from './guideSteps';
-import { previewChips } from './previewView';
+import { biggerCheck, currentGuideStep, freeAfterOpening, gotItStep, guideSpace, markDoneSteps, stepDone, TIMED, type GuideContext, type GuideScreen } from './guideSteps';
+import { buildPreview } from './blockPanelView';
+import { feeResultChips, labelledChips, previewChips, salaryChange, topBarPreview } from './previewView';
+import { formatYen } from '../../engine';
+import { guideText } from '../text/guide';
 import { withBlockLinks } from './reportsView';
 import { endMonthTip, pendingTip } from './tipTriggers';
 import type { GuideStepId } from '../text/guide';
@@ -176,5 +179,102 @@ describe('S5a small views', () => {
     expect(chips.find((c) => c.key === 'suspicion-mo')?.text).toMatch(/^Suspicion \+[\d.]+\/mo when open$/);
     const recruit = previewChips(previewAction(s, { kind: 'recruit', count: 2 }, data));
     expect(recruit.find((c) => c.key === 'free')?.text).toMatch(/^\d+ → \d+ free$/);
+  });
+});
+
+describe('S5d: Got it on the timed steps, Save up on step 10', () => {
+  const BEFORE: GuideStepId[] = ['payday', 'pickSpace', 'build', 'recruit', 'endMonth', 'staff', 'fees'];
+  /** Month 3 (and 4) after the guided months 1–2. */
+  const month3 = () => {
+    let s = guidedMonth1(newGame({ seed: seedWith('player'), data })).state;
+    s = endMonth(s, data);
+    return endMonth(play(play(s, { kind: 'staffAll' }), { kind: 'fee', level: 'L' }), data);
+  };
+  const withCash = (s: GameState, cash: number): GameState => ({ ...s, families: { ...s.families, player: { ...s.families.player, cash } } });
+
+  it('only suspicion, defense and bigger have Got it (the S5a "never a Next button" exception)', () => {
+    expect(TIMED).toEqual(['suspicion', 'defense', 'bigger']);
+    const s = month3();
+    const done = new Set<GuideStepId>(BEFORE);
+    expect(step(ctx(s, 'street'), done)).toMatchObject({ id: 'suspicion', gotIt: true });
+    expect(step(ctx(s, 'main'), new Set([...done, 'suspicion']))).toMatchObject({ id: 'defense', gotIt: true });
+    const m1 = newGame({ seed: seedWith('player'), data });
+    expect(step(ctx(m1, 'street'))).toMatchObject({ id: 'payday', gotIt: false });
+    expect(step(ctx(m1))).toMatchObject({ id: 'pickSpace', gotIt: false });
+  });
+
+  it('Got it saves the step with the guide progress; a new guide progress (Reset guide and tips) brings it back', () => {
+    const s = month3();
+    const done = new Set<GuideStepId>([...BEFORE, 'suspicion']);
+    expect(step(ctx(s, 'main'), done)!.id).toBe('defense');
+    const after = gotItStep('defense', done);
+    expect(after.has('defense')).toBe(true);
+    // Gone for the rest of this game (no other step waits in month 3).
+    expect(step(ctx(s, 'main'), after)).toBeNull();
+    // A non-timed step can't be skipped with Got it.
+    expect(gotItStep('fees', new Set()).has('fees')).toBe(false);
+    // Reset guide and tips + a new game start the guide progress empty: the timed steps show again.
+    expect(step(ctx(s, 'main'), new Set(BEFORE.concat('suspicion')))!.id).toBe('defense');
+    expect(step(ctx(s, 'street'), new Set(BEFORE))!.id).toBe('suspicion');
+  });
+
+  it('step 10: "Save up" with the Block panel\'s cost when you can\'t afford the bigger business', () => {
+    const s4 = endMonth(month3(), data);
+    expect(s4.month).toBe(4);
+    const done = markDoneSteps(ctx(s4), new Set(BEFORE));
+    const space = guideSpace(s4, data)!;
+    const poor = withCash(s4, 100);
+    const view = step(ctx(poor, 'main', space.id), done)!;
+    expect(view.id).toBe('bigger');
+    // The same number as the Block panel's "Not enough cash: this costs …".
+    const refused = buildPreview(poor, space.id, 'ent', data).preview;
+    expect(refused.ok).toBe(false);
+    const cost = Number(/costs ¥([\d,]+)/.exec(refused.error!)![1].replace(/,/g, ''));
+    const check = biggerCheck(poor, data, space.id)!;
+    expect(check.affordable).toBe(false);
+    expect(formatYen(check.cost)).toBe(formatYen(cost)); // the engine keeps fractions of a yen; both show the same
+    expect(view.text).toBe(`Save up: an ${data.businesses.find((b) => b.id === 'ent')!.name} costs ${formatYen(cost)}.`);
+    expect(view.target.guide).toEqual(['row-ent']);
+    expect(view.gotIt).toBe(true);
+
+    const rich = step(ctx(withCash(s4, 1e6), 'main', space.id), done)!;
+    expect(rich.text).toBe(guideText.steps.bigger({} as never));
+    expect(rich.target.guide).toEqual(['row-ent']);
+  });
+});
+
+describe('S5d labelled chips', () => {
+  it('Recruit: Cash, Free gang members and Salaries from forecast before vs after', () => {
+    const s = newGame({ seed: seedWith('player'), data });
+    const move = { kind: 'recruit', count: 1 } as const;
+    const p = previewAction(s, move, data);
+    const salaries = salaryChange(s, move, data);
+    expect(salaries).toBe(data.gangMembers.salaryPerMonth);
+    const chips = labelledChips(p, salaries).map((c) => c.text);
+    expect(chips).toEqual([
+      `Cash ${formatYen(p.before.cash)} → ${formatYen(p.after.cash)}`,
+      `Free gang members ${p.before.free} → ${p.after.free}`,
+      `Salaries +${formatYen(data.gangMembers.salaryPerMonth)}/mo`,
+    ]);
+    const dismiss = { kind: 'dismiss', count: 1 } as const;
+    expect(salaryChange(s, dismiss, data)).toBe(-data.gangMembers.salaryPerMonth);
+  });
+
+  it('top bar: "→ N free" only for Recruit / Dismiss', () => {
+    const s = newGame({ seed: seedWith('player'), data });
+    const space = guideSpace(s, data)!;
+    const build = previewAction(s, { kind: 'buyBuild', blockId: space.id, type: 'bar' }, data);
+    expect(topBarPreview(build, 50, 0, false)!.free).toBeNull();
+    const recruit = previewAction(s, { kind: 'recruit', count: 1 }, data);
+    expect(topBarPreview(recruit, 50, 0, true)!.free).toBe(`${recruit.after.free} free`);
+  });
+
+  it('Fees: one labelled line (Income, Cash, Trust); the chosen level has none', () => {
+    const s = newGame({ seed: seedWith('player'), data });
+    const low = feeResultChips(previewAction(s, { kind: 'fee', level: 'L' }, data)).map((c) => c.text);
+    expect(low[0]).toMatch(/^Income −¥[\d,]+\/mo$/);
+    expect(low[1]).toMatch(/^Cash ¥[\d,]+ → ¥[\d,]+$/);
+    expect(low[2]).toMatch(/^Trust \+[\d.]+\/mo$/);
+    expect(feeResultChips(previewAction(s, { kind: 'fee', level: s.families.player.feeLevel }, data))).toEqual([]);
   });
 });

@@ -36,7 +36,8 @@ function Tile({ v, selected, onSelect, flash, isNew, dots }: TileProps) {
         )}
         {v.kind === 'you' && <span className="badge badge-you">YOU</span>}
         {v.kind === 'rival' && <span className="badge badge-rival">RIVAL</span>}
-        {v.tooltip && (
+        {/* S5d: NEW + YOU/RIVAL + "?" don't fit one row: the "?" steps aside (the Block panel has the same facts). */}
+        {v.tooltip && !(isNew && (v.kind === 'you' || v.kind === 'rival')) && (
           <span className="tip" tabIndex={0} aria-label={v.tooltip} onClick={(e) => e.stopPropagation()}>
             ?<span className="tip-text">{v.tooltip}</span>
           </span>

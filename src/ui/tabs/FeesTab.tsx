@@ -1,7 +1,10 @@
 import { gameData, type FeeLevelId } from '../../data';
-import { formatYen, type GameState } from '../../engine';
-import ConfirmButton from '../preview/ConfirmButton';
+import { formatYen, previewAction, type GameState } from '../../engine';
+import ConfirmButton, { ChipLine } from '../preview/ConfirmButton';
+import { usePreview } from '../preview/PreviewContext';
+import { labels } from '../text/labels';
 import Tip from '../Tip';
+import { feeResultChips } from '../view/previewView';
 import { percentText } from '../view/words';
 
 interface Props {
@@ -10,8 +13,17 @@ interface Props {
 }
 
 function trustText(perBlock: number): string {
-  if (perBlock === 0) return 'Trust ±0';
-  return `Trust ${perBlock > 0 ? '+' : '−'}${Math.abs(perBlock)} /block/mo`;
+  if (perBlock === 0) return '±0';
+  return `${perBlock > 0 ? '+' : '−'}${Math.abs(perBlock)}`;
+}
+
+/** S5d: one result line under the three cards, for the hovered card (else the chosen one: "No change"). */
+function FeeResult({ state }: { state: GameState }) {
+  const { move } = usePreview();
+  const level = move?.kind === 'fee' ? move.level : state.families.player.feeLevel;
+  const chips = level === state.families.player.feeLevel ? [] : feeResultChips(previewAction(state, { kind: 'fee', level }, gameData));
+  if (chips.length === 0) return <p className="fee-result muted small">{labels.feeNoChange}</p>;
+  return <ChipLine chips={chips} className="fee-result" />;
 }
 
 export default function FeesTab({ state, onSetFee }: Props) {
@@ -33,19 +45,23 @@ export default function FeesTab({ state, onSetFee }: Props) {
               className={`fee-button ${you.feeLevel === l.id ? 'active' : ''}`}
               disabled={state.over}
               onClick={() => onSetFee(l.id)}
-              chips={you.feeLevel !== l.id}
+              chips={false}
               guide={`fee-${l.id}`}
+              title={`Trust ${trustText(l.trustPerBlockPerMonth)} per Village block per month`}
             >
               <strong>
                 {l.name}
                 {you.feeLevel === l.id ? ' ✓' : ''}
               </strong>
-              <span>{formatYen(l.feePerBlock)} /block</span>
-              <span className="fee-trust">{trustText(l.trustPerBlockPerMonth)}</span>
+              <span className="fee-card-line">
+                {labels.feeCardFee(formatYen(l.feePerBlock))} ·{' '}
+                <span className="fee-trust">{labels.feeCardTrust(trustText(l.trustPerBlockPerMonth))}</span>
+              </span>
             </ConfirmButton>
           </div>
         ))}
       </div>
+      <FeeResult state={state} />
     </div>
   );
 }

@@ -1,26 +1,15 @@
 // The guide bubble, pulsing outline and arrow (S5a spec §2.2). It never blocks: the layer lets
-// every click through. S5b: the bubble sits over the Key strip under the map, right of the Key
-// button; while it shows, the strip grows to the bubble's height (the map rows get a little
-// shorter) so no map tile is covered. The same bubble shows one-time tips with "Got it".
+// every click through. The bubble sits over the Key strip under the map, right of the Key button.
+// S5d: the strip always keeps room for it (layout.css --guide-room), so nothing moves when it
+// shows or goes away. The same bubble shows one-time tips with "Got it".
 
 import { useEffect, useRef, useState } from 'react';
 import { guideText } from '../text/guide';
 import type { GuideTarget } from '../view/guideSteps';
+import { arrowSpot, clipRectOf, outlineRect, rectOf, type ArrowSpot, type Rect } from './guideGeometry';
 import type { GuideApi } from './useGuide';
 
-interface Rect {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
-
 const visible = (el: Element | null): el is HTMLElement => el instanceof HTMLElement && el.getClientRects().length > 0;
-
-function rectOf(el: HTMLElement): Rect {
-  const r = el.getBoundingClientRect();
-  return { left: r.left, top: r.top, width: r.width, height: r.height };
-}
 
 /** The element the arrow points at: the first data-guide name on screen, else the map tile. */
 function findTarget(t: GuideTarget): HTMLElement | null {
@@ -42,72 +31,85 @@ function findAlso(t: GuideTarget, hintTile: string | null): HTMLElement[] {
   return [...named, tile].filter(visible);
 }
 
-/** Re-measures a few times a second (layout moves when panels open). */
-function useRects(t: GuideTarget | null, hintTile: string | null) {
-  const [rects, setRects] = useState<{ main: Rect | null; also: Rect[]; key: Rect | null; keyButton: Rect | null }>({ main: null, also: [], key: null, keyButton: null });
+interface Layout {
+  main: Rect | null;
+  arrow: ArrowSpot | null;
+  also: Rect[];
+  key: Rect | null;
+  keyButton: Rect | null;
+}
+
+const outlined = (el: HTMLElement) => outlineRect(rectOf(el), clipRectOf(el));
+
+/**
+ * S5d: re-measures on every scroll (side panel and window), resize and size change of the target
+ * (ResizeObserver), plus a slow timer for anything else. A target scrolled out of its list is
+ * scrolled into view once per step; if you scroll it away again the box hides (never floats).
+ */
+function useLayout(t: GuideTarget | null, hintTile: string | null, stepKey: string) {
+  const [layout, setLayout] = useState<Layout>({ main: null, arrow: null, also: [], key: null, keyButton: null });
+  const scrolledFor = useRef('');
   useEffect(() => {
+    let frame = 0;
+    let observed: Element | null = null;
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => schedule());
     const measure = () => {
+      frame = 0;
       const key = document.querySelector('.map-key');
       const keyButton = document.querySelector('.map-key > .details-toggle');
-      const main = t ? findTarget(t) : null;
-      setRects({
-        main: main ? rectOf(main) : null,
-        also: t ? findAlso(t, hintTile).map(rectOf) : [],
+      const bubble = document.getElementById('guide-bubble');
+      const el = t ? findTarget(t) : null;
+      if (observer && el !== observed) {
+        if (observed) observer.unobserve(observed);
+        if (el) observer.observe(el);
+        observed = el;
+      }
+      let main = el ? outlined(el) : null;
+      const once = `${stepKey}|${el?.dataset.guide ?? el?.dataset.tile ?? ''}`;
+      if (el && !main && scrolledFor.current !== once) {
+        scrolledFor.current = once;
+        el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        main = outlined(el);
+      }
+      setLayout({
+        main,
+        arrow: main ? arrowSpot(main, bubble ? [rectOf(bubble)] : []) : null,
+        also: t ? findAlso(t, hintTile).map(outlined).filter((r): r is Rect => r !== null) : [],
         key: visible(key) ? rectOf(key) : null,
         keyButton: visible(keyButton) ? rectOf(keyButton) : null,
       });
     };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(measure);
+    };
     measure();
-    const id = window.setInterval(measure, 250);
-    window.addEventListener('resize', measure);
+    const id = window.setInterval(schedule, 250);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, true); // capture: scrolls inside the side panel too
     return () => {
       window.clearInterval(id);
-      window.removeEventListener('resize', measure);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', schedule, true);
+      if (frame) window.cancelAnimationFrame(frame);
+      observer?.disconnect();
     };
-  }, [t ? JSON.stringify(t) : '', hintTile]); // eslint-disable-line react-hooks/exhaustive-deps
-  return rects;
+  }, [t ? JSON.stringify(t) : '', hintTile, stepKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  return layout;
 }
 
 function Outline({ r }: { r: Rect }) {
-  return <div className="guide-outline" style={{ left: r.left - 4, top: r.top - 4, width: r.width + 8, height: r.height + 8 }} />;
+  return <div className="guide-outline" style={{ left: r.left, top: r.top, width: r.width, height: r.height }} />;
 }
 
-/** Arrow above the target pointing down, or below it pointing up when the target is near the top. */
-function Arrow({ r }: { r: Rect }) {
-  const below = r.top < 90;
-  const style = { left: r.left + r.width / 2 - 14, top: below ? r.top + r.height + 8 : r.top - 38 };
+const ARROW_TEXT = { down: '▼', up: '▲', left: '◀', right: '▶' };
+
+/** The arrow sits in empty space next to the box (S5d), pointing at it. */
+function Arrow({ a }: { a: ArrowSpot }) {
   return (
-    <div className={`guide-arrow ${below ? 'up' : 'down'}`} style={style} aria-hidden="true">
-      {below ? '▲' : '▼'}
+    <div className={`guide-arrow ${a.dir}`} style={{ left: a.left, top: a.top }} aria-hidden="true">
+      {ARROW_TEXT[a.dir]}
     </div>
   );
-}
-
-/** While the bubble shows, the Key strip is as tall as the bubble (CSS var --guide-room on <html>). */
-function useKeyStripRoom(showing: boolean) {
-  const last = useRef(0);
-  useEffect(() => {
-    const root = document.documentElement;
-    if (!showing) {
-      root.classList.remove('guide-showing');
-      last.current = 0;
-      return;
-    }
-    root.classList.add('guide-showing');
-    const measure = () => {
-      const h = document.getElementById('guide-bubble')?.offsetHeight ?? 0;
-      if (h > 0 && h !== last.current) {
-        last.current = h;
-        root.style.setProperty('--guide-room', `${h}px`);
-      }
-    };
-    measure();
-    const id = window.setInterval(measure, 250);
-    return () => {
-      window.clearInterval(id);
-      root.classList.remove('guide-showing');
-    };
-  }, [showing]);
 }
 
 interface Props {
@@ -117,9 +119,8 @@ interface Props {
 
 export default function GuideLayer({ guide, onSkip }: Props) {
   const { step, tip } = guide;
-  const rects = useRects(step?.target ?? null, step?.hint?.tile ?? null);
+  const rects = useLayout(step?.target ?? null, step?.hint?.tile ?? null, step ? `${step.id}:${step.text}` : '');
   const showing = Boolean(step || tip);
-  useKeyStripRoom(showing);
   if (!showing) return null;
   // Bottom-aligned with the Key strip, just right of the Key button.
   const bubbleStyle = rects.key
@@ -129,7 +130,7 @@ export default function GuideLayer({ guide, onSkip }: Props) {
   return (
     <div className="guide-layer">
       {step && rects.main && <Outline r={rects.main} />}
-      {step && rects.main && <Arrow r={rects.main} />}
+      {step && rects.arrow && <Arrow a={rects.arrow} />}
       {step && rects.also.map((r, i) => <Outline key={i} r={r} />)}
 
       <div id="guide-bubble" className={`guide-bubble ${tip ? 'is-tip' : ''}`} style={bubbleStyle} role="status" aria-live="polite">
@@ -148,6 +149,11 @@ export default function GuideLayer({ guide, onSkip }: Props) {
                 ))}
               </span>
               <span className="guide-step">{guideText.stepOf(step.number, step.total)}</span>
+              {step.gotIt && (
+                <button className="guide-got-it small" onClick={guide.completeStep}>
+                  {guideText.gotIt}
+                </button>
+              )}
               <button className="link-button guide-skip" onClick={onSkip}>
                 {guideText.skip}
               </button>

@@ -277,13 +277,16 @@ button.confirm {
 .ready-box h3 {
   margin: 0 0 6px;
 }
+/* S5d: label left, Staff button right; the result chips on their own line under the label. */
 .ready-row {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 6px;
+  column-gap: 12px;
+  margin-bottom: 8px;
 }
+.ready-row .ready-action { justify-self: end; }
+.ready-row .preview-chips { grid-column: 1 / -1; margin: 4px 0 0; justify-content: flex-start; }
 .report-notes {
   margin: 10px 0;
 }

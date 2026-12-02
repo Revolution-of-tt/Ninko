@@ -1,5 +1,10 @@
 /* The whole game fits the window (13-inch laptop, S4a): the map scales to the height,
    the side panel scrolls inside, End month stays visible. */
+/* S5d: height the Key strip under the map always keeps for the guide bubble. */
+:root {
+  --guide-room: 88px;
+}
+
 .main-screen {
   height: 100vh;
   min-width: 1024px;

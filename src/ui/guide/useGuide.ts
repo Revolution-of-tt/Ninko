@@ -6,7 +6,7 @@ import { gameData } from '../../data';
 import { markTipSeen, seenTips } from '../playerStorage';
 import type { GuideStepId } from '../text/guide';
 import type { GameApi } from '../useGame';
-import { currentGuideStep, markDoneSteps, type GuideContext, type GuideStepView } from '../view/guideSteps';
+import { currentGuideStep, gotItStep, markDoneSteps, type GuideContext, type GuideStepView } from '../view/guideSteps';
 import { endMonthTip, pendingTip, type TipView } from '../view/tipTriggers';
 
 export interface GuideApi {
@@ -15,6 +15,8 @@ export interface GuideApi {
   dismissTip: () => void;
   /** The farewell line's Got it. */
   finishGuide: () => void;
+  /** S5d: Got it on a TIMED step (suspicion, defense, bigger): saved with the guide progress. */
+  completeStep: () => void;
   /** End month, unless the "ready but closed" tip shows first (once per player). */
   endMonth: () => void;
 }
@@ -64,6 +66,9 @@ export function useGuide(game: GameApi): GuideApi {
     tip: game.screen === 'main' ? active : null,
     dismissTip,
     finishGuide: () => setDone(new Set([...done, 'farewell'])),
+    completeStep: () => {
+      if (step?.gotIt) setDone(gotItStep(step.id, done));
+    },
     endMonth: () => {
       // "Your bar is ready but closed": shown once instead of ending the month; End month again goes on.
       const t = step ? null : endMonthTip(ctx, seen);

@@ -153,3 +153,15 @@ Data v16 adds `greyBonus` (Port → bar ×1.2, Offices → restaurant ×1.2, Fac
 - **One-time tip "stallsLate":** from month 10, if you own 2+ stalls: "Stalls are a start, not an end. Convert them while there's time." (`guideSettings.stallsTipFrom` / `stallsTipCount`; priority just before "Land is almost gone").
 - **Month Report:** a business line with the grey bonus says "×1.2 port" in its note, like "bonus ×1.3".
 - **How to play (Rules in full):** new line "Grey blocks favour one business each: bars by the Port, restaurants by the Offices, stalls by the Factory." The stall sentence now says "A Street stall, a cheap start you can upgrade later, is staffed as you build it."
+
+## S5d changes (minor UI fixes before S6a; spec `designer-inbox/S5d/Ninkyo_S5d_UI_Spec_2026-12-02.md`, report `docs/S5d_report.md`)
+Screens only, data stays v16. New wording: `src/ui/text/labels.ts` (result labels) and `guide.ts` (`biggerSave`).
+1. **Guide highlight:** the teal box is re-measured on every scroll (side panel and window), resize and target size change; it has the same padding on every side and is clipped to the target's scrolling list. A target out of view is scrolled into view once per step; scrolled away again, the box hides. The arrow sits in the first empty spot around the box (above, below, left, right), never on text; no empty spot → no arrow, only the box.
+2. **Rival replay chip:** one fixed place, centred at the top of the map, for the whole replay; the tile it's about still flashes vermilion.
+3. **Street Report "Ready to open":** each row = label left, **Staff** right; its result chips on a line below, left-aligned with the label.
+4. **Fees tab:** the three cards stack full-width, each 2 lines ("Low" / "¥250/block · Trust +1"); one result line under them for the hovered card: "Income −¥300/mo · Cash ¥5,954 → ¥5,654 · Trust +2/mo", "No change" for the current level.
+5. **Guide steps 8–10** (suspicion, defense, bigger: nothing to click) have a **Got it** button; it finishes the step for this game (it still also finishes with its month). The only exception to "never a Next button".
+6. **Recruit popover and Gang tab Recruit / Dismiss:** labelled chips "Cash ¥7,984 → ¥7,584 · Free gang members 3 → 4 · Salaries +¥400/mo". The top bar's "→ 4 free" shows only for Recruit / Dismiss, on the same line as "3 free".
+7. **Map tiles:** fixed-height badge row (compact badges; with NEW + YOU/RIVAL the "?" steps aside); the title, subline and badge row never shrink or overlap: only the tags at the bottom give way. Titles take up to 2 lines on narrow windows (one line at 1440 px).
+8. **Guide step 10:** if you can't afford the bigger business, "Save up: an Entertainment venue costs ¥9,761." (cost = the Block panel's own check, on the selected or suggested Empty space) with Got it; the row is highlighted, never the Buy button.
+9. **Guide box:** the Key strip under the map always keeps 88 px for it, shown or not, so nothing moves when it appears or goes away.

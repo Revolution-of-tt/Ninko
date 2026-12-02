@@ -62,6 +62,7 @@ export default function GangTab({ state, onRecruit, onDismiss }: Props) {
         move={{ kind: 'recruit', count }}
         className="wide act-economy"
         disabled={state.over}
+        labelled
         onClick={() => {
           if (onRecruit(count)) setCount(1); // back to 1 after recruiting (S4a playtest fix)
         }}
@@ -82,6 +83,7 @@ export default function GangTab({ state, onRecruit, onDismiss }: Props) {
         move={{ kind: 'dismiss', count: toDismiss }}
         className="wide"
         disabled={state.over || free === 0}
+        labelled
         onClick={() => onDismiss(toDismiss)}
       >
         Dismiss {free === 0 ? 0 : toDismiss} · +{formatYen((free === 0 ? 0 : toDismiss) * salaryPerMonth)}

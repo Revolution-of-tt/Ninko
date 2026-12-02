@@ -24,6 +24,8 @@ export interface GuideNumbers {
   trustLoseAt: number;
   /** "Entertainment venue" (the first type that unlocks after month 1). */
   biggerBusiness: string;
+  /** S5d: what the bigger business costs on your chosen (or suggested) Empty space, land + build + hires ("¥9,761"). */
+  biggerCost: string;
   /** S5c: what converting a stall costs on top of the new build cost (¥125 from the data). */
   stallUpgrade: string;
 }
@@ -70,6 +72,9 @@ export const guideText = {
     bigger: (_n: GuideNumbers) => 'Bigger businesses are open now. Bigger profit, more police.',
     farewell: (n: GuideNumbers) => `The district is yours. Beat the rival's Net Worth by month ${n.months}.`,
   },
+
+  /** S5d: step 10 instead, when you can't afford the bigger business yet. */
+  biggerSave: (n: GuideNumbers) => `Save up: an ${n.biggerBusiness} costs ${n.biggerCost}.`,
 
   /** S5c: optional extra line under step 3+ when you own another Empty space you can't build the suggested business on. */
   stallHint: (n: GuideNumbers) => `Put a stall here for now. Upgrade it later for +${n.stallUpgrade}.`,

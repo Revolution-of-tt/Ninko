@@ -24,7 +24,7 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  padding: clamp(4px, 0.9vh, 8px);
+  padding: clamp(4px, 0.9vh, 8px) 6px; /* S5d: 6px sides so id + NEW + RIVAL fit at 1280 px */
   overflow: hidden;
   background: var(--panel);
   border: 1px solid var(--border);
@@ -52,10 +52,29 @@
   background: var(--landmark);
 }
 
+/* S5d: fixed-height badge row (NEW + RIVAL never push the title down); the top lines never
+   shrink, only the tags at the bottom give way when a tile is short. */
 .tile-top {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  height: 20px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+}
+.tile-top > * { flex-shrink: 0; }
+/* Compact badges on tiles so id + NEW + RIVAL fit a 1280-px-wide window. */
+.tile-top { gap: 3px; }
+.tile-top .tile-id { font-size: 10px; }
+.tile-top .badge { font-size: 9px; padding: 0 2px; line-height: 14px; letter-spacing: -0.2px; }
+.tile-top .new-dot { padding: 0 2px; }
+.tile-top .tip { width: 16px; height: 16px; font-size: 11px; }
+.tile-title,
+.tile-sub,
+.tile-raid {
+  flex-shrink: 0;
 }
 
 .tile-id {
@@ -63,6 +82,7 @@
   color: var(--text-2);
 }
 
+/* S5d: the title never shrinks under the lines below it. Up to 2 lines (narrow windows), then "…". */
 .tile-title {
   font-weight: 600;
   line-height: 1.2;
@@ -82,6 +102,8 @@
   flex-wrap: wrap;
   gap: 4px;
   margin-top: auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .badge {

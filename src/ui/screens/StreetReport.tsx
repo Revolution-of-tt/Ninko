@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { gameData } from '../../data';
-import ConfirmButton from '../preview/ConfirmButton';
+import ConfirmButton, { PreviewChips } from '../preview/ConfirmButton';
 import StaffAll from '../StaffAll';
 import Tip from '../Tip';
 import type { GameApi } from '../useGame';
@@ -108,10 +108,12 @@ export default function StreetReport({ game, onStart }: { game: GameApi; onStart
                     disabled={r.error !== null}
                     onClick={() => game.staff(r.blockId)}
                     guide={`staff-${r.blockId}`}
+                    chips={false}
                   >
                     {r.label}
                   </ConfirmButton>
                 </span>
+                {r.error === null && <PreviewChips state={state} move={{ kind: 'staff', blockId: r.blockId }} />}
               </div>
             ))}
             {v.ready.all && v.ready.items.length > 1 && <StaffAll all={v.ready.all} onConfirm={game.staffAll} />}
