@@ -41,7 +41,8 @@ S5a said a guide step is never finished by a Next button. **S5d exception, for t
 - Street Report ready rows render the Staff button with `chips={false}` and the chips as a separate grid row: keep that if S6a adds rows.
 - `GuideStepView` has a new `gotIt` field; `TIMED` and `gotItStep` are exported from `guideSteps.ts`. New guide steps with nothing to click can just join `TIMED`.
 - Guide arrow/box placement is all in `src/ui/guide/guideGeometry.ts` (DOM measuring only). Any element with `data-guide` / `data-tile` gets `scroll-margin: 12px`.
-- Map tiles: the badge row is 20 px and never wraps; the title is ≤ 2 lines; the tags area is the only part that shrinks. S6a's "Taken · opens month N" line should go under the subline (it won't overlap; on short tiles the tags give way first).
+- Map tiles: the badge row is 20 px and never wraps; the title is ≤ 2 lines; the tags area is the only part that shrinks. S6a's "Taken · opens month N" text replaces the subline (see the decision below).
+- **Checked after the commit (stand-in line on every tile, 1280×800, tiles 104 px tall):** the Taken line never overlaps anything, but it wraps to 2 lines (tiles are ~80 px wide inside) and is **cut off at the tile's bottom edge by 12–27 px** on most tiles (see `designer-inbox/S5d/after/s6a_taken_line_test_1280x800.png`). **Decided (designer, Dec 2, 2026):** on a taken tile, "Taken · opens month N" **replaces** the second line (the subline), the same way "Under construction · opens month N" does today. No third line. Check 1280×800 in the S6a browser check.
 - The Key strip always reserves `--guide-room` (88 px) on every map screen (planning, replay, Street Life).
 - No component or file of the S6a screens was renamed or split.
 
