@@ -1,0 +1,9 @@
+{
+ "base": {},
+ "W2": {"hiddenFree": {"width": 2}},
+ "W4": {"hiddenFree": {"width": 4}},
+ "W6": {"hiddenFree": {"width": 6}},
+ "P50": {"hiddenFree": {"pct": 0.5, "min": 2}},
+ "W4 rival bold": {"hiddenFree": {"width": 4}, "_rivalFight": {"read": "lo"}},
+ "W4 rival careful": {"hiddenFree": {"width": 4}, "_rivalFight": {"read": "hi"}}
+}

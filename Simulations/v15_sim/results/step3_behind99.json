@@ -1,0 +1,50 @@
+{
+ "B99 behind attacks whenever worth it": {
+  "5": {
+   "eco": {
+    "posture": {
+     "behindAt": 0.1,
+     "aheadAt": 0.05,
+     "behind": {
+      "reserveMonths": 1,
+      "maxDens": 2,
+      "fight": {
+       "weakAt": 99,
+       "minChance": 0.55
+      }
+     },
+     "ahead": {
+      "reserveMonths": 2,
+      "fight": {
+       "weakAt": -1,
+       "chestRatio": 0.5
+      }
+     }
+    }
+   }
+  },
+  "6": {
+   "eco": {
+    "posture": {
+     "behindAt": 0.1,
+     "aheadAt": 0.05,
+     "behind": {
+      "reserveMonths": 0,
+      "maxDens": 2,
+      "fight": {
+       "weakAt": 99,
+       "minChance": 0.55
+      }
+     },
+     "ahead": {
+      "reserveMonths": 2,
+      "fight": {
+       "weakAt": -1,
+       "chestRatio": 0.5
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "base": {},
+ "T0 no brakes": {"takeover": {"closeMonths": 0}},
+ "Tb fee50": {"takeover": {"closeMonths": 0, "fee": 0.5}},
+ "Tc downgrade": {"takeover": {"closeMonths": 0, "downgrade": true}},
+ "Td chance70": {"takeover": {"closeMonths": 0, "minChance": 0.7}},
+ "Te trust10": {"takeover": {"closeMonths": 0, "trust": 10}},
+ "Tbc fee50+down": {"takeover": {"closeMonths": 0, "fee": 0.5, "downgrade": true}},
+ "T1 closed1": {"takeover": {"closeMonths": 1}}
+}

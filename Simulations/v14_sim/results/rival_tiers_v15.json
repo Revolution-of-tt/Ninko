@@ -1,0 +1,286 @@
+{
+ "_about": "Rival v2 tiers, v15 (Nov 28, 2026): v14 + Step 3 rival fixes for tiers 4-6 (Exploration Checkpoint 7): Shops first from month 8 (eco.shopsFrom), attack whenever its test passes (fight.weakAt 99), late push from month 13 (fight.late). Tiers 1-3 unchanged.",
+ "tiers": [
+  {
+   "name": "Street boss (today's rival)",
+   "firstMoverStartCash": 10600,
+   "eco": {},
+   "fight": null
+  },
+  {
+   "name": "Careful boss",
+   "firstMoverStartCash": 10600,
+   "eco": {
+    "reserveMonths": 1.25,
+    "convertMinGain": 1.5
+   },
+   "fight": null
+  },
+  {
+   "name": "Rising boss",
+   "firstMoverStartCash": 10600,
+   "eco": {
+    "reserveMode": "months",
+    "reserveMonths": 1.5,
+    "bribeAt": 80,
+    "fees": "rival",
+    "minBuildIncome": 900,
+    "minBuildIncomeUntil": 5,
+    "feeHighAt": 95,
+    "feeLowAt": 80,
+    "buildPick": "income",
+    "maxDens": 1,
+    "maxVenues": 1,
+    "patience": 0,
+    "saveBlocksBuy": true,
+    "buyZones": "emptyThenShops",
+    "buyPerMonth": 3,
+    "buyFirst": false,
+    "convert": false,
+    "convertMinGain": 1.3,
+    "convertMinMonths": 5,
+    "convertWhen": "beforeBuy",
+    "skipGamblingBelowTrust": 40,
+    "buildMinMonths": 3,
+    "densFrom": 10,
+    "endgameFees": true
+   },
+   "fight": {
+    "style": "rival",
+    "townTargets": false,
+    "trustFloor": 40,
+    "matchMax": 12,
+    "chestRatio": 0.5,
+    "chestAfterHit": 5,
+    "baseChest": 1,
+    "weakAt": 1,
+    "minChance": 0.65,
+    "strikeBackChance": 0.45,
+    "minSwing": 0,
+    "minEdge": 1,
+    "maxFighters": 20,
+    "maxSuspicion": 60,
+    "reserveMonths": 2,
+    "attackFrom": 7,
+    "noSlow": true,
+    "matchLowest2": true,
+    "dismissAbove": false
+   }
+  },
+  {
+   "name": "Hard boss",
+   "firstMoverStartCash": 10200,
+   "eco": {
+    "reserveMode": "months",
+    "reserveMonths": 1.0,
+    "bribeAt": 80,
+    "fees": "H",
+    "minBuildIncome": 900,
+    "minBuildIncomeUntil": 5,
+    "feeHighAt": 101,
+    "feeLowAt": 70,
+    "buildPick": "income",
+    "maxDens": 1,
+    "maxVenues": 1,
+    "patience": 0,
+    "saveBlocksBuy": true,
+    "buyZones": "emptyThenShops",
+    "buyPerMonth": 3,
+    "buyFirst": false,
+    "convert": false,
+    "convertMinGain": 1.3,
+    "convertMinMonths": 5,
+    "convertWhen": "beforeBuy",
+    "skipGamblingBelowTrust": 40,
+    "buildMinMonths": 3,
+    "densFrom": 10,
+    "endgameFees": true,
+    "shopsFrom": 8
+   },
+   "fight": {
+    "style": "rival",
+    "townTargets": false,
+    "trustFloor": 40,
+    "matchMax": 12,
+    "chestRatio": 0.5,
+    "chestAfterHit": 5,
+    "baseChest": 1,
+    "weakAt": 99,
+    "minChance": 0.65,
+    "strikeBackChance": 0.45,
+    "minSwing": 0,
+    "minEdge": 1,
+    "maxFighters": 20,
+    "maxSuspicion": 60,
+    "reserveMonths": 2,
+    "attackFrom": 3,
+    "noSlow": true,
+    "matchLowest2": true,
+    "dismissAbove": false,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75,
+     "maxFighters": 30
+    }
+   }
+  },
+  {
+   "name": "Veteran boss",
+   "firstMoverStartCash": 9800,
+   "eco": {
+    "reserveMode": "safe",
+    "reserveMonths": 1.5,
+    "bribeAt": 80,
+    "fees": "H",
+    "minBuildIncome": 900,
+    "minBuildIncomeUntil": 5,
+    "feeHighAt": 101,
+    "feeLowAt": 70,
+    "buildPick": "income",
+    "maxDens": 1,
+    "maxVenues": 1,
+    "patience": 0,
+    "saveBlocksBuy": true,
+    "buyZones": "emptyThenShops",
+    "buyPerMonth": 3,
+    "buyFirst": false,
+    "convert": false,
+    "convertMinGain": 1.3,
+    "convertMinMonths": 5,
+    "convertWhen": "beforeBuy",
+    "skipGamblingBelowTrust": 40,
+    "buildMinMonths": 3,
+    "densFrom": 10,
+    "endgameFees": true,
+    "posture": {
+     "behindAt": 0.1,
+     "aheadAt": 0.05,
+     "behind": {
+      "reserveMonths": 1.0,
+      "maxDens": 2,
+      "fight": {
+       "weakAt": 4,
+       "minChance": 0.55
+      }
+     },
+     "ahead": {
+      "reserveMonths": 2,
+      "fight": {
+       "weakAt": -1,
+       "chestRatio": 0.5
+      }
+     }
+    },
+    "shopsFrom": 8
+   },
+   "fight": {
+    "style": "rival",
+    "townTargets": false,
+    "trustFloor": 40,
+    "matchMax": 12,
+    "chestRatio": 0.5,
+    "chestAfterHit": 5,
+    "baseChest": 1,
+    "weakAt": 99,
+    "minChance": 0.65,
+    "strikeBackChance": 0.45,
+    "minSwing": 0,
+    "minEdge": 1,
+    "maxFighters": 20,
+    "maxSuspicion": 60,
+    "reserveMonths": 2,
+    "attackFrom": 3,
+    "noSlow": true,
+    "matchLowest2": true,
+    "dismissAbove": false,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75,
+     "maxFighters": 30
+    }
+   }
+  },
+  {
+   "name": "Oyabun",
+   "firstMoverStartCash": 9800,
+   "eco": {
+    "reserveMode": "safe",
+    "reserveMonths": 0.5,
+    "bribeAt": 80,
+    "fees": "H",
+    "minBuildIncome": 900,
+    "minBuildIncomeUntil": 5,
+    "feeHighAt": 101,
+    "feeLowAt": 70,
+    "buildPick": "income",
+    "maxDens": 1,
+    "maxVenues": 1,
+    "patience": 0,
+    "saveBlocksBuy": true,
+    "buyZones": "emptyThenShops",
+    "buyPerMonth": 3,
+    "buyFirst": false,
+    "convert": false,
+    "convertMinGain": 1.3,
+    "convertMinMonths": 5,
+    "convertWhen": "beforeBuy",
+    "skipGamblingBelowTrust": 40,
+    "buildMinMonths": 3,
+    "densFrom": 10,
+    "endgameFees": true,
+    "posture": {
+     "behindAt": 0.1,
+     "aheadAt": 0.05,
+     "behind": {
+      "reserveMonths": 0,
+      "maxDens": 2,
+      "fight": {
+       "weakAt": 4,
+       "minChance": 0.55
+      }
+     },
+     "ahead": {
+      "reserveMonths": 2,
+      "fight": {
+       "weakAt": -1,
+       "chestRatio": 0.5
+      }
+     }
+    },
+    "shopsFrom": 8
+   },
+   "fight": {
+    "style": "rival",
+    "townTargets": false,
+    "trustFloor": 40,
+    "matchMax": 12,
+    "chestRatio": 0.5,
+    "chestAfterHit": 5,
+    "baseChest": 1,
+    "weakAt": 99,
+    "minChance": 0.65,
+    "strikeBackChance": 0.45,
+    "minSwing": 0,
+    "minEdge": 1,
+    "maxFighters": 20,
+    "maxSuspicion": 60,
+    "reserveMonths": 2,
+    "attackFrom": 3,
+    "noSlow": true,
+    "matchLowest2": true,
+    "dismissAbove": false,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75,
+     "maxFighters": 30
+    }
+   }
+  }
+ ]
+}

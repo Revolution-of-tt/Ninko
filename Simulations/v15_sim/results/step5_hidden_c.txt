@@ -1,0 +1,66 @@
+=== W2 weak=lo  {"hiddenFree":{"width":2},"_rivalFight":{"readWeak":"lo"}}
+ tier 1
+  tata-v2S         win  90.0% · fights 0.62 · R att 0.30 (48.3%) · P att 0.32 (56.3%) · NW ¥341k/¥247k · bust 9.0%/0.0%
+  strong v3        win  96.5% · fights 2.21 · R att 1.84 (53.3%) · P att 0.38 (66.7%) · NW ¥342k/¥264k · bust 0.0%/0.0%
+  strong z3b       win  83.0% · fights 0.28 · R att 0.28 (75.4%) · P att 0.00 (—) · NW ¥344k/¥271k · bust 15.5%/0.0%
+  strong xr2b      win  96.5% · fights 0.94 · R att 0.94 (80.4%) · P att 0.00 (—) · NW ¥339k/¥271k · bust 0.0%/0.0%
+  first-timer A    win  70.5% · fights 0.40 · R att 0.40 (70.9%) · P att 0.00 (—) · NW ¥297k/¥281k · bust 0.0%/0.0%
+  first-timer B    win  54.0% · fights 0.70 · R att 0.70 (76.6%) · P att 0.00 (—) · NW ¥298k/¥295k · bust 0.0%/0.0%
+ tier 3
+  tata-v2S         win  85.0% · fights 1.10 · R att 0.71 (51.4%) · P att 0.39 (53.8%) · NW ¥347k/¥275k · bust 9.0%/0.0%
+  strong v3        win  90.5% · fights 2.35 · R att 2.04 (62.6%) · P att 0.30 (67.2%) · NW ¥352k/¥288k · bust 0.0%/0.0%
+  strong z3b       win  65.5% · fights 2.13 · R att 2.13 (80.6%) · P att 0.00 (—) · NW ¥350k/¥271k · bust 34.5%/0.0%
+  strong xr2b      win  97.0% · fights 2.08 · R att 2.08 (78.8%) · P att 0.00 (—) · NW ¥350k/¥272k · bust 0.0%/0.0%
+  first-timer A    win  53.0% · fights 1.85 · R att 1.85 (84.6%) · P att 0.00 (—) · NW ¥299k/¥296k · bust 0.0%/0.0%
+  first-timer B    win  58.0% · fights 1.59 · R att 1.59 (81.1%) · P att 0.00 (—) · NW ¥312k/¥302k · bust 0.0%/0.0%
+ tier 6
+  tata-v2S         win  47.5% · fights 1.17 · R att 0.38 (58.7%) · P att 0.80 (57.9%) · NW ¥335k/¥338k · bust 0.0%/0.0%
+  strong v3        win  30.5% · fights 1.28 · R att 0.59 (63.9%) · P att 0.69 (59.9%) · NW ¥313k/¥332k · bust 0.0%/0.0%
+  strong z3b       win  52.0% · fights 1.12 · R att 1.12 (83.9%) · P att 0.00 (—) · NW ¥323k/¥309k · bust 32.0%/0.0%
+  strong xr2b      win  45.0% · fights 0.65 · R att 0.65 (80.8%) · P att 0.00 (—) · NW ¥314k/¥316k · bust 0.0%/0.0%
+  first-timer A    win   4.5% · fights 0.06 · R att 0.06 (72.7%) · P att 0.00 (—) · NW ¥284k/¥342k · bust 0.0%/0.0%
+  first-timer B    win   9.5% · fights 0.12 · R att 0.12 (73.9%) · P att 0.00 (—) · NW ¥288k/¥348k · bust 0.0%/0.0%
+=== W4 weak=lo  {"hiddenFree":{"width":4},"_rivalFight":{"readWeak":"lo"}}
+ tier 1
+  tata-v2S         win  90.0% · fights 0.17 · R att 0.15 (20.0%) · P att 0.01 (33.3%) · NW ¥347k/¥245k · bust 9.0%/0.0%
+  strong v3        win  96.0% · fights 1.84 · R att 1.80 (55.7%) · P att 0.04 (71.4%) · NW ¥345k/¥258k · bust 0.0%/0.0%
+  strong z3b       win  83.5% · fights 0.00 · R att 0.00 (—) · P att 0.00 (—) · NW ¥349k/¥262k · bust 14.5%/0.0%
+  strong xr2b      win  98.0% · fights 0.60 · R att 0.60 (84.2%) · P att 0.00 (—) · NW ¥343k/¥261k · bust 0.0%/0.0%
+  first-timer A    win  83.5% · fights 0.24 · R att 0.24 (79.2%) · P att 0.00 (—) · NW ¥300k/¥267k · bust 0.0%/0.0%
+  first-timer B    win  70.5% · fights 0.45 · R att 0.45 (83.1%) · P att 0.00 (—) · NW ¥303k/¥283k · bust 0.0%/0.0%
+ tier 3
+  tata-v2S         win  84.5% · fights 0.49 · R att 0.40 (41.8%) · P att 0.10 (57.9%) · NW ¥352k/¥279k · bust 9.0%/0.0%
+  strong v3        win  90.5% · fights 2.07 · R att 2.06 (63.3%) · P att 0.01 (66.7%) · NW ¥353k/¥288k · bust 0.0%/0.0%
+  strong z3b       win  63.0% · fights 0.96 · R att 0.96 (83.4%) · P att 0.00 (—) · NW ¥352k/¥275k · bust 37.0%/0.0%
+  strong xr2b      win  97.5% · fights 0.83 · R att 0.83 (81.3%) · P att 0.00 (—) · NW ¥356k/¥276k · bust 0.0%/0.0%
+  first-timer A    win  54.5% · fights 0.35 · R att 0.35 (90.0%) · P att 0.00 (—) · NW ¥307k/¥302k · bust 0.0%/0.0%
+  first-timer B    win  60.0% · fights 0.89 · R att 0.89 (87.0%) · P att 0.00 (—) · NW ¥315k/¥304k · bust 0.0%/0.0%
+ tier 6
+  tata-v2S         win  47.0% · fights 0.71 · R att 0.34 (61.8%) · P att 0.37 (55.4%) · NW ¥339k/¥342k · bust 0.0%/0.0%
+  strong v3        win  32.0% · fights 0.89 · R att 0.53 (64.8%) · P att 0.36 (71.2%) · NW ¥319k/¥335k · bust 0.0%/0.0%
+  strong z3b       win  52.5% · fights 0.73 · R att 0.73 (88.4%) · P att 0.00 (—) · NW ¥324k/¥311k · bust 31.5%/0.0%
+  strong xr2b      win  44.5% · fights 0.51 · R att 0.51 (86.1%) · P att 0.00 (—) · NW ¥315k/¥317k · bust 0.0%/0.0%
+  first-timer A    win   5.5% · fights 0.03 · R att 0.03 (100.0%) · P att 0.00 (—) · NW ¥284k/¥342k · bust 0.0%/0.0%
+  first-timer B    win   9.0% · fights 0.07 · R att 0.07 (93.3%) · P att 0.00 (—) · NW ¥288k/¥349k · bust 0.0%/0.0%
+=== W6 weak=lo  {"hiddenFree":{"width":6},"_rivalFight":{"readWeak":"lo"}}
+ tier 1
+  tata-v2S         win  90.5% · fights 0.63 · R att 0.62 (43.5%) · P att 0.01 (100.0%) · NW ¥346k/¥232k · bust 9.0%/0.0%
+  strong v3        win  98.0% · fights 1.03 · R att 1.03 (66.7%) · P att 0.00 (—) · NW ¥346k/¥253k · bust 0.0%/0.0%
+  strong z3b       win  81.0% · fights 0.00 · R att 0.00 (—) · P att 0.00 (—) · NW ¥355k/¥249k · bust 18.0%/0.0%
+  strong xr2b      win  99.5% · fights 0.35 · R att 0.35 (85.7%) · P att 0.00 (—) · NW ¥351k/¥249k · bust 0.0%/0.0%
+  first-timer A    win  91.0% · fights 0.16 · R att 0.16 (87.5%) · P att 0.00 (—) · NW ¥303k/¥256k · bust 0.0%/0.0%
+  first-timer B    win  85.0% · fights 0.17 · R att 0.17 (80.0%) · P att 0.00 (—) · NW ¥306k/¥270k · bust 0.0%/0.0%
+ tier 3
+  tata-v2S         win  88.5% · fights 0.82 · R att 0.82 (52.7%) · P att 0.00 (—) · NW ¥349k/¥268k · bust 9.0%/0.0%
+  strong v3        win  93.5% · fights 1.88 · R att 1.88 (68.1%) · P att 0.00 (—) · NW ¥350k/¥281k · bust 0.0%/0.0%
+  strong z3b       win  60.5% · fights 0.18 · R att 0.18 (86.1%) · P att 0.00 (—) · NW ¥356k/¥266k · bust 39.5%/0.0%
+  strong xr2b      win  99.5% · fights 0.71 · R att 0.71 (88.1%) · P att 0.00 (—) · NW ¥360k/¥264k · bust 0.0%/0.0%
+  first-timer A    win  70.5% · fights 0.21 · R att 0.21 (81.4%) · P att 0.00 (—) · NW ¥309k/¥287k · bust 0.0%/0.0%
+  first-timer B    win  76.5% · fights 0.74 · R att 0.74 (89.9%) · P att 0.00 (—) · NW ¥317k/¥288k · bust 0.0%/0.0%
+ tier 6
+  tata-v2S         win  52.0% · fights 0.53 · R att 0.43 (60.9%) · P att 0.10 (42.1%) · NW ¥343k/¥340k · bust 0.0%/0.0%
+  strong v3        win  41.0% · fights 0.60 · R att 0.60 (73.3%) · P att 0.00 (—) · NW ¥322k/¥332k · bust 0.0%/0.0%
+  strong z3b       win  60.5% · fights 0.73 · R att 0.73 (91.8%) · P att 0.00 (—) · NW ¥326k/¥304k · bust 32.5%/0.0%
+  strong xr2b      win  55.5% · fights 0.56 · R att 0.56 (89.3%) · P att 0.00 (—) · NW ¥315k/¥305k · bust 0.0%/0.0%
+  first-timer A    win   7.0% · fights 0.04 · R att 0.04 (85.7%) · P att 0.00 (—) · NW ¥284k/¥336k · bust 0.0%/0.0%
+  first-timer B    win  15.5% · fights 0.12 · R att 0.12 (95.7%) · P att 0.00 (—) · NW ¥288k/¥340k · bust 0.0%/0.0%

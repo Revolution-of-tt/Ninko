@@ -1,0 +1,6 @@
+{
+ "base": {},
+ "L13 low-close": {"takeover": {"from": 13}, "_lowTierNoTake": true},
+ "L13 low-close + W2": {"takeover": {"from": 13}, "_lowTierNoTake": true, "hiddenFree": {"width": 2}, "_rivalFight": {"readWeak": "lo"}},
+ "L12 low-close": {"takeover": {"from": 12}, "_lowTierNoTake": true}
+}

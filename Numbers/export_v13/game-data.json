@@ -1,0 +1,500 @@
+{
+  "_about": "Ninkyō game data (Stage 1 + Stage 2 fights). Exported from Ninkyo_Numbers_v13_2026-11-10.xlsx. Change numbers in the sheet, then re-export. Never hard-code these in the game code.",
+  "version": "v13-2026-11-10",
+  "game": {
+    "months": 18,
+    "currency": "¥"
+  },
+  "start": {
+    "cash": 12000,
+    "gangMembers": 6,
+    "trust": 50,
+    "suspicion": 10,
+    "villageBlocks": 2,
+    "hqValue": 5000,
+    "hqGuards": 2,
+    "feeLevel": "M"
+  },
+  "gangMembers": {
+    "recruitCost": 300,
+    "salaryPerMonth": 100
+  },
+  "demand": {
+    "rolledPer": "town (one roll per month, shared by every business and both families)",
+    "chances": {
+      "slow": 0.25,
+      "normal": 0.5,
+      "busy": 0.25
+    },
+    "shownAtStartOfMonth": true
+  },
+  "bonusSpace": {
+    "incomeMultiplier": 1.3,
+    "priceMultiplier": 1.5,
+    "rule": "Empty space sharing a side with the Station or Shrine"
+  },
+  "watchedSpace": {
+    "suspicionMultiplier": 1.5,
+    "priceMultiplier": 0.7,
+    "rule": "Empty space within 1 block (incl. diagonal) of the Police box. The multiplier applies only to Suspicion going up."
+  },
+  "suspicion": {
+    "cooldownPerMonth": 5,
+    "raidAt": 100,
+    "afterRaid": 50,
+    "warnAt": 80,
+    "raidEffect": "Lose your open business with the highest suspicion per month"
+  },
+  "bribe": {
+    "firstCost": 2000,
+    "costIncreasePerBribe": 0.5,
+    "suspicionRemoved": 25,
+    "maxPerMonth": 1
+  },
+  "trust": {
+    "incomeEffectAtExtremes": 0.2,
+    "formula": "income x (1 + (trust - 50) / 50 x incomeEffectAtExtremes)",
+    "loseAt": 0,
+    "max": 100
+  },
+  "land": {
+    "valueGrowthPerMonth": 0.02,
+    "businessValueShareOfBuildCost": 0.7,
+    "priceRisePerBlockSold": 0.09,
+    "priceRiseRule": "Each block bought by either family multiplies the price of every remaining free block by (1 + that zone's town.zones[].priceRisePerBlockSold): Empty spaces use priceRisePerBlockSold, Village and Shops their own smaller rate. Keep ONE net counter (buy +1, sale -1); a free block's price = base x (1 + its zone rate) ^ net. Starting blocks don't count."
+  },
+  "turnOrder": {
+    "coinFlip": true,
+    "firstMoverStartCash": 11150,
+    "rule": "A coin flip at the start decides who moves first every month for the whole game. The first mover starts with firstMoverStartCash; the other family starts with start.cash."
+  },
+  "cashTiming": {
+    "rule": "Payday at the start of the month: this month's income comes in and all salaries go out before the Street Report. Anything that earns this month pays the moment you get it (a Village or Shops block when bought, a Street stall when built and staffed, any business when it is staffed on opening). Every purchase must be covered by cash in hand; a recruit pays the recruit cost plus the first salary. Payday is recalculated when the fee level changes, gang members are dismissed, or a business is staffed, sold or converted (income already paid this month for a business that is sold or converted is kept). Only payday can take cash below 0; still below 0 at End month = bankrupt.",
+    "dismiss": "Free gang members only. This month's salary comes back; the recruit cost is not refunded. The rival never dismisses."
+  },
+  "shops": {
+    "rentPerMonth": 900,
+    "unsafeAboveSuspicion": 70,
+    "unsafeRentMultiplier": 0.5
+  },
+  "selling": {
+    "allowed": true,
+    "agentFee": 0.03,
+    "marketDrop": "undoOneBoom",
+    "rule": "Only Empty spaces you own, with or without a business. First the market drops (every free block's price ÷ (1 + land.priceRisePerBlockSold)), then you receive the block's current price × (1 − agentFee). A business on it is lost (its value leaves Net Worth) and you get the land price only. Its guards and staff become free. Allowed in the month it was bought. The rival never sells."
+  },
+  "converting": {
+    "allowed": true,
+    "demolishFeeShareOfOldBuildCost": 0.25,
+    "demolishMonths": 1,
+    "rule": "Change a business into another type (up or down). Pay the demolition fee (share × OLD build cost) + the NEW build cost. The old business is lost (its value leaves Net Worth; its staff become free); this month's income already paid for it is kept. The new business starts building after demolishMonths, then takes its normal build time, and opens once staffed. Trust on build applies to the new business."
+  },
+  "staffing": {
+    "onOpening": true,
+    "rule": "Building hires nobody. A business only opens (earns, adds Suspicion, monthly Trust) once its gang members are assigned; staffing hires the missing ones (recruit cost + first salary) and pays this month's income at once. While empty or under construction an Empty space needs zone guards (Empty space guards = 0)."
+  },
+  "netWorth": {
+    "emptySpaces": "saleValue",
+    "rule": "Net Worth = cash + land + business value. Each owned Empty space counts at what it would sell for now (current price × (1 − selling.agentFee), no market drop). Village, Shops and HQ count at book value (price paid, +land.valueGrowthPerMonth each month)."
+  },
+  "blockEffects": {
+    "villageSuspicionPerBlockPerMonth": -1,
+    "shopsBusinessIncomeBonusPerBlock": 0.05,
+    "rule": "Each owned Village block adds villageSuspicionPerBlockPerMonth to the month's Suspicion change (step 5, counted at month end, like business Suspicion). Each owned Shops block multiplies the income of all your open businesses by (1 + shopsBusinessIncomeBonusPerBlock x Shops blocks owned), before the Trust effect; it is part of payday and recalculated when a Shops block is bought."
+  },
+  "balanceTest": {
+    "variedHabits": true,
+    "reserveSpreadMonths": 0.5,
+    "bribeSpread": 5,
+    "rule": "npm run balance: in each mirror-match game each family plays the rival rules with its own reserve (rule 2 ± reserveSpreadMonths, uniform) and bribe threshold (rule 1 ± bribeSpread, whole number). Report first-mover wins for these games (target 47–53%) and also for identical bots."
+  },
+  "town": {
+    "width": 8,
+    "height": 5,
+    "random": true,
+    "zones": [
+      {
+        "code": "R",
+        "name": "Village",
+        "canTake": true,
+        "canBuild": false,
+        "price": 1500,
+        "guards": 1,
+        "countPerTown": 10,
+        "role": "Protection fees · each family starts with 2 · v12: −1 Suspicion per block per month",
+        "priceRisePerBlockSold": 0.03
+      },
+      {
+        "code": "SHO",
+        "name": "Shops",
+        "canTake": true,
+        "canBuild": false,
+        "price": 4000,
+        "guards": 2,
+        "countPerTown": 2,
+        "role": "Shop rent · v12: +5% income for all your businesses per block",
+        "priceRisePerBlockSold": 0.03
+      },
+      {
+        "code": "LOT",
+        "name": "Empty space",
+        "canTake": true,
+        "canBuild": true,
+        "price": 1500,
+        "guards": 0,
+        "countPerTown": 20,
+        "role": "Build a business · bonus (×1.3) / watched by position · v10: no guard while empty or under construction",
+        "priceRisePerBlockSold": 0.09
+      },
+      {
+        "code": "HQ",
+        "name": "Headquarters",
+        "canTake": false,
+        "canBuild": false,
+        "price": 5000,
+        "guards": 2,
+        "countPerTown": 2,
+        "role": "Start-owned. Losing it = defeat",
+        "priceRisePerBlockSold": null
+      },
+      {
+        "code": "STN",
+        "name": "Station",
+        "canTake": false,
+        "canBuild": false,
+        "price": null,
+        "guards": null,
+        "countPerTown": 1,
+        "role": "Empty spaces sharing a side with it get ×1.3 income",
+        "priceRisePerBlockSold": null
+      },
+      {
+        "code": "SHR",
+        "name": "Shrine",
+        "canTake": false,
+        "canBuild": false,
+        "price": null,
+        "guards": null,
+        "countPerTown": 1,
+        "role": "Empty spaces sharing a side with it get ×1.3 income",
+        "priceRisePerBlockSold": null
+      },
+      {
+        "code": "KOB",
+        "name": "Police box",
+        "canTake": false,
+        "canBuild": false,
+        "price": null,
+        "guards": null,
+        "countPerTown": 1,
+        "role": "Empty spaces within 1 block are watched (Suspicion ×1.5)",
+        "priceRisePerBlockSold": null
+      },
+      {
+        "code": "FAC",
+        "name": "Factory",
+        "canTake": false,
+        "canBuild": false,
+        "price": null,
+        "guards": null,
+        "countPerTown": 1,
+        "role": "Scenery (customer source)",
+        "priceRisePerBlockSold": null
+      },
+      {
+        "code": "OFF",
+        "name": "Offices",
+        "canTake": false,
+        "canBuild": false,
+        "price": null,
+        "guards": null,
+        "countPerTown": 1,
+        "role": "Scenery (customer source)",
+        "priceRisePerBlockSold": null
+      },
+      {
+        "code": "PORT",
+        "name": "Port",
+        "canTake": false,
+        "canBuild": false,
+        "price": null,
+        "guards": null,
+        "countPerTown": 1,
+        "role": "Scenery (customer source)",
+        "priceRisePerBlockSold": null
+      }
+    ],
+    "startOwnership": "Each family: HQ + 2 Village blocks, placed at random",
+    "minBonusSpaces": 4,
+    "minHqDistance": 2,
+    "suggestedGuarantees": [
+      "At least 4 bonus spaces",
+      "HQs not next to each other"
+    ]
+  },
+  "businesses": [
+    {
+      "id": "stall",
+      "name": "Street stall",
+      "riskTier": "1 · Very low",
+      "buildCost": 500,
+      "buildMonths": 0,
+      "gangMembers": 1,
+      "incomePerMonth": 400,
+      "suspicionPerMonth": 0,
+      "trustOnBuild": 1,
+      "trustPerMonth": 0,
+      "slowMultiplier": 0.9,
+      "busyMultiplier": 1.1
+    },
+    {
+      "id": "rest",
+      "name": "Restaurant",
+      "riskTier": "2 · Low",
+      "buildCost": 2500,
+      "buildMonths": 1,
+      "gangMembers": 1,
+      "incomePerMonth": 900,
+      "suspicionPerMonth": -2,
+      "trustOnBuild": 2,
+      "trustPerMonth": 1,
+      "slowMultiplier": 0.85,
+      "busyMultiplier": 1.15
+    },
+    {
+      "id": "bar",
+      "name": "Bar",
+      "riskTier": "3 · Medium",
+      "buildCost": 4000,
+      "buildMonths": 1,
+      "gangMembers": 2,
+      "incomePerMonth": 1600,
+      "suspicionPerMonth": 3,
+      "trustOnBuild": 0,
+      "trustPerMonth": 0,
+      "slowMultiplier": 0.75,
+      "busyMultiplier": 1.3
+    },
+    {
+      "id": "ent",
+      "name": "Entertainment venue",
+      "riskTier": "4 · High",
+      "buildCost": 8000,
+      "buildMonths": 2,
+      "gangMembers": 3,
+      "incomePerMonth": 3600,
+      "suspicionPerMonth": 7,
+      "trustOnBuild": -3,
+      "trustPerMonth": 0,
+      "slowMultiplier": 0.65,
+      "busyMultiplier": 1.4
+    },
+    {
+      "id": "gam",
+      "name": "Gambling den",
+      "riskTier": "5 · Very high",
+      "buildCost": 10000,
+      "buildMonths": 2,
+      "gangMembers": 4,
+      "incomePerMonth": 6100,
+      "suspicionPerMonth": 12,
+      "trustOnBuild": -8,
+      "trustPerMonth": -1,
+      "slowMultiplier": 0.5,
+      "busyMultiplier": 1.6
+    }
+  ],
+  "protectionFees": {
+    "appliesTo": "all of a family's Village blocks (one level)",
+    "levels": [
+      {
+        "id": "L",
+        "name": "Low",
+        "feePerBlock": 250,
+        "trustPerBlockPerMonth": 1
+      },
+      {
+        "id": "M",
+        "name": "Mid",
+        "feePerBlock": 400,
+        "trustPerBlockPerMonth": 0
+      },
+      {
+        "id": "H",
+        "name": "High",
+        "feePerBlock": 600,
+        "trustPerBlockPerMonth": -1
+      }
+    ]
+  },
+  "rival": {
+    "note": "Generic rule-based rival. Same start and rules as the player. No limit on actions per month: after each action it re-reads the list from the top and keeps going while it can afford moves and keep its reserve. maxActionsPerMonth is a difficulty knob (99 = no limit). v10 additions in rival.v10.",
+    "maxActionsPerMonth": 99,
+    "rules": [
+      {
+        "priority": 1,
+        "if": "Suspicion ≥ threshold and it can afford a bribe",
+        "then": "Bribe the police",
+        "threshold": 70,
+        "unit": "Suspicion"
+      },
+      {
+        "priority": 2,
+        "if": "Cash below salary reserve",
+        "then": "Do nothing else this month (save)",
+        "threshold": 2,
+        "unit": "months of salaries"
+      },
+      {
+        "priority": 3,
+        "if": "Owns an empty empty space and can afford a business",
+        "then": "Build the best business it can afford that can still earn for the minimum months below",
+        "threshold": null,
+        "unit": null
+      },
+      {
+        "priority": 4,
+        "if": "…but Trust is below threshold",
+        "then": "Skip gambling dens",
+        "threshold": 40,
+        "unit": "Trust"
+      },
+      {
+        "priority": 5,
+        "if": "A free block is affordable",
+        "then": "Buy it and hire guards",
+        "threshold": null,
+        "unit": null
+      },
+      {
+        "priority": 6,
+        "if": "Trust ≥ threshold",
+        "then": "Set protection fees to High",
+        "threshold": 95,
+        "unit": "Trust"
+      },
+      {
+        "priority": 7,
+        "if": "Trust ≤ threshold",
+        "then": "Set protection fees to Low",
+        "threshold": 80,
+        "unit": "Trust"
+      }
+    ],
+    "v10": {
+      "minEarnMonthsToBuild": 4,
+      "convertMinIncomeGain": 2,
+      "convertMinEarnMonths": 4,
+      "convertWhen": "afterBuy",
+      "staffFirst": true,
+      "sellsLand": false,
+      "rule": "Start of its turn (free): staff every business that is ready, hiring as needed. Rule 3 only builds a business that would earn for at least minEarnMonthsToBuild months (months - opening month + 1). After rule 5 (buy) finds nothing affordable: convert its lowest-earning ready business into the best affordable type that earns at least convertMinIncomeGain x as much and earns for at least convertMinEarnMonths (counting demolition), keeping the reserve; skips gambling dens when rule 4 says so. Converting counts as an action. Never sells land."
+    },
+    "stage2FightRules": [
+      {
+        "priority": "F1",
+        "if": "It was attacked last month",
+        "then": "Strike back at your best target if it can reach the win chance",
+        "threshold": 0.5,
+        "unit": "win chance"
+      },
+      {
+        "priority": "F2",
+        "if": "Your free gang members ≤ threshold",
+        "then": "Raid your best target (worth ≥ ¥8,000, gain ≥ 1.5× cost)",
+        "threshold": 1,
+        "unit": "free gang members"
+      },
+      {
+        "priority": "F3",
+        "if": "…and it can reach a win chance ≥ threshold",
+        "then": "Confirm the raid (hiring fighters if its reserve holds)",
+        "threshold": 0.6,
+        "unit": "win chance"
+      },
+      {
+        "priority": "F4",
+        "if": "Otherwise",
+        "then": "War chest: your lowest free count over the last 2 months, up to the cap, never below 1 from month 3",
+        "threshold": 5,
+        "unit": "gang members"
+      }
+    ]
+  },
+  "fights_stage2": {
+    "note": "NOT in Stage 1. Kept here so numbers live in one place.",
+    "FightHome": 1.35,
+    "FightSharpness": 2,
+    "FightResponse": 1.5,
+    "FightPrepCost": 200,
+    "FightHeatAtt": 20,
+    "FightHeatDef": 5,
+    "FightTrustAtt": 4,
+    "FightWinInjAtt": 0.2,
+    "FightWinInjDef": 0.5,
+    "FightLoseInjAtt": 0.5,
+    "FightLoseInjDef": 0.2,
+    "InjuryMonths": 0,
+    "RaidCloseMonths": 2,
+    "RaidStealMonths": 1,
+    "FightMaxPerMonth": 1,
+    "FightFirstMonth": 3
+  },
+  "fights": {
+    "enabled": true,
+    "home": 1.35,
+    "sharpness": 2,
+    "response": 1.5,
+    "prepCost": 200,
+    "suspAtt": 20,
+    "suspAttStep": 10,
+    "suspDef": 5,
+    "trustAtt": 4,
+    "winLossAtt": 0.2,
+    "winLossDef": 0.5,
+    "loseLossAtt": 0.5,
+    "loseLossDef": 0.2,
+    "closeMonths": 2,
+    "stealMode": "payday",
+    "maxPerMonth": 1,
+    "firstMonth": 3,
+    "townTargets": true,
+    "villageRaidTrust": 10,
+    "shopsRaidTrust": 0,
+    "nearVillageTrust": 2,
+    "cooldownMonths": 0,
+    "rival": {
+      "style": "rival",
+      "strikeBackChance": 0.5,
+      "weakAt": 1,
+      "minChance": 0.6,
+      "minSwing": 8000,
+      "minEdge": 1.5,
+      "matchMax": 5,
+      "baseChest": 1,
+      "matchLowest2": true,
+      "trustFloor": 40,
+      "maxSuspicion": 70,
+      "townTargets": false,
+      "dismissAbove": true,
+      "reserveMonths": 2
+    },
+    "rules": {
+      "targets": "Open (staffed) businesses, and Village / Shops blocks that are guarded and not closed (if townTargets). Not HQ, Empty spaces, businesses under construction or waiting for staff, or anything closed by a raid.",
+      "order": "During planning, once per month from firstMonth: pick a target and a number of free gang members (hire missing ones). Pay prepCost per fighter now. The order is secret until Street Life. Ordered fighters stay free and can't be used for other moves.",
+      "defense": "Counted when the fight resolves: target's staff/guards + response x the defender's free gang members.",
+      "winChance": "A^sharpness / (A^sharpness + (home x defense)^sharpness). Shown before confirming ('Win chance now').",
+      "resolve": "Street Life, before the month results. The first mover's fight first; members lost in it can't fight or defend in the second. If the target is no longer valid or no fighters are left: cancelled, prepCost refunded, no Suspicion or Trust, doesn't count as a fight.",
+      "losses": "Lost for good (no injuries). Attacker wins: round(winLossAtt x fighters) / round(winLossDef x defenders); attacker loses: loseLossAtt / loseLossDef. Round half up. Defenders = target's staff/guards + the defender's free gang members; free ones are lost first, then the target's staff/guards (a business goes back to 'Ready, needs N'; a Village/Shops block is unguarded and earns nothing until guarded). Lost members' salary for this month stays paid.",
+      "won": "The target closes for the next closeMonths paydays (reopens at the start of month N + closeMonths + 1). While closed: no income, Suspicion, monthly Trust or block effect (Village −1 Suspicion / Shops +5%); can't be raided by the police or the other family; still counts in Net Worth. Converting it ends the closure. Loot: the attacker receives the target's line from this month's payday (business income, Village fee or Shops rent, after the Trust effect); the defender's cash is not touched.",
+      "costs": "Attacker: Suspicion + (suspAtt + suspAttStep x fights it started before), Trust − (trustAtt + villageRaidTrust if a Village + shopsRaidTrust if Shops + nearVillageTrust if a business/Shops target shares a side with any Village block). Defender: Suspicion + suspDef. Added at month end (step 5/6); no watched-space multiplier.",
+      "rival": "Before its economy turn: (1) if hit last month, strike back at your best target if it can reach strikeBackChance; (2) else if you have <= weakAt free gang members, raid your best target if it can reach minChance, the target's gap swing (loot + closed months of its line) >= minSwing, and expected gain >= minEdge x cost (prep, hires, expected losses, Trust); it may hire fighters if its reserve holds. Never raids Villages/Shops unless townTargets, never below trustFloor Trust, not above maxSuspicion. (3) War chest: keep free gang members = your lowest free count over the last 2 months (end of month), up to matchMax, never below baseChest from firstMonth; hire up to it keeping its reserve; after its economy turn dismiss free gang members above it."
+    }
+  },
+  "testAnchors": {
+    "note": "Engine check: with demand fixed to its EXPECTED value, normal empty spaces (no bonus/watched), automatic hiring, businesses staffed as soon as they are ready, police raids applied, and these scripted 18-month plans, every month and the final Net Worth (Empty spaces at sale value) must match within 1%.",
+    "honestFinalNetWorth": 197245,
+    "greedyFinalNetWorth": 178294,
+    "plans": "See docs/test-plans.json"
+  }
+}

@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target":"ES2022","module":"ESNext","moduleResolution":"bundler","strict":true,"noEmit":true,"resolveJsonModule":true,"skipLibCheck":true,"allowImportingTsExtensions":true,"types":[] }, "include":["src/engine/*.ts","src/data/*.ts","scripts/*.ts"], "exclude":["src/**/*.test.ts"] }

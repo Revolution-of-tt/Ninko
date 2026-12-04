@@ -1,0 +1,700 @@
+{
+ "v3 tataEco": {
+  "eco": {
+   "reserveMode": "safe",
+   "reserveMonths": 0.25,
+   "bribeAt": 60,
+   "fees": "L",
+   "feeHighAt": 95,
+   "feeLowAt": 80,
+   "buildPick": "income",
+   "maxDens": 3,
+   "maxVenues": 1,
+   "patience": 0,
+   "saveBlocksBuy": false,
+   "buyZones": "all",
+   "buyPerMonth": 99,
+   "buyFirst": false,
+   "convert": true,
+   "convertMinGain": 2,
+   "convertMinMonths": 3,
+   "convertWhen": "beforeBuy",
+   "skipGamblingBelowTrust": 60,
+   "buildMinMonths": 4,
+   "densFrom": 6,
+   "endgameFees": true,
+   "posture": {
+    "behindAt": 0.1,
+    "aheadAt": 0.05,
+    "behind": {
+     "reserveMonths": 0.5,
+     "maxDens": 1,
+     "fight": {
+      "weakAt": 4,
+      "minChance": 0.55
+     }
+    },
+    "ahead": {
+     "reserveMonths": 2,
+     "fight": {
+      "weakAt": 1,
+      "chestRatio": 0.5
+     }
+    }
+   },
+   "bribeProjected": true,
+   "calmAt": 90
+  },
+  "fight": {
+   "style": "rival",
+   "townTargets": false,
+   "trustFloor": 40,
+   "matchMax": 3,
+   "chestRatio": 0.3,
+   "chestAfterHit": 3,
+   "baseChest": 1,
+   "weakAt": 99,
+   "minChance": 0.6,
+   "strikeBackChance": 0.45,
+   "minSwing": 4000,
+   "minEdge": 1,
+   "maxFighters": 12,
+   "maxSuspicion": 60,
+   "reserveMonths": 0.5,
+   "attackFrom": 7,
+   "noSlow": true,
+   "matchLowest2": false,
+   "dismissAbove": false
+  }
+ },
+ "v3 tataEco free3 from8": {
+  "eco": {
+   "reserveMode": "safe",
+   "reserveMonths": 0.25,
+   "bribeAt": 60,
+   "fees": "L",
+   "feeHighAt": 95,
+   "feeLowAt": 80,
+   "buildPick": "income",
+   "maxDens": 3,
+   "maxVenues": 1,
+   "patience": 0,
+   "saveBlocksBuy": false,
+   "buyZones": "all",
+   "buyPerMonth": 99,
+   "buyFirst": false,
+   "convert": true,
+   "convertMinGain": 2,
+   "convertMinMonths": 3,
+   "convertWhen": "beforeBuy",
+   "skipGamblingBelowTrust": 60,
+   "buildMinMonths": 4,
+   "densFrom": 6,
+   "endgameFees": true,
+   "posture": {
+    "behindAt": 0.1,
+    "aheadAt": 0.05,
+    "behind": {
+     "reserveMonths": 0.5,
+     "maxDens": 1,
+     "fight": {
+      "weakAt": 4,
+      "minChance": 0.55
+     }
+    },
+    "ahead": {
+     "reserveMonths": 2,
+     "fight": {
+      "weakAt": 1,
+      "chestRatio": 0.5
+     }
+    }
+   },
+   "bribeProjected": true,
+   "calmAt": 90
+  },
+  "fight": {
+   "style": "rival",
+   "townTargets": false,
+   "trustFloor": 40,
+   "matchMax": 3,
+   "chestRatio": 0.3,
+   "chestAfterHit": 3,
+   "baseChest": 3,
+   "weakAt": 99,
+   "minChance": 0.6,
+   "strikeBackChance": 0.45,
+   "minSwing": 4000,
+   "minEdge": 1,
+   "maxFighters": 12,
+   "maxSuspicion": 60,
+   "reserveMonths": 0.5,
+   "attackFrom": 7,
+   "noSlow": true,
+   "matchLowest2": false,
+   "dismissAbove": false,
+   "keepFree": 3,
+   "keepFreeFrom": 8
+  }
+ },
+ "v3 tataEco free3 from11": {
+  "eco": {
+   "reserveMode": "safe",
+   "reserveMonths": 0.25,
+   "bribeAt": 60,
+   "fees": "L",
+   "feeHighAt": 95,
+   "feeLowAt": 80,
+   "buildPick": "income",
+   "maxDens": 3,
+   "maxVenues": 1,
+   "patience": 0,
+   "saveBlocksBuy": false,
+   "buyZones": "all",
+   "buyPerMonth": 99,
+   "buyFirst": false,
+   "convert": true,
+   "convertMinGain": 2,
+   "convertMinMonths": 3,
+   "convertWhen": "beforeBuy",
+   "skipGamblingBelowTrust": 60,
+   "buildMinMonths": 4,
+   "densFrom": 6,
+   "endgameFees": true,
+   "posture": {
+    "behindAt": 0.1,
+    "aheadAt": 0.05,
+    "behind": {
+     "reserveMonths": 0.5,
+     "maxDens": 1,
+     "fight": {
+      "weakAt": 4,
+      "minChance": 0.55
+     }
+    },
+    "ahead": {
+     "reserveMonths": 2,
+     "fight": {
+      "weakAt": 1,
+      "chestRatio": 0.5
+     }
+    }
+   },
+   "bribeProjected": true,
+   "calmAt": 90
+  },
+  "fight": {
+   "style": "rival",
+   "townTargets": false,
+   "trustFloor": 40,
+   "matchMax": 3,
+   "chestRatio": 0.3,
+   "chestAfterHit": 3,
+   "baseChest": 3,
+   "weakAt": 99,
+   "minChance": 0.6,
+   "strikeBackChance": 0.45,
+   "minSwing": 4000,
+   "minEdge": 1,
+   "maxFighters": 12,
+   "maxSuspicion": 60,
+   "reserveMonths": 0.5,
+   "attackFrom": 7,
+   "noSlow": true,
+   "matchLowest2": false,
+   "dismissAbove": false,
+   "keepFree": 3,
+   "keepFreeFrom": 11
+  }
+ },
+ "v3 tataEco free3 from13": {
+  "eco": {
+   "reserveMode": "safe",
+   "reserveMonths": 0.25,
+   "bribeAt": 60,
+   "fees": "L",
+   "feeHighAt": 95,
+   "feeLowAt": 80,
+   "buildPick": "income",
+   "maxDens": 3,
+   "maxVenues": 1,
+   "patience": 0,
+   "saveBlocksBuy": false,
+   "buyZones": "all",
+   "buyPerMonth": 99,
+   "buyFirst": false,
+   "convert": true,
+   "convertMinGain": 2,
+   "convertMinMonths": 3,
+   "convertWhen": "beforeBuy",
+   "skipGamblingBelowTrust": 60,
+   "buildMinMonths": 4,
+   "densFrom": 6,
+   "endgameFees": true,
+   "posture": {
+    "behindAt": 0.1,
+    "aheadAt": 0.05,
+    "behind": {
+     "reserveMonths": 0.5,
+     "maxDens": 1,
+     "fight": {
+      "weakAt": 4,
+      "minChance": 0.55
+     }
+    },
+    "ahead": {
+     "reserveMonths": 2,
+     "fight": {
+      "weakAt": 1,
+      "chestRatio": 0.5
+     }
+    }
+   },
+   "bribeProjected": true,
+   "calmAt": 90
+  },
+  "fight": {
+   "style": "rival",
+   "townTargets": false,
+   "trustFloor": 40,
+   "matchMax": 3,
+   "chestRatio": 0.3,
+   "chestAfterHit": 3,
+   "baseChest": 3,
+   "weakAt": 99,
+   "minChance": 0.6,
+   "strikeBackChance": 0.45,
+   "minSwing": 4000,
+   "minEdge": 1,
+   "maxFighters": 12,
+   "maxSuspicion": 60,
+   "reserveMonths": 0.5,
+   "attackFrom": 7,
+   "noSlow": true,
+   "matchLowest2": false,
+   "dismissAbove": false,
+   "keepFree": 3,
+   "keepFreeFrom": 13
+  }
+ },
+ "v3 tataEco free6 from8": {
+  "eco": {
+   "reserveMode": "safe",
+   "reserveMonths": 0.25,
+   "bribeAt": 60,
+   "fees": "L",
+   "feeHighAt": 95,
+   "feeLowAt": 80,
+   "buildPick": "income",
+   "maxDens": 3,
+   "maxVenues": 1,
+   "patience": 0,
+   "saveBlocksBuy": false,
+   "buyZones": "all",
+   "buyPerMonth": 99,
+   "buyFirst": false,
+   "convert": true,
+   "convertMinGain": 2,
+   "convertMinMonths": 3,
+   "convertWhen": "beforeBuy",
+   "skipGamblingBelowTrust": 60,
+   "buildMinMonths": 4,
+   "densFrom": 6,
+   "endgameFees": true,
+   "posture": {
+    "behindAt": 0.1,
+    "aheadAt": 0.05,
+    "behind": {
+     "reserveMonths": 0.5,
+     "maxDens": 1,
+     "fight": {
+      "weakAt": 4,
+      "minChance": 0.55
+     }
+    },
+    "ahead": {
+     "reserveMonths": 2,
+     "fight": {
+      "weakAt": 1,
+      "chestRatio": 0.5
+     }
+    }
+   },
+   "bribeProjected": true,
+   "calmAt": 90
+  },
+  "fight": {
+   "style": "rival",
+   "townTargets": false,
+   "trustFloor": 40,
+   "matchMax": 3,
+   "chestRatio": 0.3,
+   "chestAfterHit": 3,
+   "baseChest": 6,
+   "weakAt": 99,
+   "minChance": 0.6,
+   "strikeBackChance": 0.45,
+   "minSwing": 4000,
+   "minEdge": 1,
+   "maxFighters": 12,
+   "maxSuspicion": 60,
+   "reserveMonths": 0.5,
+   "attackFrom": 7,
+   "noSlow": true,
+   "matchLowest2": false,
+   "dismissAbove": false,
+   "keepFree": 6,
+   "keepFreeFrom": 8
+  }
+ },
+ "v3 tataEco free6 from11": {
+  "eco": {
+   "reserveMode": "safe",
+   "reserveMonths": 0.25,
+   "bribeAt": 60,
+   "fees": "L",
+   "feeHighAt": 95,
+   "feeLowAt": 80,
+   "buildPick": "income",
+   "maxDens": 3,
+   "maxVenues": 1,
+   "patience": 0,
+   "saveBlocksBuy": false,
+   "buyZones": "all",
+   "buyPerMonth": 99,
+   "buyFirst": false,
+   "convert": true,
+   "convertMinGain": 2,
+   "convertMinMonths": 3,
+   "convertWhen": "beforeBuy",
+   "skipGamblingBelowTrust": 60,
+   "buildMinMonths": 4,
+   "densFrom": 6,
+   "endgameFees": true,
+   "posture": {
+    "behindAt": 0.1,
+    "aheadAt": 0.05,
+    "behind": {
+     "reserveMonths": 0.5,
+     "maxDens": 1,
+     "fight": {
+      "weakAt": 4,
+      "minChance": 0.55
+     }
+    },
+    "ahead": {
+     "reserveMonths": 2,
+     "fight": {
+      "weakAt": 1,
+      "chestRatio": 0.5
+     }
+    }
+   },
+   "bribeProjected": true,
+   "calmAt": 90
+  },
+  "fight": {
+   "style": "rival",
+   "townTargets": false,
+   "trustFloor": 40,
+   "matchMax": 3,
+   "chestRatio": 0.3,
+   "chestAfterHit": 3,
+   "baseChest": 6,
+   "weakAt": 99,
+   "minChance": 0.6,
+   "strikeBackChance": 0.45,
+   "minSwing": 4000,
+   "minEdge": 1,
+   "maxFighters": 12,
+   "maxSuspicion": 60,
+   "reserveMonths": 0.5,
+   "attackFrom": 7,
+   "noSlow": true,
+   "matchLowest2": false,
+   "dismissAbove": false,
+   "keepFree": 6,
+   "keepFreeFrom": 11
+  }
+ },
+ "v3 tataEco free6 from13": {
+  "eco": {
+   "reserveMode": "safe",
+   "reserveMonths": 0.25,
+   "bribeAt": 60,
+   "fees": "L",
+   "feeHighAt": 95,
+   "feeLowAt": 80,
+   "buildPick": "income",
+   "maxDens": 3,
+   "maxVenues": 1,
+   "patience": 0,
+   "saveBlocksBuy": false,
+   "buyZones": "all",
+   "buyPerMonth": 99,
+   "buyFirst": false,
+   "convert": true,
+   "convertMinGain": 2,
+   "convertMinMonths": 3,
+   "convertWhen": "beforeBuy",
+   "skipGamblingBelowTrust": 60,
+   "buildMinMonths": 4,
+   "densFrom": 6,
+   "endgameFees": true,
+   "posture": {
+    "behindAt": 0.1,
+    "aheadAt": 0.05,
+    "behind": {
+     "reserveMonths": 0.5,
+     "maxDens": 1,
+     "fight": {
+      "weakAt": 4,
+      "minChance": 0.55
+     }
+    },
+    "ahead": {
+     "reserveMonths": 2,
+     "fight": {
+      "weakAt": 1,
+      "chestRatio": 0.5
+     }
+    }
+   },
+   "bribeProjected": true,
+   "calmAt": 90
+  },
+  "fight": {
+   "style": "rival",
+   "townTargets": false,
+   "trustFloor": 40,
+   "matchMax": 3,
+   "chestRatio": 0.3,
+   "chestAfterHit": 3,
+   "baseChest": 6,
+   "weakAt": 99,
+   "minChance": 0.6,
+   "strikeBackChance": 0.45,
+   "minSwing": 4000,
+   "minEdge": 1,
+   "maxFighters": 12,
+   "maxSuspicion": 60,
+   "reserveMonths": 0.5,
+   "attackFrom": 7,
+   "noSlow": true,
+   "matchLowest2": false,
+   "dismissAbove": false,
+   "keepFree": 6,
+   "keepFreeFrom": 13
+  }
+ },
+ "v3 tataEco free10 from8": {
+  "eco": {
+   "reserveMode": "safe",
+   "reserveMonths": 0.25,
+   "bribeAt": 60,
+   "fees": "L",
+   "feeHighAt": 95,
+   "feeLowAt": 80,
+   "buildPick": "income",
+   "maxDens": 3,
+   "maxVenues": 1,
+   "patience": 0,
+   "saveBlocksBuy": false,
+   "buyZones": "all",
+   "buyPerMonth": 99,
+   "buyFirst": false,
+   "convert": true,
+   "convertMinGain": 2,
+   "convertMinMonths": 3,
+   "convertWhen": "beforeBuy",
+   "skipGamblingBelowTrust": 60,
+   "buildMinMonths": 4,
+   "densFrom": 6,
+   "endgameFees": true,
+   "posture": {
+    "behindAt": 0.1,
+    "aheadAt": 0.05,
+    "behind": {
+     "reserveMonths": 0.5,
+     "maxDens": 1,
+     "fight": {
+      "weakAt": 4,
+      "minChance": 0.55
+     }
+    },
+    "ahead": {
+     "reserveMonths": 2,
+     "fight": {
+      "weakAt": 1,
+      "chestRatio": 0.5
+     }
+    }
+   },
+   "bribeProjected": true,
+   "calmAt": 90
+  },
+  "fight": {
+   "style": "rival",
+   "townTargets": false,
+   "trustFloor": 40,
+   "matchMax": 3,
+   "chestRatio": 0.3,
+   "chestAfterHit": 3,
+   "baseChest": 10,
+   "weakAt": 99,
+   "minChance": 0.6,
+   "strikeBackChance": 0.45,
+   "minSwing": 4000,
+   "minEdge": 1,
+   "maxFighters": 12,
+   "maxSuspicion": 60,
+   "reserveMonths": 0.5,
+   "attackFrom": 7,
+   "noSlow": true,
+   "matchLowest2": false,
+   "dismissAbove": false,
+   "keepFree": 10,
+   "keepFreeFrom": 8
+  }
+ },
+ "v3 tataEco free10 from11": {
+  "eco": {
+   "reserveMode": "safe",
+   "reserveMonths": 0.25,
+   "bribeAt": 60,
+   "fees": "L",
+   "feeHighAt": 95,
+   "feeLowAt": 80,
+   "buildPick": "income",
+   "maxDens": 3,
+   "maxVenues": 1,
+   "patience": 0,
+   "saveBlocksBuy": false,
+   "buyZones": "all",
+   "buyPerMonth": 99,
+   "buyFirst": false,
+   "convert": true,
+   "convertMinGain": 2,
+   "convertMinMonths": 3,
+   "convertWhen": "beforeBuy",
+   "skipGamblingBelowTrust": 60,
+   "buildMinMonths": 4,
+   "densFrom": 6,
+   "endgameFees": true,
+   "posture": {
+    "behindAt": 0.1,
+    "aheadAt": 0.05,
+    "behind": {
+     "reserveMonths": 0.5,
+     "maxDens": 1,
+     "fight": {
+      "weakAt": 4,
+      "minChance": 0.55
+     }
+    },
+    "ahead": {
+     "reserveMonths": 2,
+     "fight": {
+      "weakAt": 1,
+      "chestRatio": 0.5
+     }
+    }
+   },
+   "bribeProjected": true,
+   "calmAt": 90
+  },
+  "fight": {
+   "style": "rival",
+   "townTargets": false,
+   "trustFloor": 40,
+   "matchMax": 3,
+   "chestRatio": 0.3,
+   "chestAfterHit": 3,
+   "baseChest": 10,
+   "weakAt": 99,
+   "minChance": 0.6,
+   "strikeBackChance": 0.45,
+   "minSwing": 4000,
+   "minEdge": 1,
+   "maxFighters": 12,
+   "maxSuspicion": 60,
+   "reserveMonths": 0.5,
+   "attackFrom": 7,
+   "noSlow": true,
+   "matchLowest2": false,
+   "dismissAbove": false,
+   "keepFree": 10,
+   "keepFreeFrom": 11
+  }
+ },
+ "v3 tataEco free10 from13": {
+  "eco": {
+   "reserveMode": "safe",
+   "reserveMonths": 0.25,
+   "bribeAt": 60,
+   "fees": "L",
+   "feeHighAt": 95,
+   "feeLowAt": 80,
+   "buildPick": "income",
+   "maxDens": 3,
+   "maxVenues": 1,
+   "patience": 0,
+   "saveBlocksBuy": false,
+   "buyZones": "all",
+   "buyPerMonth": 99,
+   "buyFirst": false,
+   "convert": true,
+   "convertMinGain": 2,
+   "convertMinMonths": 3,
+   "convertWhen": "beforeBuy",
+   "skipGamblingBelowTrust": 60,
+   "buildMinMonths": 4,
+   "densFrom": 6,
+   "endgameFees": true,
+   "posture": {
+    "behindAt": 0.1,
+    "aheadAt": 0.05,
+    "behind": {
+     "reserveMonths": 0.5,
+     "maxDens": 1,
+     "fight": {
+      "weakAt": 4,
+      "minChance": 0.55
+     }
+    },
+    "ahead": {
+     "reserveMonths": 2,
+     "fight": {
+      "weakAt": 1,
+      "chestRatio": 0.5
+     }
+    }
+   },
+   "bribeProjected": true,
+   "calmAt": 90
+  },
+  "fight": {
+   "style": "rival",
+   "townTargets": false,
+   "trustFloor": 40,
+   "matchMax": 3,
+   "chestRatio": 0.3,
+   "chestAfterHit": 3,
+   "baseChest": 10,
+   "weakAt": 99,
+   "minChance": 0.6,
+   "strikeBackChance": 0.45,
+   "minSwing": 4000,
+   "minEdge": 1,
+   "maxFighters": 12,
+   "maxSuspicion": 60,
+   "reserveMonths": 0.5,
+   "attackFrom": 7,
+   "noSlow": true,
+   "matchLowest2": false,
+   "dismissAbove": false,
+   "keepFree": 10,
+   "keepFreeFrom": 13
+  }
+ }
+}

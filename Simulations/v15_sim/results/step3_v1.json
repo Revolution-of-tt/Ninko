@@ -1,0 +1,145 @@
+{
+ "0 export as is": {},
+ "A attack anytime (weakAt 99)": {
+  "4": {
+   "eco": {},
+   "fight": {
+    "weakAt": 99
+   }
+  },
+  "5": {
+   "eco": {},
+   "fight": {
+    "weakAt": 99
+   }
+  },
+  "6": {
+   "eco": {},
+   "fight": {
+    "weakAt": 99
+   }
+  }
+ },
+ "B A + late push m13 (60%, edge 0.7)": {
+  "4": {
+   "eco": {},
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75
+    }
+   }
+  },
+  "5": {
+   "eco": {},
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75
+    }
+   }
+  },
+  "6": {
+   "eco": {},
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75
+    }
+   }
+  }
+ },
+ "C shops from m4": {
+  "4": {
+   "eco": {
+    "shopsFrom": 4
+   },
+   "fight": {}
+  },
+  "5": {
+   "eco": {
+    "shopsFrom": 4
+   },
+   "fight": {}
+  },
+  "6": {
+   "eco": {
+    "shopsFrom": 4
+   },
+   "fight": {}
+  }
+ },
+ "D shops bonusThenShops": {
+  "4": {
+   "eco": {
+    "buyZones": "bonusThenShops"
+   },
+   "fight": {}
+  },
+  "5": {
+   "eco": {
+    "buyZones": "bonusThenShops"
+   },
+   "fight": {}
+  },
+  "6": {
+   "eco": {
+    "buyZones": "bonusThenShops"
+   },
+   "fight": {}
+  }
+ },
+ "E B + C": {
+  "4": {
+   "eco": {
+    "shopsFrom": 4
+   },
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75
+    }
+   }
+  },
+  "5": {
+   "eco": {
+    "shopsFrom": 4
+   },
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75
+    }
+   }
+  },
+  "6": {
+   "eco": {
+    "shopsFrom": 4
+   },
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75
+    }
+   }
+  }
+ }
+}

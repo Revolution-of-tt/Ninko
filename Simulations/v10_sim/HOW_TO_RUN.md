@@ -1,0 +1,29 @@
+# How to run the Ninkyō simulation engine (v10_sim)
+*Nov 9, 2026 · for design chats · this folder is a copy of the game engine (`ninkyo-game/src/engine`) with extra rule switches and sim scripts. It is NOT the game; Claude Code never imports from it.*
+
+## What's inside
+- `src/engine/` — engine copy. `v10.ts` holds the rule switches and reads the v10–v12 data sections (selling, converting, staffing, netWorth, rival.v10, zone land boom, blockEffects). `orders.ts` / `actions.ts` include the R2 selling fixes. `rival.ts` takes a **Profile**, so test strategies use the same code as the rival.
+- `scripts/lib.ts` — harness: `makeData(patch, rawJson)`, `run(data, games, profiles, seed0, variedHabits)`, `summarize`, `nw` (Net Worth incl. sale value).
+- Key scripts:
+  - `checkexport.ts <game-data.json>` — validator + balance (varied habits 2,000 + identical 1,000)
+  - `plancheck.ts <empty.json> <test-plans.json> <game-data.json>` — engine vs sheet, every month
+  - `hunt2.ts` — random one-month exploit hunt (uses `/tmp/exp12.json`)
+  - `check12.ts` — Shops bonus, exploit loops, strategy wins
+  - `e4.ts` / `e4b.ts` — strategy matrix · `hs2.ts` — head-start tuning · `lotfull.ts` — when Empty spaces run out
+- `configs/` — older v10 configs (patches on v9 data). **For current work use `Numbers/export_v12/game-data.json`.**
+
+## Run it (design chat, cloud workspace — fastest)
+1. Stage the folder's files (`device_stage_files`, ≤50 files per call) or copy them, plus `Numbers/export_v12/game-data.json` and `test-plans.json`.
+2. In the workspace:
+   ```bash
+   cd <copy of v10_sim> && npm init -y >/dev/null; npm i -D tsx@4 typescript@5
+   cp <export_v12>/game-data.json /tmp/exp12.json; echo '{}' > /tmp/empty.json
+   npx tsx scripts/checkexport.ts /tmp/exp12.json        # expect: validator 0 · varied ~48.9%
+   npx tsx scripts/plancheck.ts /tmp/empty.json <export_v12>/test-plans.json /tmp/exp12.json   # expect 36× ok, 0.000%
+   ```
+3. Speed: ~1,000 games in 5–10 s (18 months). Use 2 processes in parallel for sweeps; run long jobs in the background.
+
+## Rules of thumb
+- Gate first: with any new switch OFF, results must equal the current data (48.9% · plans 0.000%).
+- Balance = **varied habits** (`run(..., true)`), 2,000 games for final numbers (±2.2% luck).
+- After choosing numbers: build the sheet (`build_numbers_sheet_vN.py`), recalc with LibreOffice (`soffice --headless --convert-to xlsx`), export, and re-run `plancheck` + `checkexport` on the export.

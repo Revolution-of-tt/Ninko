@@ -1,0 +1,8 @@
+{
+ "L13": {"takeover": {"from": 13}},
+ "L10": {"takeover": {"from": 10}},
+ "S bar max": {"takeover": {"maxType": "bar"}},
+ "P100 forced sale": {"takeover": {"fee": 1.0, "feeTo": "defender"}},
+ "L13 + low tiers close-only": {"takeover": {"from": 13}, "_lowTierNoTake": true},
+ "all + low tiers close-only": {"takeover": {}, "_lowTierNoTake": true}
+}

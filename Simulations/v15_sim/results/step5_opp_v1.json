@@ -1,0 +1,15 @@
+{
+ "TK": {"takeover": {"from": 13}, "_lowTierNoTake": true, "_closeUpTo": 4},
+ "TK+O20": {"takeover": {"from": 13}, "_lowTierNoTake": true, "_closeUpTo": 4,
+   "opportunities": [{"id": "olympic", "month": 13, "cost": 20000, "perMonth": 6000}],
+   "_playerEco": {"opp": {"take": true, "sell": true, "save": 2}}, "_ftEco": {"opp": {"take": true}}, "_rivalEco": {"opp": {"take": true, "save": 2}}},
+ "TK+O30": {"takeover": {"from": 13}, "_lowTierNoTake": true, "_closeUpTo": 4,
+   "opportunities": [{"id": "olympic", "month": 13, "cost": 30000, "perMonth": 9000}],
+   "_playerEco": {"opp": {"take": true, "sell": true, "save": 2}}, "_ftEco": {"opp": {"take": true}}, "_rivalEco": {"opp": {"take": true, "save": 2}}},
+ "TK+O20 rival sells": {"takeover": {"from": 13}, "_lowTierNoTake": true, "_closeUpTo": 4,
+   "opportunities": [{"id": "olympic", "month": 13, "cost": 20000, "perMonth": 6000}],
+   "_playerEco": {"opp": {"take": true, "sell": true, "save": 2}}, "_ftEco": {"opp": {"take": true}}, "_rivalEco": {"opp": {"take": true, "sell": true, "save": 2}}},
+ "TK+O20 nobody saves": {"takeover": {"from": 13}, "_lowTierNoTake": true, "_closeUpTo": 4,
+   "opportunities": [{"id": "olympic", "month": 13, "cost": 20000, "perMonth": 6000}],
+   "_playerEco": {"opp": {"take": true, "sell": true}}, "_ftEco": {"opp": {"take": true}}, "_rivalEco": {"opp": {"take": true}}}
+}

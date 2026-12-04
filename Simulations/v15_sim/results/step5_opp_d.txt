@@ -1,0 +1,30 @@
+=== TK+O60 m14 dev  {"takeover":{"from":13},"_lowTierNoTake":true,"_closeUpTo":4,"opportunities":[{"id":"expressway","month":14,"cost":60000,"perMonth":20000,"devBuys":1}],"_playerEco":{"opp":{"take":true,"sell":true,"save":1}},"_ftEco":{"opp":{"take":true}},"_rivalEco":{"opp":{"take":true,"save":1}}}
+ tier 1
+  tata-v2S         win  88.5% · fights 0.78 · R att 0.30 (41.0%) · P att 0.47 (55.3%) · take P0.03/R0.00 · offer P0.80/R0.00 sold 0.7 · m12 leader wins 98.4% · gap ¥22k→¥87k · NW ¥331k/¥245k · bust 9.0%/0.0%
+  strong v3        win  96.0% · fights 1.61 · R att 0.97 (46.2%) · P att 0.64 (71.1%) · take P0.26/R0.00 · offer P0.78/R0.00 sold 1.4 · m12 leader wins 97.0% · gap ¥23k→¥83k · NW ¥339k/¥258k · bust 0.0%/0.0%
+  strong z3b       win  83.5% · fights 2.04 · R att 2.04 (67.4%) · P att 0.00 (—) · take P0.00/R0.00 · offer P0.94/R0.00 sold 1.9 · m12 leader wins 83.5% · gap ¥31k→¥78k · NW ¥335k/¥258k · bust 15.0%/0.0%
+  strong xr2b      win  97.5% · fights 1.04 · R att 1.04 (71.2%) · P att 0.00 (—) · take P0.00/R0.00 · offer P1.00/R0.00 sold 2.6 · m12 leader wins 98.5% · gap ¥19k→¥65k · NW ¥327k/¥264k · bust 0.0%/0.0%
+  first-timer A    win  74.5% · fights 1.29 · R att 1.29 (64.3%) · P att 0.00 (—) · take P0.00/R0.00 · offer P0.00/R0.00 sold 0.0 · m12 leader wins 79.5% · gap ¥8k→¥32k · NW ¥292k/¥272k · bust 0.0%/0.0%
+  first-timer B    win  56.0% · fights 1.08 · R att 1.08 (73.3%) · P att 0.00 (—) · take P0.00/R0.00 · offer P0.00/R0.00 sold 0.0 · m12 leader wins 87.5% · gap ¥10k→¥28k · NW ¥297k/¥291k · bust 0.0%/0.0%
+ tier 6
+  tata-v2S         win  31.5% · fights 1.73 · R att 0.68 (51.9%) · P att 1.05 (60.0%) · take P0.18/R0.29 · offer P0.82/R0.01 sold 1.1 · m12 leader wins 69.5% · gap ¥17k→¥58k · NW ¥314k/¥344k · bust 0.0%/0.0%
+  strong v3        win  29.5% · fights 1.81 · R att 0.84 (56.8%) · P att 0.97 (65.5%) · take P0.35/R0.36 · offer P0.77/R0.01 sold 1.3 · m12 leader wins 70.5% · gap ¥13k→¥53k · NW ¥305k/¥333k · bust 0.0%/0.0%
+  strong z3b       win  27.0% · fights 1.92 · R att 1.92 (72.8%) · P att 0.00 (—) · take P0.00/R0.27 · offer P0.90/R0.04 sold 2.2 · m12 leader wins 70.0% · gap ¥10k→¥39k · NW ¥303k/¥317k · bust 31.5%/0.0%
+  strong xr2b      win  17.0% · fights 1.55 · R att 1.55 (74.2%) · P att 0.00 (—) · take P0.00/R0.27 · offer P0.99/R0.06 sold 3.3 · m12 leader wins 88.0% · gap ¥21k→¥62k · NW ¥272k/¥321k · bust 0.0%/0.0%
+  first-timer A    win   4.5% · fights 0.71 · R att 0.71 (78.3%) · P att 0.00 (—) · take P0.00/R0.04 · offer P0.00/R0.02 sold 0.0 · m12 leader wins 95.0% · gap ¥33k→¥80k · NW ¥264k/¥342k · bust 0.0%/0.0%
+  first-timer B    win   5.5% · fights 0.91 · R att 0.91 (76.8%) · P att 0.00 (—) · take P0.00/R0.03 · offer P0.00/R0.09 sold 0.0 · m12 leader wins 95.5% · gap ¥33k→¥82k · NW ¥266k/¥345k · bust 0.0%/0.0%
+=== TK+O30 m13 dev  {"takeover":{"from":13},"_lowTierNoTake":true,"_closeUpTo":4,"opportunities":[{"id":"olympic","month":13,"cost":30000,"perMonth":9000,"devBuys":1}],"_playerEco":{"opp":{"take":true,"sell":true,"save":1}},"_ftEco":{"opp":{"take":true}},"_rivalEco":{"opp":{"take":true,"save":1}}}
+ tier 1
+  tata-v2S         win  89.5% · fights 0.77 · R att 0.30 (39.3%) · P att 0.47 (54.8%) · take P0.02/R0.00 · offer P0.91/R0.02 sold 0.1 · m12 leader wins 98.4% · gap ¥25k→¥94k · NW ¥337k/¥245k · bust 9.0%/0.0%
+  strong v3        win  97.5% · fights 1.69 · R att 1.05 (45.2%) · P att 0.64 (72.4%) · take P0.27/R0.00 · offer P0.98/R0.04 sold 0.3 · m12 leader wins 98.5% · gap ¥24k→¥93k · NW ¥350k/¥259k · bust 0.0%/0.0%
+  strong z3b       win  83.5% · fights 2.17 · R att 2.17 (67.9%) · P att 0.00 (—) · take P0.00/R0.00 · offer P1.00/R0.02 sold 0.5 · m12 leader wins 83.5% · gap ¥32k→¥83k · NW ¥342k/¥261k · bust 14.0%/0.0%
+  strong xr2b      win  97.5% · fights 1.19 · R att 1.19 (70.2%) · P att 0.00 (—) · take P0.00/R0.00 · offer P1.00/R0.04 sold 0.9 · m12 leader wins 98.5% · gap ¥19k→¥63k · NW ¥328k/¥266k · bust 0.0%/0.0%
+  first-timer A    win  73.5% · fights 1.23 · R att 1.23 (64.6%) · P att 0.00 (—) · take P0.00/R0.00 · offer P0.00/R0.04 sold 0.0 · m12 leader wins 80.5% · gap ¥8k→¥30k · NW ¥293k/¥275k · bust 0.0%/0.0%
+  first-timer B    win  61.0% · fights 1.06 · R att 1.06 (70.4%) · P att 0.00 (—) · take P0.00/R0.00 · offer P0.01/R0.09 sold 0.0 · m12 leader wins 86.5% · gap ¥10k→¥29k · NW ¥298k/¥290k · bust 0.0%/0.0%
+ tier 6
+  tata-v2S         win  38.5% · fights 1.68 · R att 0.64 (51.6%) · P att 1.04 (59.6%) · take P0.17/R0.28 · offer P0.98/R0.53 sold 0.2 · m12 leader wins 60.0% · gap ¥15k→¥54k · NW ¥327k/¥345k · bust 0.0%/0.0%
+  strong v3        win  34.5% · fights 1.83 · R att 0.87 (54.6%) · P att 0.96 (65.8%) · take P0.35/R0.35 · offer P0.99/R0.57 sold 0.4 · m12 leader wins 65.5% · gap ¥13k→¥55k · NW ¥313k/¥339k · bust 0.0%/0.0%
+  strong z3b       win  26.0% · fights 1.78 · R att 1.78 (75.1%) · P att 0.00 (—) · take P0.00/R0.23 · offer P1.00/R0.54 sold 0.6 · m12 leader wins 74.5% · gap ¥10k→¥39k · NW ¥313k/¥330k · bust 27.5%/0.0%
+  strong xr2b      win  18.5% · fights 1.46 · R att 1.46 (71.9%) · P att 0.00 (—) · take P0.00/R0.17 · offer P1.00/R0.53 sold 1.3 · m12 leader wins 84.5% · gap ¥21k→¥57k · NW ¥280k/¥324k · bust 0.0%/0.0%
+  first-timer A    win   6.0% · fights 0.69 · R att 0.69 (77.0%) · P att 0.00 (—) · take P0.00/R0.01 · offer P0.00/R0.72 sold 0.0 · m12 leader wins 94.0% · gap ¥34k→¥82k · NW ¥266k/¥346k · bust 0.0%/0.0%
+  first-timer B    win   4.5% · fights 0.90 · R att 0.90 (77.1%) · P att 0.00 (—) · take P0.00/R0.02 · offer P0.00/R0.76 sold 0.0 · m12 leader wins 96.5% · gap ¥34k→¥84k · NW ¥265k/¥348k · bust 0.0%/0.0%

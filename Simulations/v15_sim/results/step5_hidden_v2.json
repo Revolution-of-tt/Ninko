@@ -1,0 +1,5 @@
+{
+ "W2 weak=lo": {"hiddenFree": {"width": 2}, "_rivalFight": {"readWeak": "lo"}},
+ "W4 weak=lo": {"hiddenFree": {"width": 4}, "_rivalFight": {"readWeak": "lo"}},
+ "W6 weak=lo": {"hiddenFree": {"width": 6}, "_rivalFight": {"readWeak": "lo"}}
+}

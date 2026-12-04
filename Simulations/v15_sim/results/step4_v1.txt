@@ -1,0 +1,120 @@
+=== 0 none  {}
+ tier 1
+  tata-v2S                98.0% [1st 95.2%/2nd 100.0%] stalls P3.4/R5.5 · NW ¥361k/¥256k · noStall  71.3%
+  strong v3               98.0% [1st 100.0%/2nd 96.6%] stalls P3.3/R5.4 · NW ¥345k/¥259k · noStall  97.3%
+  strong z3b              82.7% [1st 88.9%/2nd 78.2%] stalls P0.5/R5.1 · NW ¥334k/¥253k · noStall  82.0%
+  strong xr2b             98.7% [1st 100.0%/2nd 97.7%] stalls P4.7/R4.9 · NW ¥329k/¥260k · noStall  99.3%
+  first-timer A           72.7% [1st 74.6%/2nd 71.3%] stalls P5.8/R5.5 · NW ¥281k/¥268k · noStall  92.7%
+  first-timer B           64.7% [1st 39.7%/2nd 82.8%] stalls P4.8/R5.9 · NW ¥287k/¥279k · noStall  71.3%
+ tier 6
+  tata-v2S                40.7% [1st 42.9%/2nd 39.1%] stalls P3.4/R1.1 · NW ¥324k/¥331k · noStall  22.0%
+  strong v3               38.7% [1st 41.3%/2nd 36.8%] stalls P3.6/R1.1 · NW ¥315k/¥325k · noStall  18.7%
+  strong z3b              47.3% [1st 66.7%/2nd 33.3%] stalls P0.7/R1.0 · NW ¥312k/¥304k · noStall  43.3%
+  strong xr2b             22.7% [1st 25.4%/2nd 20.7%] stalls P5.3/R1.4 · NW ¥281k/¥308k · noStall  37.3%
+  first-timer A            2.0% [1st 3.2%/2nd 1.1%] stalls P4.9/R1.5 · NW ¥256k/¥335k · noStall   4.7%
+  first-timer B            4.0% [1st 0.0%/2nd 6.9%] stalls P4.7/R1.3 · NW ¥261k/¥337k · noStall   2.7%
+=== G2 FAC stall x2  {"greyBonus":{"FAC":{"stall":2},"PORT":{"bar":1.3},"OFF":{"rest":1.3}}}
+ tier 1
+  tata-v2S                91.3% [1st 93.7%/2nd 89.7%] stalls P3.1/R5.8 · NW ¥358k/¥271k · noStall  63.3%
+  strong v3               90.0% [1st 92.1%/2nd 88.5%] stalls P3.2/R5.9 · NW ¥342k/¥273k · noStall  86.0%
+  strong z3b              80.0% [1st 92.1%/2nd 71.3%] stalls P0.3/R5.3 · NW ¥337k/¥266k · noStall  78.7%
+  strong xr2b             92.7% [1st 96.8%/2nd 89.7%] stalls P4.5/R5.0 · NW ¥338k/¥273k · noStall  88.7%
+  first-timer A           66.7% [1st 73.0%/2nd 62.1%] stalls P5.8/R5.6 · NW ¥293k/¥279k · noStall  71.3%
+  first-timer B           52.7% [1st 28.6%/2nd 70.1%] stalls P4.5/R5.8 · NW ¥297k/¥298k · noStall  55.3%
+ tier 6
+  tata-v2S                42.0% [1st 47.6%/2nd 37.9%] stalls P3.3/R1.1 · NW ¥329k/¥338k · noStall  22.7%
+  strong v3               32.0% [1st 31.7%/2nd 32.2%] stalls P3.4/R1.0 · NW ¥313k/¥330k · noStall  17.3%
+  strong z3b              41.3% [1st 52.4%/2nd 33.3%] stalls P0.7/R1.0 · NW ¥315k/¥309k · noStall  37.3%
+  strong xr2b             36.0% [1st 47.6%/2nd 27.6%] stalls P5.1/R1.3 · NW ¥297k/¥313k · noStall  38.7%
+  first-timer A           11.3% [1st 12.7%/2nd 10.3%] stalls P5.2/R1.3 · NW ¥269k/¥335k · noStall  10.7%
+  first-timer B           10.0% [1st 4.8%/2nd 13.8%] stalls P4.5/R1.1 · NW ¥275k/¥344k · noStall   5.3%
+=== G3 FAC stall x3  {"greyBonus":{"FAC":{"stall":3},"PORT":{"bar":1.3},"OFF":{"rest":1.3}}}
+ tier 1
+  tata-v2S                84.0% [1st 88.9%/2nd 80.5%] stalls P3.5/R5.8 · NW ¥361k/¥285k · noStall  56.7%
+  strong v3               81.3% [1st 82.5%/2nd 80.5%] stalls P3.3/R5.7 · NW ¥345k/¥285k · noStall  77.3%
+  strong z3b              68.0% [1st 76.2%/2nd 62.1%] stalls P0.7/R5.1 · NW ¥333k/¥276k · noStall  70.7%
+  strong xr2b             86.7% [1st 93.7%/2nd 81.6%] stalls P4.4/R5.0 · NW ¥349k/¥285k · noStall  84.0%
+  first-timer A           64.0% [1st 68.3%/2nd 60.9%] stalls P5.9/R5.5 · NW ¥304k/¥292k · noStall  64.0%
+  first-timer B           52.0% [1st 36.5%/2nd 63.2%] stalls P4.2/R5.8 · NW ¥304k/¥314k · noStall  41.3%
+ tier 6
+  tata-v2S                39.3% [1st 49.2%/2nd 32.2%] stalls P3.6/R1.3 · NW ¥334k/¥339k · noStall  21.3%
+  strong v3               32.7% [1st 36.5%/2nd 29.9%] stalls P3.6/R1.2 · NW ¥317k/¥331k · noStall  13.3%
+  strong z3b              37.3% [1st 42.9%/2nd 33.3%] stalls P0.9/R1.2 · NW ¥314k/¥308k · noStall  34.0%
+  strong xr2b             38.7% [1st 49.2%/2nd 31.0%] stalls P5.2/R1.5 · NW ¥305k/¥314k · noStall  31.3%
+  first-timer A           18.7% [1st 27.0%/2nd 12.6%] stalls P5.4/R1.4 · NW ¥279k/¥337k · noStall   9.3%
+  first-timer B           16.7% [1st 9.5%/2nd 21.8%] stalls P4.6/R1.3 · NW ¥287k/¥343k · noStall   3.3%
+=== G4 FAC stall x4  {"greyBonus":{"FAC":{"stall":4},"PORT":{"bar":1.3},"OFF":{"rest":1.3}}}
+ tier 1
+  tata-v2S                74.0% [1st 73.0%/2nd 74.7%] stalls P3.6/R5.5 · NW ¥367k/¥301k · noStall  48.0%
+  strong v3               72.7% [1st 73.0%/2nd 72.4%] stalls P3.6/R5.5 · NW ¥344k/¥301k · noStall  66.0%
+  strong z3b              55.3% [1st 58.7%/2nd 52.9%] stalls P1.0/R4.7 · NW ¥338k/¥288k · R lost 0.7% · noStall  59.3%
+  strong xr2b             82.0% [1st 84.1%/2nd 80.5%] stalls P4.6/R4.9 · NW ¥366k/¥296k · R lost 0.7% · noStall  70.0%
+  first-timer A           63.3% [1st 69.8%/2nd 58.6%] stalls P5.4/R5.3 · NW ¥325k/¥304k · noStall  53.3%
+  first-timer B           47.3% [1st 31.7%/2nd 58.6%] stalls P4.1/R5.5 · NW ¥311k/¥332k · noStall  36.0%
+ tier 6
+  tata-v2S                38.7% [1st 42.9%/2nd 35.6%] stalls P3.6/R1.8 · NW ¥340k/¥349k · noStall  12.7%
+  strong v3               36.7% [1st 38.1%/2nd 35.6%] stalls P3.7/R1.6 · NW ¥324k/¥337k · noStall  11.3%
+  strong z3b              25.3% [1st 31.7%/2nd 20.7%] stalls P1.1/R1.6 · NW ¥318k/¥314k · noStall  24.7%
+  strong xr2b             44.0% [1st 50.8%/2nd 39.1%] stalls P5.1/R1.6 · NW ¥323k/¥322k · noStall  23.3%
+  first-timer A           28.0% [1st 39.7%/2nd 19.5%] stalls P5.1/R1.6 · NW ¥300k/¥345k · noStall   6.0%
+  first-timer B           22.7% [1st 14.3%/2nd 28.7%] stalls P4.1/R1.6 · NW ¥297k/¥353k · noStall   2.7%
+=== S2a stall street +200  {"stallStreet":200}
+ tier 1
+  tata-v2S                91.3% [1st 92.1%/2nd 90.8%] stalls P3.2/R6.5 · NW ¥350k/¥276k · noStall  64.0%
+  strong v3               89.3% [1st 96.8%/2nd 83.9%] stalls P3.2/R6.2 · NW ¥339k/¥279k · noStall  86.0%
+  strong z3b              79.3% [1st 90.5%/2nd 71.3%] stalls P0.5/R5.5 · NW ¥328k/¥272k · noStall  78.7%
+  strong xr2b             92.0% [1st 98.4%/2nd 87.4%] stalls P4.4/R5.4 · NW ¥339k/¥276k · noStall  90.0%
+  first-timer A           67.3% [1st 79.4%/2nd 58.6%] stalls P6.2/R5.9 · NW ¥297k/¥284k · noStall  57.3%
+  first-timer B           52.7% [1st 31.7%/2nd 67.8%] stalls P4.8/R6.1 · NW ¥292k/¥297k · noStall  28.0%
+ tier 6
+  tata-v2S                39.3% [1st 41.3%/2nd 37.9%] stalls P3.4/R1.1 · NW ¥325k/¥331k · noStall  21.3%
+  strong v3               38.0% [1st 41.3%/2nd 35.6%] stalls P3.6/R1.1 · NW ¥315k/¥325k · noStall  18.7%
+  strong z3b              46.7% [1st 66.7%/2nd 32.2%] stalls P0.7/R1.0 · NW ¥312k/¥305k · noStall  42.7%
+  strong xr2b             41.3% [1st 60.3%/2nd 27.6%] stalls P5.2/R1.4 · NW ¥295k/¥303k · noStall  36.7%
+  first-timer A           10.0% [1st 11.1%/2nd 9.2%] stalls P5.5/R1.4 · NW ¥268k/¥328k · noStall   4.7%
+  first-timer B            7.3% [1st 3.2%/2nd 10.3%] stalls P5.1/R1.2 · NW ¥271k/¥332k · noStall   2.0%
+=== S2b stall street +400  {"stallStreet":400}
+ tier 1
+  tata-v2S                72.7% [1st 81.0%/2nd 66.7%] stalls P3.1/R6.3 · NW ¥343k/¥303k · noStall  46.7%
+  strong v3               65.3% [1st 74.6%/2nd 58.6%] stalls P3.2/R6.1 · NW ¥331k/¥307k · noStall  60.0%
+  strong z3b              57.3% [1st 73.0%/2nd 46.0%] stalls P0.5/R5.5 · NW ¥323k/¥297k · noStall  56.7%
+  strong xr2b             84.0% [1st 95.2%/2nd 75.9%] stalls P4.1/R5.4 · NW ¥347k/¥294k · noStall  64.7%
+  first-timer A           57.3% [1st 71.4%/2nd 47.1%] stalls P5.8/R5.7 · NW ¥317k/¥304k · noStall  29.3%
+  first-timer B           36.7% [1st 27.0%/2nd 43.7%] stalls P4.5/R6.0 · NW ¥299k/¥324k · noStall  16.7%
+ tier 6
+  tata-v2S                42.0% [1st 42.9%/2nd 41.4%] stalls P3.4/R1.1 · NW ¥325k/¥330k · noStall  21.3%
+  strong v3               40.0% [1st 44.4%/2nd 36.8%] stalls P3.6/R1.1 · NW ¥316k/¥325k · noStall  18.0%
+  strong z3b              47.3% [1st 66.7%/2nd 33.3%] stalls P0.7/R1.0 · NW ¥312k/¥305k · noStall  42.7%
+  strong xr2b             55.3% [1st 69.8%/2nd 44.8%] stalls P5.2/R1.3 · NW ¥310k/¥298k · noStall  36.7%
+  first-timer A           26.7% [1st 33.3%/2nd 21.8%] stalls P5.5/R1.3 · NW ¥286k/¥323k · noStall   4.7%
+  first-timer B           17.3% [1st 11.1%/2nd 21.8%] stalls P5.1/R1.2 · NW ¥284k/¥328k · noStall   2.0%
+=== S3 stall +1 Trust/mo  {"biz.stall.trustPerMonth":1}
+ tier 1
+  tata-v2S                96.7% [1st 93.7%/2nd 98.9%] stalls P2.9/R6.0 · NW ¥353k/¥281k · noStall  65.3%
+  strong v3               92.0% [1st 96.8%/2nd 88.5%] stalls P3.2/R6.2 · NW ¥340k/¥284k · noStall  84.7%
+  strong z3b              83.3% [1st 92.1%/2nd 77.0%] stalls P0.4/R5.4 · NW ¥328k/¥285k · noStall  78.7%
+  strong xr2b             97.3% [1st 100.0%/2nd 95.4%] stalls P4.2/R5.1 · NW ¥345k/¥289k · noStall  90.0%
+  first-timer A           61.3% [1st 55.6%/2nd 65.5%] stalls P5.8/R5.8 · NW ¥303k/¥296k · noStall  42.0%
+  first-timer B           33.3% [1st 4.8%/2nd 54.0%] stalls P4.6/R5.8 · NW ¥301k/¥312k · noStall  16.7%
+ tier 6
+  tata-v2S                50.7% [1st 54.0%/2nd 48.3%] stalls P3.5/R1.0 · NW ¥331k/¥332k · noStall  16.0%
+  strong v3               43.3% [1st 46.0%/2nd 41.4%] stalls P3.5/R1.0 · NW ¥320k/¥326k · noStall  17.3%
+  strong z3b              45.3% [1st 65.1%/2nd 31.0%] stalls P0.7/R1.1 · NW ¥314k/¥309k · noStall  36.7%
+  strong xr2b             42.0% [1st 54.0%/2nd 33.3%] stalls P5.5/R1.1 · NW ¥304k/¥305k · noStall  32.0%
+  first-timer A            9.3% [1st 9.5%/2nd 9.2%] stalls P5.7/R1.4 · NW ¥282k/¥329k · noStall   4.7%
+  first-timer B            6.7% [1st 0.0%/2nd 11.5%] stalls P5.0/R1.1 · NW ¥280k/¥336k · noStall   3.3%
+=== S3b stall +2 Trust/mo  {"biz.stall.trustPerMonth":2}
+ tier 1
+  tata-v2S                90.7% [1st 92.1%/2nd 89.7%] stalls P2.9/R6.3 · NW ¥349k/¥293k · noStall  60.7%
+  strong v3               84.0% [1st 92.1%/2nd 78.2%] stalls P3.1/R5.9 · NW ¥336k/¥298k · noStall  70.7%
+  strong z3b              70.0% [1st 84.1%/2nd 59.8%] stalls P0.4/R5.7 · NW ¥325k/¥302k · noStall  68.7%
+  strong xr2b             92.7% [1st 98.4%/2nd 88.5%] stalls P4.0/R5.4 · NW ¥352k/¥304k · noStall  75.3%
+  first-timer A           56.7% [1st 52.4%/2nd 59.8%] stalls P5.7/R5.7 · NW ¥317k/¥313k · noStall  18.0%
+  first-timer B           16.7% [1st 3.2%/2nd 26.4%] stalls P4.4/R5.8 · NW ¥304k/¥328k · noStall   3.3%
+ tier 6
+  tata-v2S                54.7% [1st 55.6%/2nd 54.0%] stalls P3.3/R1.1 · NW ¥341k/¥333k · noStall  16.0%
+  strong v3               54.0% [1st 58.7%/2nd 50.6%] stalls P3.4/R1.1 · NW ¥327k/¥324k · noStall  16.0%
+  strong z3b              46.7% [1st 65.1%/2nd 33.3%] stalls P0.7/R1.1 · NW ¥315k/¥312k · noStall  32.0%
+  strong xr2b             51.3% [1st 65.1%/2nd 41.4%] stalls P5.5/R1.2 · NW ¥312k/¥305k · noStall  27.3%
+  first-timer A           20.0% [1st 19.0%/2nd 20.7%] stalls P5.7/R1.3 · NW ¥296k/¥329k · noStall   4.0%
+  first-timer B            7.3% [1st 1.6%/2nd 11.5%] stalls P5.1/R1.1 · NW ¥289k/¥337k · noStall   1.3%

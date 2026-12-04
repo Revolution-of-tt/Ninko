@@ -1,0 +1,231 @@
+{
+ "patch": {
+  "unlock": {
+   "bar": 2,
+   "ent": 4,
+   "gam": 6
+  },
+  "start.cash": 9000,
+  "turnOrder.firstMoverStartCash": 8150
+ },
+ "champs": [
+  {
+   "eco": {
+    "reserveMode": "safe",
+    "reserveMonths": 1.5,
+    "bribeAt": 80,
+    "fees": "M",
+    "feeHighAt": 85,
+    "feeLowAt": 50,
+    "buildPick": "income",
+    "maxDens": 1,
+    "maxVenues": 2,
+    "patience": 0,
+    "saveBlocksBuy": false,
+    "buyZones": "all",
+    "buyPerMonth": 99,
+    "buyFirst": false,
+    "convert": true,
+    "convertMinGain": 2,
+    "convertMinMonths": 3,
+    "convertWhen": "afterBuy",
+    "skipGamblingBelowTrust": 60,
+    "buildMinMonths": 3,
+    "densFrom": 10,
+    "endgameFees": true,
+    "posture": {
+     "behindAt": 0.1,
+     "aheadAt": 0.1,
+     "behind": {
+      "reserveMonths": 0,
+      "maxDens": 99,
+      "fight": {
+       "weakAt": 4,
+       "minChance": 0.6
+      }
+     },
+     "ahead": {
+      "reserveMonths": 3,
+      "fight": {
+       "weakAt": 1,
+       "chestRatio": 0.5
+      }
+     }
+    }
+   },
+   "fight": {
+    "style": "rival",
+    "townTargets": false,
+    "trustFloor": 40,
+    "matchMax": 3,
+    "chestRatio": 0.75,
+    "chestAfterHit": 3,
+    "baseChest": 2,
+    "weakAt": 2,
+    "minChance": 0.65,
+    "strikeBackChance": 0.6,
+    "minSwing": 4000,
+    "minEdge": 2,
+    "maxFighters": 20,
+    "maxSuspicion": 70,
+    "reserveMonths": 2,
+    "attackFrom": 3,
+    "noSlow": true,
+    "matchLowest2": false,
+    "dismissAbove": false
+   }
+  },
+  {
+   "eco": {
+    "reserveMode": "safe",
+    "reserveMonths": 1.5,
+    "bribeAt": 80,
+    "fees": "M",
+    "feeHighAt": 101,
+    "feeLowAt": 70,
+    "buildPick": "income",
+    "maxDens": 1,
+    "maxVenues": 4,
+    "densFrom": 6,
+    "patience": 0,
+    "saveBlocksBuy": false,
+    "buyZones": "emptyThenShops",
+    "buyPerMonth": 99,
+    "buyFirst": true,
+    "buildBeforeBuy": true,
+    "convert": true,
+    "convertMinGain": 3,
+    "convertMinMonths": 4,
+    "convertWhen": "beforeBuy",
+    "skipGamblingBelowTrust": 40,
+    "buildMinMonths": 4,
+    "endgameFees": false
+   },
+   "fight": {
+    "townTargets": false,
+    "style": "raider",
+    "keepFree": 0,
+    "minChance": 0.55,
+    "minEdge": 2,
+    "minSwing": 8000,
+    "maxFighters": 8,
+    "maxSuspicion": 80,
+    "trustFloor": 40,
+    "reserveMonths": 2,
+    "attackFrom": 5,
+    "noSlow": false,
+    "dismissAbove": false,
+    "matchMax": 5,
+    "weakAt": 2,
+    "strikeBackChance": 0.45,
+    "matchLowest2": true,
+    "chestRatio": 0.75,
+    "baseChest": 1,
+    "chestAfterHit": 3
+   }
+  },
+  {
+   "eco": {
+    "reserveMode": "safe",
+    "reserveMonths": 0.25,
+    "bribeAt": 80,
+    "fees": "M",
+    "feeHighAt": 101,
+    "feeLowAt": 70,
+    "buildPick": "income",
+    "maxDens": 1,
+    "maxVenues": 4,
+    "densFrom": 6,
+    "patience": 0,
+    "saveBlocksBuy": false,
+    "buyZones": "all",
+    "buyPerMonth": 99,
+    "buyFirst": true,
+    "buildBeforeBuy": true,
+    "convert": true,
+    "convertMinGain": 3,
+    "convertMinMonths": 4,
+    "convertWhen": "beforeBuy",
+    "skipGamblingBelowTrust": 40,
+    "buildMinMonths": 4,
+    "endgameFees": true
+   },
+   "fight": {
+    "townTargets": false,
+    "style": "raider",
+    "keepFree": 0,
+    "minChance": 0.55,
+    "minEdge": 2,
+    "minSwing": 8000,
+    "maxFighters": 8,
+    "maxSuspicion": 80,
+    "trustFloor": 40,
+    "reserveMonths": 2,
+    "attackFrom": 3,
+    "noSlow": false,
+    "dismissAbove": false,
+    "matchMax": 5,
+    "weakAt": 2,
+    "strikeBackChance": 0.45,
+    "matchLowest2": false,
+    "chestRatio": 0.75,
+    "baseChest": 2,
+    "chestAfterHit": 3
+   }
+  },
+  {
+   "eco": {
+    "reserveMode": "safe",
+    "reserveMonths": 0.25,
+    "bribeAt": 80,
+    "fees": "M",
+    "feeHighAt": 101,
+    "feeLowAt": 70,
+    "buildPick": "income",
+    "maxDens": 1,
+    "maxVenues": 4,
+    "densFrom": 6,
+    "patience": 0,
+    "saveBlocksBuy": false,
+    "buyZones": "all",
+    "buyPerMonth": 99,
+    "buyFirst": true,
+    "buildBeforeBuy": true,
+    "convert": true,
+    "convertMinGain": 3,
+    "convertMinMonths": 4,
+    "convertWhen": "beforeBuy",
+    "skipGamblingBelowTrust": 40,
+    "buildMinMonths": 4,
+    "endgameFees": true
+   },
+   "fight": {
+    "townTargets": false,
+    "style": "raider",
+    "keepFree": 0,
+    "minChance": 0.55,
+    "minEdge": 2,
+    "minSwing": 8000,
+    "maxFighters": 8,
+    "maxSuspicion": 80,
+    "trustFloor": 40,
+    "reserveMonths": 2,
+    "attackFrom": 3,
+    "noSlow": false,
+    "dismissAbove": false,
+    "matchMax": 5,
+    "weakAt": 2,
+    "strikeBackChance": 0.45,
+    "matchLowest2": false,
+    "chestRatio": 0.75,
+    "baseChest": 2,
+    "chestAfterHit": 3
+   }
+  }
+ ],
+ "hist": [
+  "round 1: best counter to the champion wins 77.8%",
+  "round 2: best counter to the champion wins 62.0%",
+  "round 3: best counter to the champion wins 52.0%"
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "F weakAt99 + late + maxFighters30": {
+  "4": {
+   "eco": {},
+   "fight": {
+    "weakAt": 99,
+    "maxFighters": 30,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75
+    }
+   }
+  },
+  "5": {
+   "eco": {},
+   "fight": {
+    "weakAt": 99,
+    "maxFighters": 30,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75
+    }
+   }
+  },
+  "6": {
+   "eco": {},
+   "fight": {
+    "weakAt": 99,
+    "maxFighters": 30,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75
+    }
+   }
+  }
+ },
+ "G bold: weakAt99 chance .55 edge .5 max30 susp75": {
+  "4": {
+   "eco": {},
+   "fight": {
+    "weakAt": 99,
+    "maxFighters": 30,
+    "minChance": 0.55,
+    "minEdge": 0.5,
+    "maxSuspicion": 75
+   }
+  },
+  "5": {
+   "eco": {},
+   "fight": {
+    "weakAt": 99,
+    "maxFighters": 30,
+    "minChance": 0.55,
+    "minEdge": 0.5,
+    "maxSuspicion": 75
+   }
+  },
+  "6": {
+   "eco": {},
+   "fight": {
+    "weakAt": 99,
+    "maxFighters": 30,
+    "minChance": 0.55,
+    "minEdge": 0.5,
+    "maxSuspicion": 75
+   }
+  }
+ },
+ "H shops from m6": {
+  "4": {
+   "eco": {
+    "shopsFrom": 6
+   },
+   "fight": {}
+  },
+  "5": {
+   "eco": {
+    "shopsFrom": 6
+   },
+   "fight": {}
+  },
+  "6": {
+   "eco": {
+    "shopsFrom": 6
+   },
+   "fight": {}
+  }
+ },
+ "I shops from m8": {
+  "4": {
+   "eco": {
+    "shopsFrom": 8
+   },
+   "fight": {}
+  },
+  "5": {
+   "eco": {
+    "shopsFrom": 8
+   },
+   "fight": {}
+  },
+  "6": {
+   "eco": {
+    "shopsFrom": 8
+   },
+   "fight": {}
+  }
+ },
+ "J late + shops m6": {
+  "4": {
+   "eco": {
+    "shopsFrom": 6
+   },
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75
+    }
+   }
+  },
+  "5": {
+   "eco": {
+    "shopsFrom": 6
+   },
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75
+    }
+   }
+  },
+  "6": {
+   "eco": {
+    "shopsFrom": 6
+   },
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75
+    }
+   }
+  }
+ }
+}

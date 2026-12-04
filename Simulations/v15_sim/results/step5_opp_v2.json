@@ -1,0 +1,8 @@
+{
+ "TK+O30 m11": {"takeover": {"from": 13}, "_lowTierNoTake": true, "_closeUpTo": 4,
+   "opportunities": [{"id": "olympic", "month": 11, "cost": 30000, "perMonth": 7000}],
+   "_playerEco": {"opp": {"take": true, "sell": true, "save": 2}}, "_ftEco": {"opp": {"take": true}}, "_rivalEco": {"opp": {"take": true, "save": 2}}},
+ "TK+O60 m14": {"takeover": {"from": 13}, "_lowTierNoTake": true, "_closeUpTo": 4,
+   "opportunities": [{"id": "expressway", "month": 14, "cost": 60000, "perMonth": 20000}],
+   "_playerEco": {"opp": {"take": true, "sell": true, "save": 1}}, "_ftEco": {"opp": {"take": true}}, "_rivalEco": {"opp": {"take": true, "save": 1}}}
+}

@@ -1,0 +1,100 @@
+{
+ "0 export v14": {},
+ "K shops m8 + late push": {
+  "4": {
+   "eco": {
+    "shopsFrom": 8
+   },
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75,
+     "maxFighters": 30
+    }
+   }
+  },
+  "5": {
+   "eco": {
+    "shopsFrom": 8
+   },
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75,
+     "maxFighters": 30
+    }
+   }
+  },
+  "6": {
+   "eco": {
+    "shopsFrom": 8
+   },
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75,
+     "maxFighters": 30
+    }
+   }
+  }
+ },
+ "L = K + Shops safety": {
+  "4": {
+   "eco": {
+    "shopsFrom": 8,
+    "shopsExtraReserve": 1
+   },
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75,
+     "maxFighters": 30
+    }
+   }
+  },
+  "5": {
+   "eco": {
+    "shopsFrom": 8,
+    "shopsExtraReserve": 1
+   },
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75,
+     "maxFighters": 30
+    }
+   }
+  },
+  "6": {
+   "eco": {
+    "shopsFrom": 8,
+    "shopsExtraReserve": 1
+   },
+   "fight": {
+    "weakAt": 99,
+    "late": {
+     "from": 13,
+     "minChance": 0.6,
+     "minEdge": 0.7,
+     "maxSuspicion": 75,
+     "maxFighters": 30
+    }
+   }
+  }
+ }
+}

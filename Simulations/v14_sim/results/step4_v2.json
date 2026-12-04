@@ -1,0 +1,39 @@
+{
+ "0 none": {},
+ "Ga Port bar x1.3 \u00b7 Offices rest x1.3 (no Factory)": {
+  "greyBonus": {
+   "PORT": {
+    "bar": 1.3
+   },
+   "OFF": {
+    "rest": 1.3
+   }
+  }
+ },
+ "Gb Port bar x1.2 \u00b7 Offices rest x1.2 \u00b7 Factory stall x1.5": {
+  "greyBonus": {
+   "PORT": {
+    "bar": 1.2
+   },
+   "OFF": {
+    "rest": 1.2
+   },
+   "FAC": {
+    "stall": 1.5
+   }
+  }
+ },
+ "Gc Port venue x1.2 \u00b7 Offices bar x1.2 \u00b7 Factory rest x1.2": {
+  "greyBonus": {
+   "PORT": {
+    "ent": 1.2
+   },
+   "OFF": {
+    "bar": 1.2
+   },
+   "FAC": {
+    "rest": 1.2
+   }
+  }
+ }
+}
