@@ -1,0 +1,76 @@
+/* Placeholder visual language from docs/screens.md */
+:root {
+  /* Colours: colors.css (S5a). */
+  --road-width: 15px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  font-size: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+button {
+  font: inherit;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  color: var(--text-2);
+  opacity: 0.6;
+}
+
+button.primary {
+  background: var(--text);
+  color: var(--on-dark);
+  border-color: var(--text);
+}
+
+button.wide {
+  width: 100%;
+}
+
+.muted {
+  color: var(--text-2);
+}
+
+.error-box,
+.warning-box {
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  background: var(--money-out-tint);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 0 0 12px;
+}
+
+/* Shown only if data/game-data.json is broken */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.data-error {
+  background: var(--on-dark);
+  border: 1px solid var(--danger);
+  padding: 1rem;
+  max-width: 90vw;
+  white-space: pre-wrap;
+}

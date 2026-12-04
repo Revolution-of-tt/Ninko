@@ -1,0 +1,123 @@
+
+> ninkyo-game@0.0.1 balance
+> vitest run --config vitest.balance.config.ts
+
+
+ RUN  v5.1.0 /Users/pathanin/Desktop/Game design project 4/ninkyo-game
+
+stdout | scripts/balance.report.ts > balance report (rival v2: 500 games per tier)
+
+=== Ninkyō balance report · data v14-2026-11-14 · rival v2 · 500 games per tier (seeds 1–500) ===
+Player = tier-1 rival habits (fixed); rival = the tier; a coin flip decides who moves first.
+
+TIER 1 · Street boss (today's rival) · first mover starts with ¥10,600 · targets: no-cap re-run
+Measure                         Engine    Design sim
+Player wins                      47.8%         47.8%  same
+  moving first                   52.2%         52.2%  same
+  moving second                  43.5%         43.5%  same
+Fights per game                  0.626         0.626  same
+Rival attacks per game           0.296         0.296  same
+Player attacks per game          0.330         0.330  same
+Police raids, player             0.002         0.002  same
+Police raids, rival              0.002         0.002  same
+Avg Net Worth, player         ¥271,469      ¥271,460  DIFFERS
+Avg Net Worth, rival          ¥273,602      ¥273,600  DIFFERS
+Losses, player                       0             0  same
+Losses, rival                        0             0  same
+Rival losses: bankrupt 0 · Trust 0 0 · HQ lost 0 (must be 0)
+Cancelled fights: 0 · rival attacks on Village/Shops: 0 (must be 0) · rule problems: 0
+
+TIER 2 · Careful boss · first mover starts with ¥10,600 · targets: no-cap re-run
+Measure                         Engine    Design sim
+Player wins                      14.8%         14.6%  DIFFERS
+  moving first                   24.3%         23.9%  DIFFERS
+  moving second                   5.5%          5.5%  same
+Fights per game                  0.810         0.810  same
+Rival attacks per game           0.340         0.340  same
+Player attacks per game          0.470         0.470  same
+Police raids, player             0.004         0.004  same
+Police raids, rival              0.018         0.018  same
+Avg Net Worth, player         ¥260,242      ¥260,234  DIFFERS
+Avg Net Worth, rival          ¥287,146      ¥287,136  DIFFERS
+Losses, player                       0             0  same
+Losses, rival                        0             0  same
+Rival losses: bankrupt 0 · Trust 0 0 · HQ lost 0 (must be 0)
+Cancelled fights: 0 · rival attacks on Village/Shops: 0 (must be 0) · rule problems: 0
+
+TIER 3 · Rising boss · first mover starts with ¥10,600
+Measure                         Engine    Design sim
+Player wins                      19.2%         19.2%  same
+  moving first                   23.9%         23.9%  same
+  moving second                  14.6%         14.6%  same
+Fights per game                  1.876         1.876  same
+Rival attacks per game           1.534         1.534  same
+Player attacks per game          0.342         0.342  same
+Police raids, player             0.000         0.000  same
+Police raids, rival              0.064         0.064  same
+Avg Net Worth, player         ¥272,286      ¥272,314  DIFFERS
+Avg Net Worth, rival          ¥299,229      ¥299,174  DIFFERS
+Losses, player                       0             0  same
+Losses, rival                        0             0  same
+Rival losses: bankrupt 0 · Trust 0 0 · HQ lost 0 (must be 0)
+Cancelled fights: 0 · rival attacks on Village/Shops: 0 (must be 0) · rule problems: 0
+
+TIER 4 · Hard boss · first mover starts with ¥10,200
+Measure                         Engine    Design sim
+Player wins                       3.2%          3.2%  same
+  moving first                    3.6%          3.6%  same
+  moving second                   2.8%          2.8%  same
+Fights per game                  1.372         1.372  same
+Rival attacks per game           1.090         1.090  same
+Player attacks per game          0.282         0.282  same
+Police raids, player             0.000         0.000  same
+Police raids, rival              0.168         0.168  same
+Avg Net Worth, player         ¥258,559      ¥258,559  same
+Avg Net Worth, rival          ¥320,776      ¥320,739  DIFFERS
+Losses, player                       0             0  same
+Losses, rival                        0             0  same
+Rival losses: bankrupt 0 · Trust 0 0 · HQ lost 0 (must be 0)
+Cancelled fights: 0 · rival attacks on Village/Shops: 0 (must be 0) · rule problems: 0
+
+TIER 5 · Veteran boss · first mover starts with ¥9,800
+Measure                         Engine    Design sim
+Player wins                       1.0%          1.0%  same
+  moving first                    0.4%          0.4%  same
+  moving second                   1.6%          1.6%  same
+Fights per game                  0.740         0.740  same
+Rival attacks per game           0.204         0.204  same
+Player attacks per game          0.536         0.536  same
+Police raids, player             0.000         0.000  same
+Police raids, rival              0.294         0.294  same
+Avg Net Worth, player         ¥255,504      ¥255,504  same
+Avg Net Worth, rival          ¥336,687      ¥336,686  DIFFERS
+Losses, player                       0             0  same
+Losses, rival                        0             0  same
+Rival losses: bankrupt 0 · Trust 0 0 · HQ lost 0 (must be 0)
+Cancelled fights: 0 · rival attacks on Village/Shops: 0 (must be 0) · rule problems: 0
+
+TIER 6 · Oyabun · first mover starts with ¥9,800
+Measure                         Engine    Design sim
+Player wins                       0.4%          0.4%  same
+  moving first                    0.0%          0.0%  same
+  moving second                   0.8%          0.8%  same
+Fights per game                  0.834         0.834  same
+Rival attacks per game           0.216         0.216  same
+Player attacks per game          0.618         0.618  same
+Police raids, player             0.000         0.000  same
+Police raids, rival              0.274         0.274  same
+Avg Net Worth, player         ¥254,899      ¥254,898  DIFFERS
+Avg Net Worth, rival          ¥341,216      ¥341,208  DIFFERS
+Losses, player                       0             0  same
+Losses, rival                        0             0  same
+Rival losses: bankrupt 0 · Trust 0 0 · HQ lost 0 (must be 0)
+Cancelled fights: 0 · rival attacks on Village/Shops: 0 (must be 0) · rule problems: 0
+
+12 numbers differ from the design sim (see DIFFERS).
+
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  02:03:14
+   Duration  27.97s (tests 100%)
+

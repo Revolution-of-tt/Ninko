@@ -1,0 +1,157 @@
+/* Stage 2 fight screens (placeholder style, same palette as Stage 1). */
+
+/* Map tiles */
+.tile-closed {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fight);
+}
+.tile-is-closed {
+  background-image: repeating-linear-gradient(45deg, transparent 0 8px, var(--fight-stripe) 8px 16px);
+}
+.tile-raid {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fight);
+}
+
+/* Rival box: free gang members jumped (S5b: rival vermilion, not a warning; always with its text) */
+.free-jump {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: var(--rival-tint);
+  color: var(--rival);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Fight panel */
+.fight-panel h3 {
+  margin-top: 14px;
+}
+.defense-sum {
+  font-variant-numeric: tabular-nums;
+}
+.fighter-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fighter-slider input[type='range'] {
+  flex: 1;
+}
+.win-chance {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: center;
+  color: var(--on-dark);
+}
+.win-chance .label {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.win-chance .value {
+  display: block;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.win-chance.green {
+  background: var(--money-in);
+}
+.win-chance.amber {
+  background: var(--amber);
+}
+.win-chance.red {
+  background: var(--fight);
+}
+.secret-note {
+  font-style: italic;
+}
+
+/* Plan area / Fight tab order line */
+.order-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--fight);
+  border-radius: 6px;
+  background: var(--money-out-tint);
+}
+.order-line button {
+  min-height: 32px;
+}
+
+/* Street Life: fight moment on the target tile, then the banner */
+.fight-moment {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  pointer-events: none;
+  opacity: 0;
+  border: 3px solid var(--fight);
+  border-radius: 6px;
+  background: var(--fight-tint);
+  animation-name: fight-shake;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.fight-moment.still {
+  opacity: 1;
+  animation: none;
+}
+@keyframes fight-shake {
+  0% { opacity: 1; transform: translate(0, 0); }
+  10% { transform: translate(-4px, 1px); }
+  20% { transform: translate(4px, -1px); background: var(--fight-tint-strong); }
+  30% { transform: translate(-3px, 2px); }
+  40% { transform: translate(3px, -2px); background: var(--fight-tint); }
+  50% { transform: translate(-2px, 1px); }
+  60% { transform: translate(2px, 0); background: var(--fight-tint-strong); }
+  85% { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 0; }
+}
+/* Low on the map, above the Street Life key and Skip, so the top map row stays visible (S4a playtest fix). */
+.fight-banners {
+  position: absolute;
+  bottom: 56px;
+  z-index: 2;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 92%;
+  pointer-events: none;
+}
+.fight-banner {
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--on-dark);
+  font-weight: 700;
+  opacity: 0;
+  animation: banner-in 0.3s ease-out forwards;
+}
+.fight-banner.still {
+  opacity: 1;
+  animation: none;
+}
+@keyframes banner-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Month Report / Fight tab */
+.fight-card li {
+  margin: 4px 0;
+}

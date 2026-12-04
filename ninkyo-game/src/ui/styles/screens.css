@@ -1,0 +1,267 @@
+/* Title, coin flip, reports (modals) and End screen */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-2);
+  margin: 0 0 6px;
+}
+
+.small {
+  font-size: 12px;
+}
+
+button.big {
+  min-height: 52px;
+  font-size: 16px;
+  padding: 0 24px;
+}
+
+.title-screen {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+  padding: 48px 72px;
+}
+
+.title-left h1 {
+  font-size: 72px;
+  margin: 0;
+  letter-spacing: 0.04em;
+}
+
+.kanji-big {
+  font-size: 40px;
+  margin: 0 0 16px;
+}
+
+.pitch {
+  font-size: 18px;
+  max-width: 460px;
+}
+
+.title-buttons {
+  display: flex;
+  gap: 12px;
+  margin: 24px 0 12px;
+}
+
+.title-art {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+
+.title-art span {
+  aspect-ratio: 1;
+  background: var(--landmark);
+  border-radius: 4px;
+}
+
+.title-art span:nth-child(7n + 3) {
+  background: var(--text);
+}
+
+.title-art span:nth-child(11n + 5) {
+  border: 2px dashed var(--text);
+  background: var(--panel);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 24px;
+}
+
+.modal {
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 24px 28px;
+  width: min(720px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.modal h2 {
+  margin: 0 0 12px;
+}
+
+.how-list li {
+  margin-bottom: 8px;
+  line-height: 1.45;
+}
+
+.center-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coin-modal {
+  width: 440px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+
+.coin {
+  width: 110px;
+  height: 110px;
+  margin: 12px auto 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 20px;
+  animation: coin-flip 0.9s ease-out;
+}
+
+.coin-you {
+  background: var(--you);
+  color: var(--on-dark);
+}
+
+.coin-rival {
+  border: 3px dashed var(--rival);
+  color: var(--rival);
+}
+
+@keyframes coin-flip {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(1080deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin {
+    animation: none;
+  }
+}
+
+.report-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.demand-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: var(--landmark);
+  margin-bottom: 10px;
+}
+
+.demand-banner strong {
+  font-size: 26px;
+}
+
+.demand-busy {
+  background: var(--money-in-tint);
+}
+
+.demand-slow {
+  background: var(--money-out-tint);
+}
+
+.card-row {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.card-row.five {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.card-row.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--panel);
+}
+
+.card h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-2);
+  margin: 0 0 6px;
+}
+
+.small-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.small-card strong {
+  font-size: 18px;
+}
+
+.card-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.money-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.money-row.total {
+  font-weight: 700;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  padding-top: 6px;
+}
+
+/* Rival rank (S4b) */
+.rank-box {
+  margin-top: 18px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  max-width: 460px;
+}
+.rank-box p {
+  margin: 2px 0;
+}
+.reset-rank {
+  margin-top: 28px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.link-button {
+  border: none;
+  background: none;
+  padding: 0;
+  min-height: 0;
+  font-size: 12px;
+  color: var(--text-2);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.rank-change {
+  font-weight: 700;
+  font-size: 16px;
+}

@@ -1,0 +1,320 @@
+/* S5a clarity pass: result preview chips, top-bar arrows, meter pulse, + Recruit, short rows. */
+
+/* Result preview under a confirm: colour always comes with text ("→", "+", "−", the word). */
+.preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 0;
+}
+.chip {
+  font-size: 12px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: var(--landmark);
+  color: var(--text);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.chip-in { background: var(--money-in-tint); color: var(--money-in); }
+.chip-out { background: var(--money-out-tint); color: var(--money-out); }
+.chip-trust { background: var(--trust-tint); color: var(--trust); }
+.chip-suspicion { background: var(--suspicion-tint); color: var(--suspicion); }
+
+/* Top bar: "→ ¥8,500" while a confirm is selected (under the number, so the bar never grows) */
+.top-bar .stat { position: relative; }
+.top-bar .arrow-preview {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 5;
+}
+/* S5d: the free count's "→ 4 free" sits on the same line (never a ghost line under it). */
+.top-bar .free-value { white-space: nowrap; }
+.top-bar .free-value .arrow-preview { position: static; margin-left: 4px; }
+.arrow-preview {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--you-tint);
+  color: var(--you);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.you-label { color: var(--you); }
+.rival-label { color: var(--rival); }
+.rival-box { border-color: var(--rival) !important; }
+
+/* Meters pulse once when they changed at the month's end (S5a §3.3) */
+.meter-stat .stat-value { position: relative; }
+.meter-pulse {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0;
+  animation: meter-pulse 2.4s ease-out 1;
+}
+.meter-trust .meter-pulse { color: var(--trust); }
+.meter-suspicion .meter-pulse { color: var(--suspicion); }
+.meter-stat:has(.meter-pulse) .meter {
+  animation: meter-glow 1.2s ease-out 2;
+}
+@keyframes meter-pulse {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes meter-glow {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  40% { box-shadow: 0 0 0 3px var(--trust-tint); }
+}
+.meter-suspicion .meter { animation-name: meter-glow-sus; }
+@keyframes meter-glow-sus {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  40% { box-shadow: 0 0 0 3px var(--suspicion-tint); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meter-pulse { animation: none; opacity: 1; }
+  .meter-stat .meter { animation: none !important; }
+}
+
+/* + Recruit in the top bar */
+.recruit-wrap { position: relative; align-self: center; }
+button.recruit-open { min-height: 32px; padding: 0 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.recruit-popover {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  z-index: 30;
+  width: 240px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Short Build / Convert rows */
+.sus-chip {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--suspicion-tint);
+  color: var(--suspicion);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* "?" next to text (not on a tile) */
+.tip.tip-inline {
+  margin-left: 4px;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  font-weight: 400;
+}
+.tip.tip-inline .tip-text { left: 0; right: auto; font-weight: 400; }
+
+/* Street Report: details toggle for the five multiplier cards */
+.details-toggle {
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+  border: none;
+  background: none;
+  color: var(--info);
+  text-decoration: underline;
+}
+
+/* ---------- Guide (S5a §2.2): teal, never blocks clicks ---------- */
+.guide-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+/* S5d: when the guide scrolls a target into view, leave room for the box's padding. */
+[data-guide], [data-tile] { scroll-margin: 12px; }
+.guide-outline {
+  position: fixed;
+  box-sizing: border-box; /* S5d: the border sits inside the measured box, so the padding is even */
+  border: 3px solid var(--guide);
+  border-radius: 8px;
+  animation: guide-pulse 1.4s ease-in-out infinite;
+}
+@keyframes guide-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(15, 118, 110, 0); }
+}
+.guide-arrow {
+  position: fixed;
+  width: 28px;
+  text-align: center;
+  font-size: 26px;
+  line-height: 30px;
+  color: var(--guide);
+  animation: guide-bob-down 0.9s ease-in-out infinite;
+}
+.guide-arrow.up { animation-name: guide-bob-up; }
+.guide-arrow.left { animation-name: guide-bob-left; }
+.guide-arrow.right { animation-name: guide-bob-right; }
+@keyframes guide-bob-left { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }
+@keyframes guide-bob-right { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+@keyframes guide-bob-down { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+@keyframes guide-bob-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+/* S5d: the Key strip always keeps room for the bubble (shown or not), so nothing moves when it
+   appears or goes away. A taller bubble (hint line) grows upward over the map's bottom edge. */
+.main-screen .map-key {
+  min-height: var(--guide-room);
+  align-items: flex-end;
+  align-content: flex-end;
+}
+.guide-bubble {
+  position: fixed;
+  max-width: min(720px, calc(100vw - 480px));
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 2px solid var(--guide);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  pointer-events: auto;
+}
+.guide-portrait {
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--guide-tint);
+  color: var(--guide);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+}
+.guide-body { min-width: 0; }
+.guide-speaker { margin: 0; font-size: 11px; font-weight: 700; color: var(--guide); letter-spacing: 0.04em; text-transform: uppercase; }
+.guide-line { margin: 2px 0 6px; font-size: 14px; line-height: 1.35; }
+.guide-foot { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-2); }
+.guide-dots { display: inline-flex; gap: 3px; }
+.guide-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--landmark); }
+.guide-dots i.on { background: var(--guide); }
+button.guide-skip { min-height: 24px; padding: 0; margin-left: auto; font-size: 11px; }
+button.guide-got-it.small { min-height: 24px; padding: 0 10px; font-size: 12px; }
+button.guide-got-it {
+  min-height: 32px;
+  background: var(--guide);
+  border-color: var(--guide);
+  color: var(--on-dark);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-outline, .guide-arrow { animation: none; }
+}
+
+/* ---------- Rival replay, NEW dots (S5a §3.5) ---------- */
+.tile.tile-flash {
+  outline: 4px solid var(--rival);
+  outline-offset: 1px;
+  background: var(--rival-tint);
+  animation: tile-flash 0.6s ease-out 1;
+}
+@keyframes tile-flash { 0% { background: var(--rival); } 100% { background: var(--rival-tint); } }
+/* S5d: one fixed place for the whole replay (centred at the top of the map); centred with
+   margins, not transform, so the fade-in (banner-in moves transform) can't shift it sideways. */
+.replay-banner {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0 auto;
+  z-index: 3;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--rival);
+  color: var(--on-dark);
+  font-weight: 700;
+  white-space: nowrap;
+  animation: banner-in 0.25s ease-out;
+}
+.replay-count { margin-left: 10px; font-weight: 400; opacity: 0.8; font-size: 12px; }
+.new-dot {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--rival);
+  color: var(--on-dark);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 14px;
+}
+button.block-link {
+  min-height: 0;
+  padding: 0 3px;
+  border: none;
+  border-bottom: 1px dashed var(--rival);
+  border-radius: 0;
+  background: none;
+  color: var(--rival);
+  font-weight: 700;
+}
+.card-rival h3, .rival-heading { color: var(--rival); }
+.card-police h3 { color: var(--suspicion); }
+.card-trust h3 { color: var(--trust); }
+
+/* ---------- Grey blocks: faint customer dots during planning (S5a §3.6) ---------- */
+.tile-scenery { position: relative; }
+.customer-dots { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.customer-dots i {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--info);
+  opacity: 0;
+  animation: customer-out 4.5s linear infinite;
+}
+.customer-dots i:nth-child(2) { animation-delay: 1.5s; --dx: -30px; }
+.customer-dots i:nth-child(3) { animation-delay: 3s; --dx: 20px; --dy: 24px; }
+@keyframes customer-out {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 0.35; }
+  100% { opacity: 0; transform: translate(var(--dx, 34px), var(--dy, -18px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .customer-dots { display: none; }
+}
+
+/* Title: Guide me checkbox; How to play short version */
+.guide-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 4px;
+  font-weight: 600;
+  color: var(--guide);
+  cursor: pointer;
+}
+.guide-check input { width: 18px; height: 18px; accent-color: var(--guide); }
+.how-short { margin: 6px 0 12px; padding-left: 22px; line-height: 1.6; font-size: 15px; }
+.how-full summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
+
+/* Fees: each level is a button with its result preview under it */
+.fee-choice { display: flex; flex-direction: column; min-width: 0; }
+.fee-choice .fee-button { width: 100%; text-align: left; }
+/* S5d: one result line under all three cards (the hovered card, else the chosen one). */
+.fee-result { margin: 0 0 10px; min-height: 22px; }
+/* S5d: the cards stack full-width so "¥250/block · Trust +1" stays on one line (no wrapping). */
+.tab-body .fee-buttons { grid-template-columns: 1fr; }
+.fee-card-line { white-space: nowrap; }
+.fee-trust { color: var(--trust); font-weight: 600; }
