@@ -1,10 +1,10 @@
 // Street Life animation layer, drawn over the map (M8). Visual only.
-// Dots walk along the roads between tiles (see streetRoutes.ts) on a <canvas>;
+// Customers walk along the roads between tiles (see streetRoutes.ts) on a <canvas>;
 // income numbers are HTML with a CSS float-up animation.
 // Skip: the Skip button, a click anywhere on the map, or the Space / Esc key.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { streetLifeSettings as S } from '../animationSettings';
+import { streetLifeSettings as S, type CustomerKind } from '../animationSettings';
 import type { StreetLifePlan } from '../view/streetLifeView';
 import { measureGrid, pixelPath, pointAlong, toPixels, type GridLayout } from './streetLayout';
 
@@ -18,6 +18,39 @@ interface Props {
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+
+function drawCustomer(ctx: CanvasRenderingContext2D, kind: CustomerKind, x: number, y: number, step: number) {
+  const color = S.customers[kind].color;
+  ctx.fillStyle = '#283646';
+  ctx.fillRect(x - 3, y + 2, 2, 3 + step);
+  ctx.fillRect(x + 1, y + 2, 2, 3 - step);
+  ctx.fillStyle = color;
+  ctx.fillRect(x - 3, y - 2, 6, 5);
+  ctx.fillStyle = '#f6d4a5';
+  ctx.fillRect(x - 2, y - 5, 4, 4);
+  ctx.fillStyle = kind === 'sailors' ? '#fff7df' : color;
+  ctx.fillRect(x - 3, y - 6, 6, 2);
+  if (kind === 'merchants') {
+    ctx.fillStyle = '#9d7047';
+    ctx.fillRect(x + 2, y, 3, 3);
+  }
+}
+
+export function StreetLifeLegend() {
+  return (
+    <>
+      <h2>Street Life</h2>
+      <ul className="street-life-key" aria-label="Customers">
+        {Object.values(S.customers).map((customer) => (
+          <li key={customer.label}>
+            <i style={{ backgroundColor: customer.color }} aria-hidden="true" />
+            {customer.label}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 export default function StreetLife({ plan, cols, rows, onDone }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -63,7 +96,7 @@ export default function StreetLife({ plan, cols, rows, onDone }: Props) {
     [plan, layout],
   );
 
-  // Draw the walking dots.
+  // Draw small silhouettes so they fit the existing road lanes.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || still || !layout) return;
@@ -84,10 +117,8 @@ export default function StreetLife({ plan, cols, rows, onDone }: Props) {
         if (p < 0 || p > 1) return;
         const { x, y } = pointAlong(paths[i], ease(p));
         ctx.globalAlpha = p > 0.9 ? (1 - p) / 0.1 : 1; // fade as it steps inside
-        ctx.fillStyle = S.customers[d.kind].color;
-        ctx.beginPath();
-        ctx.arc(x, y, S.dotRadius, 0, Math.PI * 2);
-        ctx.fill();
+        const step = Math.sin(t * 20 + i) >= 0 ? 1 : -1;
+        drawCustomer(ctx, d.kind, x, y, step);
       });
       ctx.globalAlpha = 1;
       frame = requestAnimationFrame(draw);
@@ -153,13 +184,6 @@ export default function StreetLife({ plan, cols, rows, onDone }: Props) {
           ))}
         </div>
       )}
-      <div className="street-life-key" aria-hidden="true">
-        {Object.values(S.customers).map((c) => (
-          <span key={c.label}>
-            <i style={{ background: c.color }} /> {c.label}
-          </span>
-        ))}
-      </div>
       <button
         className="skip"
         onClick={(e) => {

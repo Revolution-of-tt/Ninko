@@ -55,9 +55,9 @@ export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: 
         </ul>
       )}
 
-      {v.buy && (
+      {v.buy && v.mode !== 'buyBuild' && (
         <section>
-          <h3>1 · Buy</h3>
+          <h3>Buy</h3>
           {(v.buy.earns || v.buy.guards !== 'None needed') && (
             <p className="muted small">
               {[v.buy.earns, v.buy.guards !== 'None needed' ? `Guard: ${v.buy.guards}` : null].filter(Boolean).join(' · ')}
@@ -97,7 +97,7 @@ export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: 
 
       {canBuild && (
         <section>
-          <h3>{v.mode === 'build' ? 'Build' : '2 · Build'}</h3>
+          <h3>Build a business</h3>
           <div className="business-rows" role="radiogroup">
             {v.businesses.map((b) => (
               <BusinessRowButton key={b.id} row={b} chosen={choice === b.id} disabled={b.locked !== null} onPick={() => setChoice(b.id)} />
@@ -119,6 +119,23 @@ export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: 
             </>
           )}
         </section>
+      )}
+
+      {v.mode === 'buyBuild' && v.buy && (
+        <div className="land-only">
+          <ConfirmButton
+            state={state}
+            move={{ kind: 'buy', blockId }}
+            className="wide"
+            disabled={!v.buy.preview.ok || over}
+            onClick={() => game.buy(blockId)}
+            guide="buy"
+            chips={false}
+          >
+            {v.buy.label}
+          </ConfirmButton>
+          {!v.buy.preview.ok && <p className="muted small">{v.buy.preview.error}</p>}
+        </div>
       )}
 
       {v.convert.length > 0 && (

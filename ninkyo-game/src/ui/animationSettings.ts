@@ -23,13 +23,11 @@ export const streetLifeSettings = {
   /** Every Shops block gets a few dots so the shopping street looks alive (no effect on rent). */
   shopDots: [3, 5] as const,
 
-  /** Dot radius in pixels. */
-  dotRadius: 4,
   /** How far from the middle of the road a dot may walk, as a share of the road's width. */
   laneSpread: 0.3,
 
   /**
-   * Placeholder colours (kept by the designer for Stage 1). Each source block sends these
+   * Each source block sends these
    * kinds of customers: Workers from the Factory, Sailors from the Port, Salarymen from the
    * Offices and Station, Merchants from the Station and Shrine.
    */

@@ -20,7 +20,7 @@ import {
   type GameState,
   type MovePreview,
 } from '../../engine';
-import { businessFacts, convertRows, moveLabel, sellOption, staffOption, type ConvertRow, type SellOption, type StaffOption } from './ownBlockView';
+import { businessFacts, convertRows, moveLabel, openingText, sellOption, staffOption, type ConvertRow, type SellOption, type StaffOption } from './ownBlockView';
 import { raidOption } from './fightPanelView';
 import { greyPanelBadges, stallRowLine } from './greyView';
 import { tileView } from './tileView';
@@ -103,7 +103,7 @@ function businessRows(state: GameState, block: Block, data: GameData): BusinessR
     id: b.id,
     name: businessName(b.id, data),
     cost: formatYen(b.buildCost),
-    opens: b.buildMonths === 0 ? 'Opens this month' : b.buildMonths === 1 ? 'Opens in 1 month' : `Opens in ${b.buildMonths} months`,
+    opens: openingText(state.month, b.buildMonths, data),
   }));
 }
 
@@ -173,7 +173,7 @@ export function blockPanelView(state: GameState, blockId: string, data: GameData
         guards: guardsText(guardsFor(block, data)),
         earns,
         preview,
-        label: moveLabel('Buy', preview),
+        label: moveLabel(zone.canBuild ? 'Buy land only' : 'Buy', preview),
       },
       businesses: zone.canBuild ? businessRows(state, block, data) : [],
     };

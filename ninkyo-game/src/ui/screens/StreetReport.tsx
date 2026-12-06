@@ -3,6 +3,7 @@ import { gameData } from '../../data';
 import ConfirmButton, { PreviewChips } from '../preview/ConfirmButton';
 import StaffAll from '../StaffAll';
 import Tip from '../Tip';
+import TownArt from '../TownArt';
 import type { GameApi } from '../useGame';
 import { paydayWarning } from '../view/paydayWarning';
 import { streetReportView, withBlockLinks } from '../view/reportsView';
@@ -96,9 +97,12 @@ export default function StreetReport({ game, onStart }: { game: GameApi; onStart
             <h3>Ready to open</h3>
             {v.ready.items.map((r) => (
               <div key={r.blockId} className="ready-row">
-                <span>
-                  {r.text}
-                  {r.error && <span className="muted small"> · {r.error}</span>}
+                <span className="ready-description">
+                  <TownArt kind={r.businessId} />
+                  <span>
+                    {r.text}
+                    {r.error && <span className="muted small"> · {r.error}</span>}
+                  </span>
                 </span>
                 <span className="ready-action">
                   <ConfirmButton

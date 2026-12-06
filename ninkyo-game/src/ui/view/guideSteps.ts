@@ -120,13 +120,11 @@ export function guideNumbers(ctx: GuideContext): GuideNumbers {
   const { state, data } = ctx;
   const first = yourBusinesses(state)[0];
   const type = first?.business?.type ?? guideSettings.suggestedBusiness;
-  const staff = data.businesses.find((b) => b.id === type)?.gangMembers ?? 0;
   const bigger = data.businesses.find((b) => (data.unlock[b.id] ?? 1) > 1);
   const check = biggerCheck(state, data, ctx.selected);
   return {
     landmark: landmarkNear(guideSpace(state, data), state, data),
     business: businessName(type as never, data),
-    staff,
     recruit: Math.max(1, 1 - freeAfterOpening(state, data)),
     raidAt: data.suspicion.raidAt,
     warnAt: data.suspicion.warnAt,

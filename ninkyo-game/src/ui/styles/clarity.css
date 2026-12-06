@@ -226,26 +226,19 @@ button.guide-got-it {
   animation: tile-flash 0.6s ease-out 1;
 }
 @keyframes tile-flash { 0% { background: var(--rival); } 100% { background: var(--rival-tint); } }
-/* S5d: one fixed place for the whole replay (centred at the top of the map); centred with
-   margins, not transform, so the fade-in (banner-in moves transform) can't shift it sideways. */
 .replay-banner {
-  position: absolute;
-  top: 12px;
-  left: 0;
-  right: 0;
-  width: max-content;
-  max-width: calc(100% - 24px);
-  margin: 0 auto;
-  z-index: 3;
-  padding: 8px 14px;
+  min-height: 64px;
+  padding: 10px 12px;
   border-radius: 6px;
-  background: var(--rival);
-  color: var(--on-dark);
+  background: var(--rival-tint);
+  color: var(--rival);
   font-weight: 700;
-  white-space: nowrap;
   animation: banner-in 0.25s ease-out;
 }
-.replay-count { margin-left: 10px; font-weight: 400; opacity: 0.8; font-size: 12px; }
+.replay-count { display: block; margin-top: 4px; font-weight: 400; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .tile.tile-flash, .replay-banner { animation: none; }
+}
 .new-dot {
   display: inline-block;
   padding: 0 4px;
@@ -266,34 +259,9 @@ button.block-link {
   color: var(--rival);
   font-weight: 700;
 }
-.card-rival h3, .rival-heading { color: var(--rival); }
+.card-rival h3 { color: var(--rival); }
 .card-police h3 { color: var(--suspicion); }
 .card-trust h3 { color: var(--trust); }
-
-/* ---------- Grey blocks: faint customer dots during planning (S5a §3.6) ---------- */
-.tile-scenery { position: relative; }
-.customer-dots { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.customer-dots i {
-  position: absolute;
-  left: 50%;
-  top: 55%;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--info);
-  opacity: 0;
-  animation: customer-out 4.5s linear infinite;
-}
-.customer-dots i:nth-child(2) { animation-delay: 1.5s; --dx: -30px; }
-.customer-dots i:nth-child(3) { animation-delay: 3s; --dx: 20px; --dy: 24px; }
-@keyframes customer-out {
-  0% { opacity: 0; transform: translate(0, 0); }
-  15% { opacity: 0.35; }
-  100% { opacity: 0; transform: translate(var(--dx, 34px), var(--dy, -18px)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .customer-dots { display: none; }
-}
 
 /* Title: Guide me checkbox; How to play short version */
 .guide-check {

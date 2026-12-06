@@ -1,0 +1,146 @@
+/* Flat town symbols share a 64:44 drawing space in tiles and business choices. */
+.town-art {
+  --roof: #397269;
+  --wall: #fff0cb;
+  --trim: #784b39;
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  aspect-ratio: 64 / 44;
+  flex-shrink: 0;
+}
+
+.town-art > i { position: absolute; display: block; }
+.art-body {
+  inset: 43% 15% 9%;
+  border-radius: 2px;
+  background: var(--wall);
+}
+.art-roof {
+  inset: 11% 6% 45%;
+  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+  background: var(--roof);
+}
+.art-detail {
+  inset: 63% 40% 9%;
+  background: var(--trim);
+  border-radius: 2px 2px 0 0;
+}
+
+.art-lot .art-body {
+  inset: 19% 12%;
+  border: 1px dashed #6b8564;
+  border-radius: 4px;
+  background: #cdddb8;
+}
+.art-lot .art-roof, .art-lot .art-detail { display: none; }
+
+.art-r .art-detail { inset-inline: 24% 60%; box-shadow: 17px 0 0 -1px #af8b55; }
+.art-hq { --roof: #283c54; --wall: #e4d4b5; }
+.art-hq .art-detail { inset: 60% 32% 9%; border-top: 3px solid #b49b72; }
+.art-sho, .art-rest, .art-bar { --roof: #bc654d; }
+.art-sho .art-detail, .art-rest .art-detail, .art-bar .art-detail {
+  inset: 58% 19% 14%;
+  background: repeating-linear-gradient(90deg, var(--awning, #394f5f) 0 25%, transparent 25% 33.333%);
+  border-radius: 0;
+}
+.art-bar { --roof: #624b59; --awning: #913e3a; }
+.art-rest { --roof: #ab6e46; --awning: #355a51; }
+.art-stall .art-roof {
+  inset: 15% 9% 47%;
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+  background: repeating-linear-gradient(90deg, #d5a247 0 25%, #f6d17b 25% 50%);
+}
+.art-stall .art-body { inset: 43% 19% 12%; background: #815944; }
+.art-stall .art-detail { inset: 55% 24% 27%; background: #fff0cb; }
+.art-ent { --roof: #665987; --wall: #e5d3dc; }
+.art-ent .art-roof { clip-path: none; border-radius: 5px 5px 1px 1px; }
+.art-ent .art-detail { inset-inline: 29%; background: #a67b59; }
+.art-gam { --roof: #3d4956; --wall: #d7bfa7; }
+.art-gam .art-detail { inset-inline: 28%; border-top: 3px solid #a86a40; }
+
+.art-stn { --roof: #52749a; }
+.art-stn .art-body { inset-inline: 12% 27%; }
+.art-stn .art-roof { right: 18%; }
+.art-stn .art-detail {
+  inset: 19% 3% 7% 76%;
+  border-inline: 2px solid #4f5d61;
+  background: repeating-linear-gradient(0deg, #4f5d61 0 2px, transparent 2px 6px);
+  border-radius: 0;
+}
+.art-shr .art-roof { inset: 10% 8% 74%; clip-path: none; border-radius: 3px; background: #ab4435; }
+.art-shr .art-body { inset: 39% 17% 17%; border-inline: 5px solid #ab4435; background: none; }
+.art-shr .art-detail { inset: 32% 13% 58%; background: #ab4435; border-radius: 0; }
+.art-kob { --roof: #394e68; --wall: #e3ded1; }
+.art-kob .art-detail { inset: 44% 39% 29%; background: #d9aa59; clip-path: polygon(0 0, 100% 0, 92% 63%, 50% 100%, 8% 63%); }
+.art-port .art-body { inset: 12% 4%; background: #70b7b4; }
+.art-port .art-roof { inset: 40% 52% 23% 5%; clip-path: none; background: #997052; }
+.art-port .art-detail { inset: 41% 14% 23% 33%; background: #fff1cf; border-radius: 40% 30% 35% 30%; transform: rotate(-12deg); }
+.art-fac .art-body { inset: 34% 12% 9%; background: #8a8377; }
+.art-fac .art-roof { inset: 21% 11% 37%; clip-path: polygon(0 34%, 28% 0, 28% 34%, 57% 0, 57% 34%, 85% 0, 85% 34%, 100% 34%, 100% 100%, 0 100%); background: #5d6669; }
+.art-fac .art-detail { inset: 6% 15% 56% 76%; background: #515a60; }
+.art-off .art-body { inset: 12% 19% 8%; background: #9eb3ad; }
+.art-off .art-roof { inset: 14% 16% 74%; clip-path: none; background: #627e80; }
+.art-off .art-detail { inset: 37% 25% 18%; background: repeating-linear-gradient(90deg, #eef0d8 0 19%, transparent 19% 40%); }
+
+.tile-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1 1 28px;
+  width: 100%;
+  min-height: 15px;
+  overflow: hidden;
+}
+
+.tile-art .town-art {
+  position: absolute;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: 58px;
+}
+
+.tile-state-art { display: none; position: absolute; }
+.tile:is([data-status='building'], [data-status='demolition'], [data-status='closed']) .town-art { opacity: .48; }
+.tile:is([data-status='building'], [data-status='demolition']) .tile-state-art {
+  display: block;
+  height: 76%;
+  width: min(54px, 82%);
+  border: 2px solid #654931;
+  background:
+    linear-gradient(30deg, transparent 47%, #654931 48% 51%, transparent 52%),
+    linear-gradient(-30deg, transparent 47%, #654931 48% 51%, transparent 52%);
+}
+.tile[data-status='ready'] .tile-state-art {
+  display: block;
+  bottom: 8%;
+  width: 18px;
+  height: 10px;
+  background: #fff2c8;
+  border: 2px solid #805823;
+  border-radius: 2px;
+}
+.tile[data-status='open'] .art-detail { background: #ffe09b; }
+.tile[data-status='open'] .tile-state-art {
+  display: block;
+  bottom: 10%;
+  right: 8%;
+  width: 10px;
+  height: 10px;
+  background: #f9e0a0;
+  border: 2px solid #74592d;
+  border-radius: 50%;
+}
+.tile[data-status='closed'] .tile-state-art {
+  display: block;
+  width: 30px;
+  height: 8px;
+  border-block: 2px solid #7a332b;
+  background: #d58a6d;
+  transform: rotate(-15deg);
+}
+.tile:is([data-status='ready'], [data-status='unguarded']) .tile-sub { color: #664515; font-weight: 700; }
+.tile[data-status='closed'] .tile-sub { color: var(--fight); font-weight: 700; }
+.tile[data-status='open'] .tile-sub { color: #285436; font-weight: 700; }
+.business-row .town-art { width: 32px; }

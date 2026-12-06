@@ -140,7 +140,10 @@ describe('after the fight', () => {
 
   it('an unguarded Village: tile marked, Guard button in its Block panel', () => {
     const lost = setBlock(fightGame({ playerFree: 2 }), 'B1', { unguarded: true });
-    expect(tileView(block(lost, 'B1'), lost, data)).toMatchObject({ subline: 'Unguarded · earns nothing', unguarded: true });
+    expect(tileView(block(lost, 'B1'), lost, data)).toMatchObject({
+      subline: 'Unguarded · earns nothing',
+      status: { kind: 'unguarded', label: 'Unguarded' },
+    });
     expect(blockPanelView(lost, 'B1', data).guard?.label).toBe('Guard · uses 1 free gang member');
     const base = fightGame({ playerFree: 0 });
     const noFree = withFamily(setBlock(base, 'B1', { unguarded: true }), 'player', {

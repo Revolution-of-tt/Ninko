@@ -100,8 +100,8 @@ describe('Block panel', () => {
     expect(v.title).toBe('D2 · Empty space');
     expect(v.badges).toEqual([{ kind: 'bonus', text: 'Bonus · next to the Shrine · ×1.3 income' }]);
     expect(v.mode).toBe('buyBuild');
-    expect(v.buy).toMatchObject({ price: '¥2,250', label: 'Buy · ¥2,250' });
-    expect(v.businesses.find((b) => b.id === 'bar')).toMatchObject({ perMonth: 'about ¥2,080 a month', opens: 'Opens in 1 month' });
+    expect(v.buy).toMatchObject({ price: '¥2,250', label: 'Buy land only · ¥2,250' });
+    expect(v.businesses.find((b) => b.id === 'bar')).toMatchObject({ perMonth: 'about ¥2,080 a month', opens: 'Ready month 2 · staff to open' });
     expect(buildPreview(s, 'D2', 'bar', data).label).toBe('Buy + build Bar · ¥6,250');
   });
 

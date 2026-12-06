@@ -56,8 +56,7 @@ describe('guide steps (S5a §2.3)', () => {
       const built = play(s, { kind: 'buyBuild', blockId: space.id, type: 'bar' });
       const recruit = step(ctx(built));
       expect(recruit!.id).toBe('recruit');
-      const bar = data.businesses.find((b) => b.id === 'bar')!;
-      expect(recruit!.text).toBe(`Your bar will need ${bar.gangMembers} gang members. Recruit ${1 - freeAfterOpening(built, data)} more to keep a guard at home.`);
+      expect(recruit!.text).toBe(`Recruit ${1 - freeAfterOpening(built, data)} to keep a gang member free after opening.`);
 
       const { state: m1 } = guidedMonth1(s);
       expect(step(ctx(m1))!.id).toBe('endMonth');

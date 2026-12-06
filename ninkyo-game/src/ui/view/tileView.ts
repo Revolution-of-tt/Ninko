@@ -1,7 +1,7 @@
 // What each map tile shows (screens.md §3). Plain function, no React, so it can be tested.
 // All numbers come from the engine and the data file.
 
-import type { GameData } from '../../data';
+import type { BusinessId, GameData, ZoneCode } from '../../data';
 import { blockPrice, formatYen, isClosed, isOpen, needsStaff, ordersOf, salePrice, type Block, type GameState } from '../../engine';
 import { customerSourceText, customersTip } from './customerView';
 import { greyBadges, greyTip } from './greyView';
@@ -14,16 +14,15 @@ export interface TileView {
   kind: TileKind;
   title: string;
   subline: string;
+  art: ZoneCode | BusinessId;
+  /** Compact on-map state. The full explanation remains in the Block panel. */
+  status: { kind: 'building' | 'demolition' | 'ready' | 'open' | 'closed' | 'unguarded'; label: string } | null;
   /** Small tags on free empty spaces, e.g. "×1.3 income". */
   tags: string[];
   /** "?" hover tip for Station, Shrine, Police box, Village and Shops. */
   tooltip: string | null;
-  /** A business waiting for its gang members: hard to miss on the map. */
-  needsStaff: boolean;
   /** Stage 2: "Closed · until month N" after a won attack, or null. */
   closed: string | null;
-  /** Stage 2: a Village/Shops block whose guard was lost in a fight. */
-  unguarded: boolean;
   /** Stage 2: you ordered an attack on this block this month (only you see it). */
   raidOrdered: boolean;
 }
@@ -59,16 +58,6 @@ function closedText(block: Block, state: GameState, data: GameData): string | nu
 }
 
 function ownedSubline(block: Block, state: GameState, data: GameData): string {
-  // Closed comes first: a closed business isn't open, but it isn't being built either.
-  const closed = closedText(block, state, data);
-  if (closed) return closed;
-  if (block.unguarded) return 'Unguarded · earns nothing';
-  if (block.business && needsStaff(block, state.month, data)) return `Ready · needs ${guardsNeeded(block, data)}`;
-  if (block.business && !isOpen(block, state.month, data)) {
-    const b = data.businesses.find((x) => x.id === block.business!.type)!;
-    const stage = block.business.startedMonth > state.month ? 'Demolition' : 'Under construction';
-    return `${stage} · opens month ${block.business.startedMonth + b.buildMonths}`;
-  }
   if (block.zone === 'LOT' && !block.business) {
     return block.owner === 'player' ? `Sell ${formatYen(salePrice(block, state, data))}` : 'No guard needed';
   }
@@ -79,11 +68,11 @@ export function tileView(block: Block, state: GameState, data: GameData): TileVi
   const zone = data.town.zones.find((z) => z.code === block.zone);
   const base = {
     id: block.id,
+    art: block.business?.type ?? block.zone,
+    status: null,
     tags: [] as string[],
     tooltip: blockEffectText(block.zone, data),
-    needsStaff: block.business !== null && needsStaff(block, state.month, data),
     closed: closedText(block, state, data),
-    unguarded: block.unguarded === true,
     raidOrdered: ordersOf(state, 'player').some((o) => o.targetId === block.id),
   };
 
@@ -103,11 +92,34 @@ export function tileView(block: Block, state: GameState, data: GameData): TileVi
     };
   }
   const title = block.business ? businessName(block.business.type, data) : zoneTileName(block.zone, data);
+  const { status, subline } = ownedState(block, state, data, base.closed);
   return {
     ...base,
     kind: block.owner === 'player' ? 'you' : 'rival',
     title,
-    subline: ownedSubline(block, state, data),
+    subline,
+    status,
     tags: block.business ? [] : spaceTags(block, state, data),
+  };
+}
+
+function ownedState(block: Block, state: GameState, data: GameData, closed: string | null): Pick<TileView, 'status' | 'subline'> {
+  if (closed) {
+    const until = (block.business?.closed ?? block.closed!).until;
+    return { status: { kind: 'closed', label: until > data.game.months ? 'Closed' : `Until M${until}` }, subline: closed };
+  }
+  if (block.unguarded) return { status: { kind: 'unguarded', label: 'Unguarded' }, subline: 'Unguarded · earns nothing' };
+  const business = block.business;
+  if (!business) return { status: null, subline: ownedSubline(block, state, data) };
+  if (needsStaff(block, state.month, data)) {
+    const label = `Needs ${guardsNeeded(block, data)}`;
+    return { status: { kind: 'ready', label }, subline: `Ready · ${label.toLowerCase()}` };
+  }
+  if (isOpen(block, state.month, data)) return { status: { kind: 'open', label: 'Open' }, subline: ownedSubline(block, state, data) };
+  const opens = business.startedMonth + data.businesses.find((b) => b.id === business.type)!.buildMonths;
+  const demolition = business.startedMonth > state.month;
+  return {
+    status: { kind: demolition ? 'demolition' : 'building', label: `${data.staffing.onOpening ? 'Ready' : 'Opens'} M${opens}` },
+    subline: `${demolition ? 'Demolition' : 'Under construction'} · opens month ${opens}`,
   };
 }

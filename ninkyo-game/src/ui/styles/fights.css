@@ -1,20 +1,8 @@
 /* Stage 2 fight screens (placeholder style, same palette as Stage 1). */
 
 /* Map tiles */
-.tile-closed {
-  margin-top: 2px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--fight);
-}
-.tile-is-closed {
+.tile[data-status='closed'] {
   background-image: repeating-linear-gradient(45deg, transparent 0 8px, var(--fight-stripe) 8px 16px);
-}
-.tile-raid {
-  margin-top: 2px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--fight);
 }
 
 /* Rival box: free gang members jumped (S5b: rival vermilion, not a warning; always with its text) */

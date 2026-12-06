@@ -11,8 +11,6 @@ export interface GuideNumbers {
   landmark: string;
   /** The business you built ("Bar"), or the suggested one before you build. */
   business: string;
-  /** Gang members that business needs when it opens. */
-  staff: number;
   /** How many more to recruit so 1 stays free after it opens. */
   recruit: number;
   /** data: suspicion.raidAt, suspicion.warnAt, fights.response, fights.closeMonths, game.months, trust.loseAt */
@@ -57,14 +55,14 @@ export const guideText = {
   resetPlayer: 'Reset guide and tips',
 
   steps: {
-    payday: (_n: GuideNumbers) => 'Payday just came in. This is your cash for the month.',
+    payday: (_n: GuideNumbers) => 'Check your cash, then start planning.',
     pickSpace: (n: GuideNumbers) =>
-      n.landmark ? `Money comes from businesses. Pick this space by the ${n.landmark}.` : 'Money comes from businesses. Pick this Empty space.',
-    build: (n: GuideNumbers) => `A ${n.business.toLowerCase()} is a good start. Buy the space and build it.`,
+      n.landmark ? `Pick the outlined space by the ${n.landmark}.` : 'Pick the outlined Empty space.',
+    build: (n: GuideNumbers) => `Try a ${n.business.toLowerCase()}. Check the cost, then confirm.`,
     recruit: (n: GuideNumbers) =>
-      `Your ${n.business.toLowerCase()} will need ${n.staff} gang members. Recruit ${n.recruit} more to keep a guard at home.`,
-    endMonth: (_n: GuideNumbers) => "That's the month. End it and watch the street.",
-    staff: (n: GuideNumbers) => `Your ${n.business.toLowerCase()} is ready. Staff it to open it.`,
+      `Recruit ${n.recruit} to keep a gang member free after opening.`,
+    endMonth: (_n: GuideNumbers) => 'End the month to advance time.',
+    staff: (_n: GuideNumbers) => 'Staff the business to open it.',
     fees: (_n: GuideNumbers) => 'Low fees make the town trust you. Trust raises all income.',
     suspicion: (n: GuideNumbers) => `Your ${n.business.toLowerCase()} draws the police. At ${n.raidAt} they raid you.`,
     defense: (n: GuideNumbers) =>

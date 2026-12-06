@@ -45,13 +45,14 @@ export default function RivalReplay({ entries, onStep, onDone }: Props) {
   const entry = entries[Math.min(index, entries.length - 1)];
   return (
     <>
+      <h2>Rival’s turn</h2>
       <div className="replay-banner" role="status" key={index}>
         {entry ? replayLine(entry) : ''}
         <span className="replay-count">
           {Math.min(index + 1, entries.length)} / {entries.length}
         </span>
       </div>
-      <button className="skip" onClick={onDone}>
+      <button className="phase-skip" onClick={onDone}>
         Skip
       </button>
     </>

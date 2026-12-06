@@ -18,8 +18,12 @@ const tile = (s: ReturnType<typeof game>, id: string) => tileView(block(s, id), 
 const readyBar = () => nextMonth(build(buy(game(), 'A2'), 'A2', 'bar'));
 
 describe('map tiles', () => {
-  it('a business waiting for staff says "Ready · needs N"', () => {
-    expect(tile(readyBar(), 'A2')).toMatchObject({ title: 'Bar', subline: 'Ready · needs 2', needsStaff: true });
+  it('uses the same business art through construction, staffing and opening', () => {
+    const built = build(buy(game(), 'A2'), 'A2', 'bar');
+    const ready = nextMonth(built);
+    expect(tile(built, 'A2')).toMatchObject({ art: 'bar', status: { kind: 'building', label: 'Ready M2' } });
+    expect(tile(ready, 'A2')).toMatchObject({ art: 'bar', status: { kind: 'ready', label: 'Needs 2' }, subline: 'Ready · needs 2' });
+    expect(tile(staff(ready, 'A2'), 'A2')).toMatchObject({ art: 'bar', status: { kind: 'open', label: 'Open' } });
   });
 
   it('your Empty space shows what a sale pays; the rival’s needs no guard', () => {
@@ -54,8 +58,8 @@ describe('Block panel', () => {
     expect(v.sell!.label).toMatch(/^Sell · ¥[\d,]+ \(the business is lost\)$/);
     expect(v.convert).toHaveLength(5);
     expect(v.convert.find((r) => r.id === 'bar')!.current).toBe(true);
-    expect(v.convert.find((r) => r.id === 'rest')).toMatchObject({ cost: '¥3,500', costNote: '¥2,500 build + ¥1,000 demolition', opens: 'Opens month 3' });
-    expect(convertPreview(readyBar(), 'A2', 'rest', data).label).toBe('Convert to Restaurant · ¥3,500 · opens month 3');
+    expect(v.convert.find((r) => r.id === 'rest')).toMatchObject({ cost: '¥3,500', costNote: '¥2,500 build + ¥1,000 demolition', opens: 'Ready month 3 · staff to open' });
+    expect(convertPreview(readyBar(), 'A2', 'rest', data).label).toBe('Convert to Restaurant · ¥3,500');
   });
 
   it('a business started this month: "Can sell from next month"', () => {

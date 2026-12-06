@@ -33,6 +33,12 @@ export function moveLabel(action: string, p: MovePreview): string {
   return `${action} · ${formatYen(p.cost)}${hire}`;
 }
 
+export function openingText(month: number, monthsToBuild: number, data: GameData): string {
+  if (monthsToBuild === 0) return 'Opens this month';
+  const when = `month ${month + monthsToBuild}`;
+  return data.staffing.onOpening ? `Ready ${when} · staff to open` : `Opens ${when}`;
+}
+
 /** "Pays back in ~4 months on land you own" (engine paybackMonths; same income as "about ¥/month"). */
 function paybackText(state: GameState, block: Block, b: Business, data: GameData, extraCost: number): string {
   const months = paybackMonths(state, 'player', block, b.id, data, extraCost);
@@ -118,7 +124,7 @@ export interface StaffAllView {
 }
 
 export interface ReadyToOpenView {
-  items: { blockId: string; text: string; label: string; error: string | null }[];
+  items: { blockId: string; businessId: BusinessId; text: string; label: string; error: string | null }[];
   /** "Staff all", when any business is waiting. */
   all: StaffAllView | null;
 }
@@ -131,7 +137,13 @@ export function readyToOpen(state: GameState, data: GameData): ReadyToOpenView {
   const items = waiting.map((b) => {
     const business = data.businesses.find((x) => x.id === b.business!.type)!;
     const preview = previewMove(state, 'player', staffAction(state, 'player', b.id, data, HIRE));
-    return { blockId: b.id, text: `${business.name} on ${b.id} (needs ${business.gangMembers})`, label: shortCost(preview), error: preview.error };
+    return {
+      blockId: b.id,
+      businessId: business.id,
+      text: `${business.name} on ${b.id} (needs ${business.gangMembers})`,
+      label: shortCost(preview),
+      error: preview.error,
+    };
   });
   if (waiting.length === 0) return { items, all: null };
   return { items, all: staffAllView(state, waiting.length, data) };
@@ -180,7 +192,7 @@ export function convertRows(state: GameState, block: Block, data: GameData): Con
     name: businessName(b.id, data),
     cost: formatYen(b.buildCost + fee),
     costNote: `${formatYen(b.buildCost)} build + ${formatYen(fee)} demolition`,
-    opens: `Opens month ${state.month + data.converting.demolishMonths + b.buildMonths}`,
+    opens: openingText(state.month, data.converting.demolishMonths + b.buildMonths, data),
     current: b.id === old.id,
   }));
 }
@@ -189,7 +201,6 @@ export function convertRows(state: GameState, block: Block, data: GameData): Con
 export function convertPreview(state: GameState, blockId: string, type: BusinessId, data: GameData) {
   const preview = previewMove(state, 'player', convertAction(state, 'player', blockId, type, data, HIRE));
   const business = data.businesses.find((b) => b.id === type)!;
-  const opens = state.month + data.converting.demolishMonths + business.buildMonths;
-  const label = `${moveLabel(`Convert to ${business.name}`, preview)}${preview.ok ? ` · opens month ${opens}` : ''}`;
+  const label = moveLabel(`Convert to ${business.name}`, preview);
   return { preview, label };
 }

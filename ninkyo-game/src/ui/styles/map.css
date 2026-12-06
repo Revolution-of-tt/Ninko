@@ -23,24 +23,30 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding: clamp(4px, 0.9vh, 8px) 6px; /* S5d: 6px sides so id + NEW + RIVAL fit at 1280 px */
+  gap: 2px;
+  padding: 4px 5px;
   overflow: hidden;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  cursor: pointer;
+  background: #d8e7c8;
+  border: 2px solid transparent;
+  border-radius: 5px;
   min-width: 0;
+  min-height: 0;
+  text-align: left;
+  color: var(--text);
+}
+
+button.tile:hover {
+  background-color: #e4edce;
 }
 
 .tile:focus-visible,
 .tile.selected {
-  outline: 4px solid var(--select);
+  outline: 3px solid var(--select);
   outline-offset: 1px;
 }
 
 .tile-you {
-  border: 2px solid var(--you);
+  border-color: var(--you);
 }
 
 .tile-rival {
@@ -49,75 +55,83 @@
 
 .tile-landmark,
 .tile-scenery {
-  background: var(--landmark);
+  background: #c8ddd3;
 }
 
-/* S5d: fixed-height badge row (NEW + RIVAL never push the title down); the top lines never
-   shrink, only the tags at the bottom give way when a tile is short. */
-.tile-top {
+.tile-top, .map-legend, .map-legend span {
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 20px;
-  flex-shrink: 0;
-  white-space: nowrap;
-  min-width: 0;
-  overflow: hidden;
+  gap: 5px;
 }
-.tile-top > * { flex-shrink: 0; }
-/* Compact badges on tiles so id + NEW + RIVAL fit a 1280-px-wide window. */
-.tile-top { gap: 3px; }
-.tile-top .tile-id { font-size: 10px; }
-.tile-top .badge { font-size: 9px; padding: 0 2px; line-height: 14px; letter-spacing: -0.2px; }
-.tile-top .new-dot { padding: 0 2px; }
-.tile-top .tip { width: 16px; height: 16px; font-size: 11px; }
+
+.map-legend {
+  justify-content: flex-end;
+  gap: 12px;
+  padding-right: 4px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-2);
+}
+
+.tile-top { gap: 4px; min-height: 14px; flex: 0 0 auto; }
+.tile-top .new-dot { padding: 0 3px; line-height: 12px; font-size: 8px; }
+.tile-help, .tile-attack-mark { margin-left: auto; font-size: 11px; line-height: 12px; }
+.tile-help { color: var(--text-2); }
+.tile-attack-mark { color: var(--fight); }
+.owner-mark { display: inline-block; width: 8px; height: 8px; flex-shrink: 0; }
+.owner-you { background: var(--you); border-radius: 1px; }
+.owner-rival { background: var(--rival); transform: rotate(45deg) scale(.82); }
+
 .tile-title,
-.tile-sub,
-.tile-raid {
+.tile-sub {
   flex-shrink: 0;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tile-id {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--text-2);
+  font-variant-numeric: tabular-nums;
 }
 
-/* S5d: the title never shrinks under the lines below it. Up to 2 lines (narrow windows), then "…". */
 .tile-title {
-  font-weight: 600;
-  line-height: 1.2;
-  overflow: hidden;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 
 .tile-sub {
-  font-size: 12px;
+  font-size: 10px;
+  line-height: 12px;
   color: var(--text-2);
+  white-space: nowrap;
 }
 
 .tile-tags {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: auto;
-  min-height: 0;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  align-items: baseline;
+}
+.tile-tags .tag {
+  min-width: 0;
   overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 9px;
+  line-height: 12px;
+  padding: 0 2px;
 }
-
-.badge {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 3px;
-  border: 1px solid var(--text);
-}
-
-.badge-you {
-  background: var(--you);
-  border-color: var(--you);
-  color: var(--on-dark);
+.tile-extra-tags {
+  flex-shrink: 0;
+  font-size: 9px;
+  color: var(--text-2);
 }
 
 .tag {
@@ -190,21 +204,8 @@
   border: 1px solid var(--border);
 }
 
-.key-you {
-  border: 2px solid var(--you);
-}
-
-.key-rival {
-  border: 2px dashed var(--rival);
-}
-
 .key-landmark {
   background: var(--landmark);
-}
-
-/* Block panel open: dim every tile except the selected one */
-.town-grid.dimmed .tile:not(.selected) {
-  opacity: 0.4;
 }
 
 /* Street Life animation (M8) */
@@ -272,22 +273,20 @@
 }
 
 .street-life-key {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  display: flex;
-  gap: 12px;
-  padding: 6px 10px;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 6px;
-  font-size: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .street-life-key i {
   display: inline-block;
-  width: 10px;
+  width: 8px;
   height: 10px;
-  border-radius: 50%;
+  margin-right: 6px;
+  border-radius: 4px 4px 2px 2px;
   vertical-align: middle;
 }
 
@@ -298,21 +297,4 @@
   background: var(--text);
   color: var(--on-dark);
   border-color: var(--text);
-}
-
-.street-life-panel {
-  padding: 16px;
-}
-
-.tile-sub.needs-staff {
-  color: var(--money-out);
-  font-weight: 700;
-}
-
-.badge-rival {
-  color: var(--rival);
-  border-color: var(--rival);
-}
-.tile-scenery .tile-sub {
-  color: var(--info);
 }

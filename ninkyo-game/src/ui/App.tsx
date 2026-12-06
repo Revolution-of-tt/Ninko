@@ -10,7 +10,7 @@ import SidePanel from './SidePanel';
 import TopBar from './TopBar';
 import TownMap from './TownMap';
 import { streetLifeSettings } from './animationSettings';
-import StreetLife from './screens/StreetLife';
+import StreetLife, { StreetLifeLegend } from './screens/StreetLife';
 import GuideLayer from './guide/GuideLayer';
 import { useGuide } from './guide/useGuide';
 import { useGame } from './useGame';
@@ -43,14 +43,10 @@ export default function App() {
           <TownMap
             state={replay.state}
             selected={null}
-            onSelect={() => {}}
             flash={entry ? entryBlock(entry) : null}
-            overlay={<RivalReplay entries={replay.entries} onStep={setReplayStep} onDone={game.finishReplay} />}
           />
-          <aside className="side-panel street-life-panel">
-            <h2 className="rival-heading">Rival's turn</h2>
-            <p>Month {replay.state.month}: the rival makes its moves.</p>
-            <p className="muted">Press Space to skip.</p>
+          <aside className="side-panel phase-panel">
+            <RivalReplay entries={replay.entries} onStep={setReplayStep} onDone={game.finishReplay} />
           </aside>
         </div>
       </div>
@@ -66,16 +62,11 @@ export default function App() {
           <TownMap
             state={beforeResults}
             selected={null}
-            onSelect={() => {}}
             overlay={
               <StreetLife plan={plan} cols={state.town.width} rows={state.town.height} onDone={game.finishStreetLife} />
             }
           />
-          <aside className="side-panel street-life-panel">
-            <h2>Street Life</h2>
-            <p>Month {beforeResults.month}: customers are out in town.</p>
-            <p className="muted">Click the map or press Space to skip.</p>
-          </aside>
+          <aside className="side-panel phase-panel"><StreetLifeLegend /></aside>
         </div>
       </div>
     );
@@ -92,7 +83,6 @@ export default function App() {
             selected={game.selected}
             onSelect={game.select}
             newBlocks={screen === 'street' || screen === 'main' ? newBlocks : undefined}
-            dots={screen === 'main'}
           />
           <SidePanel game={game} onEndMonth={guide.endMonth} />
         </div>

@@ -3,66 +3,65 @@ import { gameData } from '../data';
 import type { GameState } from '../engine';
 import { tileView, type TileView } from './view/tileView';
 import { multiplierText } from './view/words';
+import TownArt from './TownArt';
 
 interface TileProps {
   v: TileView;
   selected: boolean;
-  onSelect: () => void;
+  onSelect?: () => void;
   /** S5a replay: this tile flashes vermilion right now. */
   flash: boolean;
   /** S5a: the rival changed this block this month (vermilion "NEW" dot). */
   isNew: boolean;
-  /** S5a: faint customer dots trickle out of grey blocks during planning. */
-  dots: boolean;
 }
 
-function Tile({ v, selected, onSelect, flash, isNew, dots }: TileProps) {
+function Tile({ v, selected, onSelect, flash, isNew }: TileProps) {
+  const Element = onSelect ? 'button' : 'div';
+  const ownership = v.kind === 'you' ? 'Your block' : v.kind === 'rival' ? 'Rival block' : null;
+  const attack = v.raidOrdered ? 'Attack ordered' : null;
+  const watched = v.tags.find((tag) => tag.startsWith('Suspicion'));
+  const tag = watched ?? v.tags[0];
+  const summary = [
+    v.id,
+    v.title,
+    ownership,
+    v.status?.kind === 'open' && 'Open',
+    v.subline,
+    ...v.tags,
+    attack,
+    isNew && 'Rival changed this block',
+  ].filter(Boolean).join(' · ');
   return (
-    <div
+    <Element
       data-tile={v.id}
-      className={`tile tile-${v.kind} ${selected ? 'selected' : ''} ${v.closed ? 'tile-is-closed' : ''} ${flash ? 'tile-flash' : ''}`}
-      role="button"
-      tabIndex={0}
-      aria-pressed={selected}
+      data-status={v.status?.kind}
+      className={`tile tile-${v.kind} ${selected ? 'selected' : ''} ${flash ? 'tile-flash' : ''}`}
+      type={onSelect ? 'button' : undefined}
+      aria-label={onSelect ? summary : undefined}
+      aria-pressed={onSelect ? selected : undefined}
+      title={v.tooltip ? `${summary}\n${v.tooltip}` : summary}
       onClick={onSelect}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onSelect()}
     >
       <div className="tile-top">
         <span className="tile-id">{v.id}</span>
-        {isNew && (
-          <span className="new-dot" title="The rival changed this block this month">
-            NEW
-          </span>
-        )}
-        {v.kind === 'you' && <span className="badge badge-you">YOU</span>}
-        {v.kind === 'rival' && <span className="badge badge-rival">RIVAL</span>}
-        {/* S5d: NEW + YOU/RIVAL + "?" don't fit one row: the "?" steps aside (the Block panel has the same facts). */}
-        {v.tooltip && !(isNew && (v.kind === 'you' || v.kind === 'rival')) && (
-          <span className="tip" tabIndex={0} aria-label={v.tooltip} onClick={(e) => e.stopPropagation()}>
-            ?<span className="tip-text">{v.tooltip}</span>
-          </span>
-        )}
+        {ownership && <i className={`owner-mark owner-${v.kind}`} aria-hidden="true" />}
+        {isNew && <span className="new-dot">NEW</span>}
+        {attack && <span className="tile-attack-mark" aria-hidden="true">⚔</span>}
+        {v.tooltip && !isNew && !attack && <span className="tile-help" aria-hidden="true">?</span>}
+      </div>
+      <div className="tile-art">
+        <TownArt kind={v.art} />
+        {v.status && <span className="tile-state-art" aria-hidden="true" />}
       </div>
       <div className="tile-title">{v.title}</div>
-      <div className={`tile-sub ${v.closed ? 'tile-closed' : v.needsStaff || v.unguarded ? 'needs-staff' : ''}`}>{v.subline}</div>
-      {v.raidOrdered && <div className="tile-raid">⚔ Attack ordered</div>}
-      {dots && v.kind === 'scenery' && (
-        <span className="customer-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-      )}
-      {v.tags.length > 0 && (
+      <div className="tile-sub">{v.status?.label ?? v.subline}</div>
+      {tag && (
         <div className="tile-tags">
-          {v.tags.map((t) => (
-            <span key={t} className={`tag ${t.startsWith('Suspicion') ? 'tag-watched' : 'tag-bonus'}`}>
-              {t}
-            </span>
-          ))}
+          <span className={`tag ${watched ? 'tag-watched' : 'tag-bonus'}`}>{tag}</span>
+          {v.tags.length > 1 && <span className="tile-extra-tags">+{v.tags.length - 1}</span>}
         </div>
       )}
-    </div>
+    </Element>
   );
 }
 
@@ -83,8 +82,6 @@ function MapKey() {
       <button className="details-toggle" aria-expanded onClick={() => setOpen(false)}>
         Hide key
       </button>
-      <span><i className="key-swatch key-you" /> Your block</span>
-      <span><i className="key-swatch key-rival" /> Rival block</span>
       <span><i className="key-swatch key-free" /> Free (price shown)</span>
       <span><i className="key-swatch key-landmark" /> Landmark / customers</span>
       <span><span className="new-dot">NEW</span> Rival changed it this month</span>
@@ -97,21 +94,23 @@ function MapKey() {
 interface Props {
   state: GameState;
   selected: string | null;
-  onSelect: (id: string | null) => void;
+  onSelect?: (id: string | null) => void;
   /** Drawn on top of the grid, e.g. the Street Life animation. */
   overlay?: ReactNode;
   flash?: string | null;
   newBlocks?: ReadonlySet<string>;
-  /** Faint customer dots on grey blocks (planning only). */
-  dots?: boolean;
 }
 
-export default function TownMap({ state, selected, onSelect, overlay, flash = null, newBlocks, dots = false }: Props) {
+export default function TownMap({ state, selected, onSelect, overlay, flash = null, newBlocks }: Props) {
   return (
-    <section className="map-area">
+    <section className="map-area" aria-label="Town map">
+      <div className="map-legend">
+        <span><i className="owner-mark owner-you" aria-hidden="true" /> Yours</span>
+        <span><i className="owner-mark owner-rival" aria-hidden="true" /> Rival</span>
+      </div>
       <div className="grid-wrap">
       <div
-        className={`town-grid ${selected ? 'dimmed' : ''}`}
+        className="town-grid"
         style={{ gridTemplateColumns: `repeat(${state.town.width}, 1fr)` }}
       >
         {state.town.blocks.map((block) => (
@@ -121,8 +120,7 @@ export default function TownMap({ state, selected, onSelect, overlay, flash = nu
             selected={selected === block.id}
             flash={flash === block.id}
             isNew={newBlocks?.has(block.id) ?? false}
-            dots={dots}
-            onSelect={() => onSelect(selected === block.id ? null : block.id)}
+            onSelect={onSelect && (() => onSelect(selected === block.id ? null : block.id))}
           />
         ))}
       </div>

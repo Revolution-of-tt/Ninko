@@ -11,6 +11,7 @@ import './ui/styles/end.css';
 import './ui/styles/fights.css';
 import './ui/styles/clarity.css';
 import './ui/styles/grey.css';
+import './ui/styles/town-art.css';
 
 const root = createRoot(document.getElementById('root')!);
 

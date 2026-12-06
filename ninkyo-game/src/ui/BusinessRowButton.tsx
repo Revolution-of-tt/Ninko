@@ -2,6 +2,7 @@
 // Opening time, payback, risk and the cost split live in the row's hover.
 
 import type { BusinessId } from '../data';
+import TownArt from './TownArt';
 import { signed } from './view/words';
 
 export interface RowFacts {
@@ -49,18 +50,22 @@ export default function BusinessRowButton({ row, chosen, disabled, rightText, on
       className={`business-row ${chosen ? 'chosen' : ''} ${disabled ? 'locked' : ''}`}
       onClick={onPick}
     >
-      <span className="row-top">
-        <strong>{row.name}</strong>
-        <span>{right}</span>
-      </span>
-      <span className="row-facts">
-        {row.perMonthShort} · {row.gangShort}{' '}
-        <span className="sus-chip" aria-label={`Suspicion ${signed(row.suspicionPerMonth)} a month`}>
-          👮 {signed(row.suspicionPerMonth)}
+      <TownArt kind={row.id} />
+      <span className="row-content">
+        <span className="row-top">
+          <strong>{row.name}</strong>
+          <span>{right}</span>
         </span>
-        {row.greyTag && <span className="grey-chip">{row.greyTag}</span>}
+        <span className="row-facts">
+          ~{row.perMonthShort} · {row.gangShort}{' '}
+          <span className="sus-chip" aria-label={`Suspicion ${signed(row.suspicionPerMonth)} a month`}>
+            👮 {signed(row.suspicionPerMonth)}
+          </span>
+          {row.greyTag && <span className="grey-chip">{row.greyTag}</span>}
+        </span>
+        {chosen && !disabled && <span className="row-opening">{row.opens}</span>}
+        {row.note && !row.locked && <span className="row-note">{row.note}</span>}
       </span>
-      {row.note && !row.locked && <span className="row-note">{row.note}</span>}
     </button>
   );
 }
