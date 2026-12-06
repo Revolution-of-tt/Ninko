@@ -302,7 +302,7 @@ button.confirm {
 }
 .ready-row .ready-action { justify-self: end; }
 .ready-description { display: flex; gap: 8px; align-items: center; }
-.ready-description .town-art { width: 36px; }
+.ready-description .town-art { width: 40px; height: 32px; }
 .ready-row .preview-chips { grid-column: 1 / -1; margin: 4px 0 0; justify-content: flex-start; }
 .report-notes {
   margin: 10px 0;
