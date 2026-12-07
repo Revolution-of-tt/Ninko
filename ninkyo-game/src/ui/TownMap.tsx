@@ -114,7 +114,7 @@ export default function TownMap({ state, selected, onSelect, overlay, flash = nu
   return (
     <section className="map-area" aria-label="Town map">
       <div className="map-legend">
-        {policeBox && <span className="tag tag-watched">Police box range · {watchedMultiplier} when Suspicion rises</span>}
+        {policeBox && <span className="tag police-range-key">Police box range · {watchedMultiplier} when Suspicion rises</span>}
         <span><i className="owner-mark owner-you" aria-hidden="true" /> Yours</span>
         <span><i className="owner-mark owner-rival" aria-hidden="true" /> Rival</span>
       </div>
