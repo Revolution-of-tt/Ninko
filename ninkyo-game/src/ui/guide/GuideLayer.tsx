@@ -98,8 +98,12 @@ function useLayout(t: GuideTarget | null, hintTile: string | null, stepKey: stri
   return layout;
 }
 
-function Outline({ r }: { r: Rect }) {
-  return <div className="guide-outline" style={{ left: r.left, top: r.top, width: r.width, height: r.height }} />;
+function Outline({ r, trace = false }: { r: Rect; trace?: boolean }) {
+  return (
+    <div className="guide-outline" style={{ left: r.left, top: r.top, width: r.width, height: r.height }} aria-hidden="true">
+      {trace && <span className="guide-border-trace" />}
+    </div>
+  );
 }
 
 const ARROW_TEXT = { down: '▼', up: '▲', left: '◀', right: '▶' };
@@ -130,12 +134,12 @@ export default function GuideLayer({ guide, onSkip }: Props) {
     : { left: 16, bottom: 16 };
 
   return (
-    <div className="guide-layer">
-      {step && rects.main && <Outline r={rects.main} />}
+    <div className="guide-layer" data-play-trace={traceEnabled}>
+      {step && rects.main && <Outline r={rects.main} trace />}
       {step && rects.arrow && <Arrow a={rects.arrow} />}
       {step && rects.also.map((r, i) => <Outline key={i} r={r} />)}
 
-      <div id="guide-bubble" className={`guide-bubble ${tip ? 'is-tip' : ''}`} data-play-trace={traceEnabled} style={bubbleStyle} role="status" aria-live="polite">
+      <div id="guide-bubble" className={`guide-bubble ${tip ? 'is-tip' : ''}`} style={bubbleStyle} role="status" aria-live="polite">
         <span className="guide-border-trace" aria-hidden="true" />
         <div className="guide-portrait" aria-hidden="true">
           {guideText.portrait}

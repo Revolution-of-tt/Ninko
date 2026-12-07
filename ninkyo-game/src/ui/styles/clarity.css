@@ -201,6 +201,7 @@ button.recruit-open { min-height: 32px; padding: 0 10px; font-size: 12px; font-w
 @keyframes guide-border-trace {
   to { --guide-trace-angle: 360deg; }
 }
+.guide-outline > .guide-border-trace { inset: -3px; }
 .guide-portrait {
   flex: 0 0 44px;
   height: 44px;
@@ -231,7 +232,7 @@ button.guide-got-it {
 }
 @media (prefers-reduced-motion: reduce) {
   .guide-arrow { animation: none; }
-  .guide-bubble[data-play-trace='false'] > .guide-border-trace { animation: none; }
+  .guide-layer[data-play-trace='false'] .guide-border-trace { animation: none; }
 }
 @media (forced-colors: active) {
   .guide-border-trace { display: none; }
