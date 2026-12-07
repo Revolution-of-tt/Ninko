@@ -134,6 +134,7 @@ export default function GuideLayer({ guide, onSkip }: Props) {
       {step && rects.also.map((r, i) => <Outline key={i} r={r} />)}
 
       <div id="guide-bubble" className={`guide-bubble ${tip ? 'is-tip' : ''}`} style={bubbleStyle} role="status" aria-live="polite">
+        <span className="guide-border-trace" aria-hidden="true" />
         <div className="guide-portrait" aria-hidden="true">
           {guideText.portrait}
         </div>

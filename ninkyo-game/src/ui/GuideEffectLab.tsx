@@ -26,6 +26,7 @@ export default function GuideEffectLab() {
   const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [previewMotion, setPreviewMotion] = useState(false);
   const canAnimate = effect.id !== 'plain' && (!reduceMotion || previewMotion);
+  const effectClass = effect.id === 'trace' ? 'guide-border-trace' : `effect-${effect.id}`;
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -85,7 +86,7 @@ export default function GuideEffectLab() {
             ))}
           </div>
           <div className="guide-bubble effect-lab-bubble" lang="en">
-            <div key={`${effect.id}-${playback}`} className={`effect-lab-decoration effect-${effect.id}`} data-paused={paused} aria-hidden="true">
+            <div key={`${effect.id}-${playback}`} className={`effect-lab-decoration ${effectClass}`} data-paused={paused} aria-hidden="true">
               {effect.id === 'ripple' && <><i /><i /><i /></>}
             </div>
             <div className="guide-portrait" aria-hidden="true">{guideText.portrait}</div>
