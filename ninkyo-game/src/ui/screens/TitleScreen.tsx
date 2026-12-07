@@ -39,6 +39,7 @@ export default function TitleScreen({ onNewGame, rank, onResetRank }: Props) {
           </button>
         </div>
         <label className="guide-check">
+          {guide && !hasFinishedGame() && <span className="guide-attention-ring" aria-hidden="true" />}
           <input type="checkbox" checked={guide} onChange={(e) => setGuide(e.target.checked)} />
           {guideText.titleCheckbox}
         </label>

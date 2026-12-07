@@ -186,6 +186,19 @@ button.recruit-open { min-height: 32px; padding: 0 10px; font-size: 12px; font-w
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
   pointer-events: auto;
 }
+.guide-attention-ring {
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--guide);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  animation: guide-attention-wave 1.35s ease-out 3;
+}
+@keyframes guide-attention-wave {
+  0% { opacity: .85; box-shadow: 0 0 0 0 var(--guide); }
+  100% { opacity: 0; box-shadow: 0 0 0 9px var(--guide); }
+}
 .guide-portrait {
   flex: 0 0 44px;
   height: 44px;
@@ -216,6 +229,7 @@ button.guide-got-it {
 }
 @media (prefers-reduced-motion: reduce) {
   .guide-outline, .guide-arrow { animation: none; }
+  .guide-attention-ring { animation: none; opacity: .65; }
 }
 
 /* ---------- Rival replay, NEW dots (S5a §3.5) ---------- */
@@ -265,8 +279,12 @@ button.block-link {
 
 /* Title: Guide me checkbox; How to play short version */
 .guide-check {
+  position: relative;
   display: flex;
   align-items: center;
+  width: fit-content;
+  border-radius: 6px;
+  padding: 3px 7px;
   gap: 8px;
   margin: 10px 0 4px;
   font-weight: 600;
