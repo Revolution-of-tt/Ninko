@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { gameData } from '../data';
 import { getBlock, type GameState } from '../engine';
 import { policeRangeEffect, tileView, type PoliceRangeEffect, type TileView } from './view/tileView';
@@ -111,6 +111,49 @@ interface Props {
 export default function TownMap({ state, selected, onSelect, overlay, flash = null, newBlocks }: Props) {
   const selection = selected ? getBlock(state.town, selected) : undefined;
   const policeBox = selection?.zone === 'KOB' ? selection : undefined;
+  const gridWrapRef = useRef<HTMLDivElement>(null);
+  const [policeRangeRect, setPoliceRangeRect] = useState<Pick<CSSProperties, 'left' | 'top' | 'width' | 'height'> | null>(null);
+  useLayoutEffect(() => {
+    const match = policeBox && /^([A-Z])(\d+)$/.exec(policeBox.id);
+    const wrap = gridWrapRef.current;
+    if (!match || !wrap) {
+      setPoliceRangeRect(null);
+      return;
+    }
+
+    const column = match[1].charCodeAt(0) - 64;
+    const row = Number(match[2]);
+    const rows = Math.ceil(state.town.blocks.length / state.town.width);
+    const startColumn = Math.max(1, column - 1);
+    const endColumn = Math.min(state.town.width, column + 1);
+    const startRow = Math.max(1, row - 1);
+    const endRow = Math.min(rows, row + 1);
+    const firstId = `${String.fromCharCode(64 + startColumn)}${startRow}`;
+    const lastId = `${String.fromCharCode(64 + endColumn)}${endRow}`;
+
+    const measure = () => {
+      const first = wrap.querySelector<HTMLElement>(`[data-tile="${firstId}"]`);
+      const last = wrap.querySelector<HTMLElement>(`[data-tile="${lastId}"]`);
+      if (!first || !last) return;
+      const wrapRect = wrap.getBoundingClientRect();
+      const firstRect = first.getBoundingClientRect();
+      const lastRect = last.getBoundingClientRect();
+      const inset = 2;
+      setPoliceRangeRect({
+        left: firstRect.left - wrapRect.left - inset,
+        top: firstRect.top - wrapRect.top - inset,
+        width: lastRect.right - firstRect.left + inset * 2,
+        height: lastRect.bottom - firstRect.top + inset * 2,
+      });
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(wrap);
+    const grid = wrap.querySelector('.town-grid');
+    if (grid) observer.observe(grid);
+    return () => observer.disconnect();
+  }, [policeBox?.id, state.town.blocks.length, state.town.width]);
   return (
     <section className="map-area" aria-label="Town map">
       <div className="map-legend">
@@ -118,7 +161,7 @@ export default function TownMap({ state, selected, onSelect, overlay, flash = nu
         <span><i className="owner-mark owner-you" aria-hidden="true" /> Yours</span>
         <span><i className="owner-mark owner-rival" aria-hidden="true" /> Rival</span>
       </div>
-      <div className="grid-wrap">
+      <div className="grid-wrap" ref={gridWrapRef}>
       <div
         className="town-grid"
         style={{ gridTemplateColumns: `repeat(${state.town.width}, 1fr)` }}
@@ -135,6 +178,9 @@ export default function TownMap({ state, selected, onSelect, overlay, flash = nu
           />
         ))}
       </div>
+      {policeBox && policeRangeRect && (
+        <div className="police-range-outline" style={policeRangeRect} aria-hidden="true" />
+      )}
       {overlay}
       </div>
       <MapKey />

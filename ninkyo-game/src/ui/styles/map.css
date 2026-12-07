@@ -8,6 +8,7 @@
 
 /* The gaps between tiles are the town's streets (Street Life dots walk along them). */
 .town-grid {
+  position: relative;
   display: grid;
   /* Rows share the window height (no fixed minimum), so the map always fits. */
   grid-auto-rows: minmax(0, 1fr);
@@ -17,6 +18,14 @@
   background: var(--road);
   border-radius: 10px;
   flex: 1;
+}
+
+.police-range-outline {
+  position: absolute;
+  border: 2px dashed var(--police-range-ink);
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 3;
 }
 
 .tile {
