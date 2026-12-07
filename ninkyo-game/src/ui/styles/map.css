@@ -58,12 +58,13 @@ button.tile:hover {
   background: #c8ddd3;
 }
 
-.tile[data-police-effect='suspicion'] { background-color: var(--money-out-tint); }
+.tile[data-police-effect='suspicion'] { background-color: var(--police-range-tint); }
+.tile[data-police-effect='suspicion'] :is(.tile-id, .tile-sub) { color: var(--text); }
 .tile[data-police-effect]::after {
   content: '';
   position: absolute;
   inset: 1px;
-  border: 2px dashed var(--danger);
+  border: 2px dashed var(--police-range-ink);
   border-radius: 3px;
   pointer-events: none;
 }
@@ -164,8 +165,8 @@ button.tile:hover {
 
 .police-range-key,
 .tile[data-police-effect] .tag-watched {
-  background: var(--money-out-tint);
-  color: var(--danger);
+  background: var(--police-range-tint);
+  color: var(--police-range-ink);
 }
 
 /* "?" hover tip on Station, Shrine, Police box */
