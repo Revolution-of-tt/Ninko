@@ -60,15 +60,6 @@ button.tile:hover {
 
 .tile[data-police-effect='suspicion'] { background-color: var(--police-range-tint); }
 .tile[data-police-effect='suspicion'] :is(.tile-id, .tile-sub) { color: var(--text); }
-.tile[data-police-effect]::after {
-  content: '';
-  position: absolute;
-  inset: 1px;
-  border: 2px dashed var(--police-range-ink);
-  border-radius: 3px;
-  pointer-events: none;
-}
-.tile[data-police-effect='watched']::after { border-width: 1px; }
 
 .tile-top, .map-legend, .map-legend span {
   display: flex;
