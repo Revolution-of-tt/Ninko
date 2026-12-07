@@ -102,13 +102,13 @@ function Outline({ r }: { r: Rect }) {
   return <div className="guide-outline" style={{ left: r.left, top: r.top, width: r.width, height: r.height }} />;
 }
 
+const ARROW_TEXT = { down: '▼', up: '▲', left: '◀', right: '▶' };
+
 /** The arrow sits in empty space next to the box (S5d), pointing at it. */
 function Arrow({ a }: { a: ArrowSpot }) {
   return (
     <div className={`guide-arrow ${a.dir}`} style={{ left: a.left, top: a.top }} aria-hidden="true">
-      <span className="guide-arrow-shape">
-        <span className="guide-border-trace" />
-      </span>
+      {ARROW_TEXT[a.dir]}
     </div>
   );
 }
@@ -130,12 +130,12 @@ export default function GuideLayer({ guide, onSkip }: Props) {
     : { left: 16, bottom: 16 };
 
   return (
-    <div className="guide-layer" data-play-trace={traceEnabled}>
+    <div className="guide-layer">
       {step && rects.main && <Outline r={rects.main} />}
       {step && rects.arrow && <Arrow a={rects.arrow} />}
       {step && rects.also.map((r, i) => <Outline key={i} r={r} />)}
 
-      <div id="guide-bubble" className={`guide-bubble ${tip ? 'is-tip' : ''}`} style={bubbleStyle} role="status" aria-live="polite">
+      <div id="guide-bubble" className={`guide-bubble ${tip ? 'is-tip' : ''}`} data-play-trace={traceEnabled} style={bubbleStyle} role="status" aria-live="polite">
         <span className="guide-border-trace" aria-hidden="true" />
         <div className="guide-portrait" aria-hidden="true">
           {guideText.portrait}
