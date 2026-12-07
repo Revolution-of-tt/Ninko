@@ -157,17 +157,12 @@ button.recruit-open { min-height: 32px; padding: 0 10px; font-size: 12px; font-w
   text-align: center;
   font-size: 26px;
   line-height: 30px;
-  color: transparent;
-  background: linear-gradient(180deg, #146936 15%, #37b94e 43%, #a9fb71 62%, #208044 88%);
-  background-clip: text;
+  color: var(--guide);
   animation: guide-bob-down 0.9s ease-in-out infinite;
 }
 .guide-arrow.up { animation-name: guide-bob-up; }
 .guide-arrow.left { animation-name: guide-bob-left; }
 .guide-arrow.right { animation-name: guide-bob-right; }
-@media (forced-colors: active) {
-  .guide-arrow { color: CanvasText; background: none; }
-}
 @keyframes guide-bob-left { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }
 @keyframes guide-bob-right { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
 @keyframes guide-bob-down { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
