@@ -1,4 +1,4 @@
-// The guide bubble, pulsing outline and arrow (S5a spec §2.2). It never blocks: the layer lets
+// The guide bubble, outline and arrow (S5a spec §2.2). It never blocks: the layer lets
 // every click through. The bubble sits over the Key strip under the map, right of the Key button.
 // S5d: the strip always keeps room for it (layout.css --guide-room), so nothing moves when it
 // shows or goes away. The same bubble shows one-time tips with "Got it".

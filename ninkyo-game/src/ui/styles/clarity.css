@@ -145,11 +145,6 @@ button.recruit-open { min-height: 32px; padding: 0 10px; font-size: 12px; font-w
   box-sizing: border-box; /* S5d: the border sits inside the measured box, so the padding is even */
   border: 3px solid var(--guide);
   border-radius: 8px;
-  animation: guide-pulse 1.4s ease-in-out infinite;
-}
-@keyframes guide-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.45); }
-  50% { box-shadow: 0 0 0 8px rgba(15, 118, 110, 0); }
 }
 .guide-arrow {
   position: fixed;
@@ -215,7 +210,7 @@ button.guide-got-it {
   font-weight: 600;
 }
 @media (prefers-reduced-motion: reduce) {
-  .guide-outline, .guide-arrow { animation: none; }
+  .guide-arrow { animation: none; }
 }
 
 /* ---------- Rival replay, NEW dots (S5a §3.5) ---------- */
