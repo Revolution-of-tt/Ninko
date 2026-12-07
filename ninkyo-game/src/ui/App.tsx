@@ -88,7 +88,7 @@ export default function App() {
         </div>
         {screen === 'street' && <StreetReport game={game} onStart={game.startPlanning} />}
         {screen === 'monthReport' && <MonthReport state={state} onNext={game.nextMonth} />}
-        <GuideLayer guide={guide} firstMonth={state.month === 1} onSkip={game.skipGuide} />
+        <GuideLayer guide={guide} onSkip={game.skipGuide} />
       </div>
     </PreviewProvider>
   );
