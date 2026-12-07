@@ -158,6 +158,7 @@ button.recruit-open { min-height: 32px; padding: 0 10px; font-size: 12px; font-w
   font-size: 26px;
   line-height: 30px;
   color: var(--guide);
+  text-shadow: 0 0 3px #f1ffce, 0 0 8px #4fbe55, 0 0 13px #70cd65;
   animation: guide-bob-down 0.9s ease-in-out infinite;
 }
 .guide-arrow.up { animation-name: guide-bob-up; }
