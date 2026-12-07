@@ -15,9 +15,13 @@ import './ui/styles/town-art.css';
 
 const root = createRoot(document.getElementById('root')!);
 
-// The app is loaded this way so that if game-data.json is broken,
-// we show the list of problems instead of a blank page.
-import('./ui/App')
+// Keep the test page separate from the game and its state.
+const screen = new URLSearchParams(window.location.search).has('ui-lab')
+  ? import('./ui/GuideEffectLab')
+  : import('./ui/App');
+
+// Report load errors instead of leaving a blank page.
+screen
   .then(({ default: App }) => {
     root.render(
       <StrictMode>
