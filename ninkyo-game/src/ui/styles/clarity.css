@@ -186,30 +186,6 @@ button.recruit-open { min-height: 32px; padding: 0 10px; font-size: 12px; font-w
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
   pointer-events: auto;
 }
-.guide-ripples {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.guide-bubble:has(> .guide-ripples) { translate: 0 -9px; }
-.guide-ripples > span {
-  position: absolute;
-  inset: 0;
-  border: 3px solid #388b47;
-  border-radius: inherit;
-  animation: guide-ripple-out 2.4s ease-out infinite;
-}
-.guide-ripples > span:nth-child(2) { animation-delay: -.8s; }
-.guide-ripples > span:nth-child(3) { animation-delay: -1.6s; }
-@keyframes guide-ripple-out {
-  from { inset: 0; opacity: .95; }
-  to {
-    inset: var(--guide-ripple-reach, -20px);
-    border-radius: 22px;
-    opacity: 0;
-  }
-}
 .guide-portrait {
   flex: 0 0 44px;
   height: 44px;
@@ -240,9 +216,6 @@ button.guide-got-it {
 }
 @media (prefers-reduced-motion: reduce) {
   .guide-outline, .guide-arrow { animation: none; }
-  .guide-bubble:has(> .guide-ripples) { translate: none; }
-  .guide-ripples > span { display: none; }
-  .guide-ripples > span:first-child { display: block; animation: none; }
 }
 
 /* ---------- Rival replay, NEW dots (S5a §3.5) ---------- */
@@ -292,14 +265,9 @@ button.block-link {
 
 /* Title: Guide me checkbox; How to play short version */
 .guide-check {
-  --guide-ripple-reach: -12px;
-  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  width: fit-content;
-  padding: 4px 8px;
-  border-radius: 7px;
   margin: 10px 0 4px;
   font-weight: 600;
   color: var(--guide);

@@ -5,7 +5,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { guideText } from '../text/guide';
-import GuideRipples from './GuideRipples';
 import type { GuideTarget } from '../view/guideSteps';
 import { arrowSpot, clipRectOf, outlineRect, rectOf, type ArrowSpot, type Rect } from './guideGeometry';
 import type { GuideApi } from './useGuide';
@@ -115,11 +114,10 @@ function Arrow({ a }: { a: ArrowSpot }) {
 
 interface Props {
   guide: GuideApi;
-  firstMonth: boolean;
   onSkip: () => void;
 }
 
-export default function GuideLayer({ guide, firstMonth, onSkip }: Props) {
+export default function GuideLayer({ guide, onSkip }: Props) {
   const { step, tip } = guide;
   const rects = useLayout(step?.target ?? null, step?.hint?.tile ?? null, step ? `${step.id}:${step.text}` : '');
   const showing = Boolean(step || tip);
@@ -136,7 +134,6 @@ export default function GuideLayer({ guide, firstMonth, onSkip }: Props) {
       {step && rects.also.map((r, i) => <Outline key={i} r={r} />)}
 
       <div id="guide-bubble" className={`guide-bubble ${tip ? 'is-tip' : ''}`} style={bubbleStyle} role="status" aria-live="polite">
-        {firstMonth && step && <GuideRipples />}
         <div className="guide-portrait" aria-hidden="true">
           {guideText.portrait}
         </div>

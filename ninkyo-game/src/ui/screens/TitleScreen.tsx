@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { gameData } from '../../data';
 import { hasFinishedGame, resetPlayer } from '../playerStorage';
-import GuideRipples from '../guide/GuideRipples';
 import { guideText } from '../text/guide';
 import { howToPlay, shortVersion } from '../text/howToPlay';
 import Tip from '../Tip';
@@ -40,7 +39,6 @@ export default function TitleScreen({ onNewGame, rank, onResetRank }: Props) {
           </button>
         </div>
         <label className="guide-check">
-          {guide && !hasFinishedGame() && <GuideRipples />}
           <input type="checkbox" checked={guide} onChange={(e) => setGuide(e.target.checked)} />
           {guideText.titleCheckbox}
         </label>
