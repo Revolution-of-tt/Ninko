@@ -192,8 +192,8 @@ button.recruit-open { min-height: 32px; padding: 0 10px; font-size: 12px; font-w
   inset: -2px;
   border-radius: inherit;
   pointer-events: none;
-  padding: 2px;
-  background: conic-gradient(from var(--guide-trace-angle), transparent 0% 76%, #2c9554 83%, #abeb77 93%, transparent 100%);
+  padding: 4px;
+  background: conic-gradient(from var(--guide-trace-angle), transparent 0% 65%, #399b41 76%, #ecff8a 91%, #a8ec57 96%, transparent 100%);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
   animation: guide-border-trace 2.8s linear infinite;
@@ -221,6 +221,7 @@ button.recruit-open { min-height: 32px; padding: 0 10px; font-size: 12px; font-w
 .guide-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--landmark); }
 .guide-dots i.on { background: var(--guide); }
 button.guide-skip { min-height: 24px; padding: 0; margin-left: auto; font-size: 11px; }
+button.guide-trace-control { display: none; min-height: 24px; padding: 0; font-size: 11px; }
 button.guide-got-it.small { min-height: 24px; padding: 0 10px; font-size: 12px; }
 button.guide-got-it {
   min-height: 32px;
@@ -231,10 +232,12 @@ button.guide-got-it {
 }
 @media (prefers-reduced-motion: reduce) {
   .guide-arrow { animation: none; }
-  .guide-layer .guide-border-trace { display: none; }
+  .guide-bubble[data-play-trace='false'] > .guide-border-trace { animation: none; }
+  .guide-foot { flex-wrap: wrap; }
+  button.guide-trace-control { display: inline-block; }
 }
 @media (forced-colors: active) {
-  .guide-border-trace { display: none; }
+  .guide-border-trace, button.guide-trace-control { display: none; }
 }
 
 /* ---------- Rival replay, NEW dots (S5a §3.5) ---------- */

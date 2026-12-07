@@ -5,6 +5,23 @@
 
 const FINISHED = 'ninkyo.finishedGame';
 const TIPS = 'ninkyo.tipsSeen';
+const GUIDE_TRACE = 'ninkyo.playGuideTrace';
+
+export function playGuideTrace(): boolean {
+  try {
+    return window.localStorage.getItem(GUIDE_TRACE) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function saveGuideTrace(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(GUIDE_TRACE, enabled ? '1' : '0');
+  } catch {
+    // The current page can still honor the preference.
+  }
+}
 
 export function hasFinishedGame(): boolean {
   try {
