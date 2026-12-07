@@ -4,6 +4,7 @@ import {
   bribeAction,
   createGame,
   endMonth,
+  getBlock,
   newGame,
   resolveMonth,
   type FamilyState,
@@ -15,7 +16,7 @@ import { markSpaces } from '../../engine/townFlags';
 import { blockPanelView, buildPreview } from './blockPanelView';
 import { endView } from './endView';
 import { monthReportView, streetReportView } from './reportsView';
-import { tileView } from './tileView';
+import { policeRangeEffect, tileView } from './tileView';
 
 const game = (): GameState => ({
   ...createGame({ seed: 1, data, town: normalTestTown(), demandMode: 'expected', soloEconomy: true }),
@@ -89,6 +90,23 @@ describe('Village and Shops effects on screen', () => {
     const v = monthReportView(resolveMonth(s, data).lastReports!.player, data);
     expect(v.incomeLines.find((l) => l.label === 'Bar (A2)')).toMatchObject({ value: '¥1,680', note: 'Normal ×1 · ×1.05 shops' });
     expect(v.suspicionWhy).toBe('−5 cooling · +3 bar · −1 village');
+  });
+});
+
+describe('Police box range on the map', () => {
+  it('distinguishes affected plots and businesses from other nearby blocks', () => {
+    let s = editBlock(editBlock(game(), 'B2', { zone: 'KOB' }), 'F3', { zone: 'KOB' });
+    s = editBlock(s, 'C3', { owner: 'player', business: { type: 'bar', startedMonth: 1, staffed: true } });
+    s = editBlock(s, 'B3', { owner: 'rival', business: { type: 'rest', startedMonth: 1, staffed: true } });
+    const town = markSpaces(s.town);
+    const policeBox = getBlock(town, 'B2')!;
+    const effect = (id: string) => policeRangeEffect(getBlock(town, id)!, policeBox, data);
+    expect(effect('A3')).toBe('suspicion');
+    expect(effect('C3')).toBe('suspicion');
+    expect(effect('B3')).toBe('watched');
+    expect(effect('C1')).toBeNull();
+    expect(getBlock(town, 'E3')!.watched).toBe(true);
+    expect(effect('E3')).toBeNull();
   });
 });
 

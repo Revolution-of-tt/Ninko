@@ -15,7 +15,7 @@ import {
   previewMove,
   reguardAction,
   sharesSide,
-  blockDistance,
+  policeBoxWatches,
   type Block,
   type GameState,
   type MovePreview,
@@ -88,7 +88,7 @@ function badges(block: Block, state: GameState, data: GameData): BlockPanelView[
     out.push({ kind: 'bonus', text: `Bonus · next to the ${by} · ${multiplierText(data.bonusSpace.incomeMultiplier)} income` });
   }
   if (block.watched) {
-    const by = nextTo(block, state, ['KOB'], (a, b) => blockDistance(a, b) === 1, data);
+    const by = nextTo(block, state, ['KOB'], policeBoxWatches, data);
     out.push({ kind: 'watched', text: `Watched · near the ${by} · Suspicion ${multiplierText(data.watchedSpace.suspicionMultiplier)}` });
   }
   for (const text of greyPanelBadges(block, state, data)) out.push({ kind: 'bonus', text });

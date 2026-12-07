@@ -2,12 +2,19 @@
 // All numbers come from the engine and the data file.
 
 import type { BusinessId, GameData, ZoneCode } from '../../data';
-import { blockPrice, formatYen, isClosed, isOpen, needsStaff, ordersOf, salePrice, type Block, type GameState } from '../../engine';
+import { blockPrice, businessSuspicion, formatYen, isClosed, isOpen, needsStaff, ordersOf, policeBoxWatches, salePrice, type Block, type GameState } from '../../engine';
 import { customerSourceText, customersTip } from './customerView';
 import { greyBadges, greyTip } from './greyView';
 import { blockEffectText, businessName, gangMembersText, multiplierText, zoneTileName } from './words';
 
 export type TileKind = 'you' | 'rival' | 'free' | 'landmark' | 'scenery';
+export type PoliceRangeEffect = 'watched' | 'suspicion';
+
+/** Empty plots show the potential multiplier. Existing businesses show it when they raise Suspicion. */
+export function policeRangeEffect(block: Block, policeBox: Block, data: GameData): PoliceRangeEffect | null {
+  if (!block.watched || !policeBoxWatches(block, policeBox)) return null;
+  return !block.business || businessSuspicion(block, data) > 0 ? 'suspicion' : 'watched';
+}
 
 export interface TileView {
   id: string;

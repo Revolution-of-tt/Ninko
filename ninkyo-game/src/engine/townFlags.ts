@@ -4,11 +4,15 @@
 // A space can be both.
 
 import type { ZoneCode } from '../data';
-import { blockDistance, sharesSide, type Town } from './town';
+import { blockDistance, sharesSide, type Block, type Town } from './town';
 
 const EMPTY_SPACE: ZoneCode = 'LOT';
 const BONUS_SOURCES: ZoneCode[] = ['STN', 'SHR'];
 const POLICE_BOX: ZoneCode = 'KOB';
+
+export function policeBoxWatches(block: Block, policeBox: Block): boolean {
+  return block.zone === EMPTY_SPACE && policeBox.zone === POLICE_BOX && blockDistance(block, policeBox) === 1;
+}
 
 export function markSpaces(town: Town): Town {
   const bonusSources = town.blocks.filter((b) => BONUS_SOURCES.includes(b.zone));
@@ -19,7 +23,7 @@ export function markSpaces(town: Town): Town {
     return {
       ...b,
       bonus: bonusSources.some((s) => sharesSide(b, s)),
-      watched: policeBoxes.some((p) => blockDistance(b, p) === 1),
+      watched: policeBoxes.some((p) => policeBoxWatches(b, p)),
     };
   });
   return { ...town, blocks };
