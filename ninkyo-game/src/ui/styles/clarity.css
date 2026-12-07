@@ -221,7 +221,6 @@ button.recruit-open { min-height: 32px; padding: 0 10px; font-size: 12px; font-w
 .guide-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--landmark); }
 .guide-dots i.on { background: var(--guide); }
 button.guide-skip { min-height: 24px; padding: 0; margin-left: auto; font-size: 11px; }
-button.guide-trace-control { display: none; min-height: 24px; padding: 0; font-size: 11px; }
 button.guide-got-it.small { min-height: 24px; padding: 0 10px; font-size: 12px; }
 button.guide-got-it {
   min-height: 32px;
@@ -233,11 +232,9 @@ button.guide-got-it {
 @media (prefers-reduced-motion: reduce) {
   .guide-arrow { animation: none; }
   .guide-bubble[data-play-trace='false'] > .guide-border-trace { animation: none; }
-  .guide-foot { flex-wrap: wrap; }
-  button.guide-trace-control { display: inline-block; }
 }
 @media (forced-colors: active) {
-  .guide-border-trace, button.guide-trace-control { display: none; }
+  .guide-border-trace { display: none; }
 }
 
 /* ---------- Rival replay, NEW dots (S5a §3.5) ---------- */

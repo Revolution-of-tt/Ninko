@@ -19,8 +19,16 @@ export function saveGuideTrace(enabled: boolean): void {
   try {
     window.localStorage.setItem(GUIDE_TRACE, enabled ? '1' : '0');
   } catch {
-    // The current page can still honor the preference.
+    // The preference could not be stored.
   }
+}
+
+export function subscribeToGuideTrace(onChange: () => void): () => void {
+  const sync = (event: StorageEvent) => {
+    if (event.key === GUIDE_TRACE || event.key === null) onChange();
+  };
+  window.addEventListener('storage', sync);
+  return () => window.removeEventListener('storage', sync);
 }
 
 export function hasFinishedGame(): boolean {

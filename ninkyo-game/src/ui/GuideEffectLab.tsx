@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import TownArt from './TownArt';
+import { playGuideTrace, saveGuideTrace } from './playerStorage';
 import { guideText } from './text/guide';
 import './styles/guide-effect-lab.css';
 
@@ -25,6 +26,7 @@ export default function GuideEffectLab() {
   const [playback, setPlayback] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [previewMotion, setPreviewMotion] = useState(false);
+  const [gameTraceEnabled, setGameTraceEnabled] = useState(playGuideTrace);
   const canAnimate = effect.id !== 'plain' && (!reduceMotion || previewMotion);
   const effectClass = effect.id === 'trace' ? 'guide-border-trace' : `effect-${effect.id}`;
 
@@ -57,10 +59,20 @@ export default function GuideEffectLab() {
           </fieldset>
           <p>{effect.detail}</p>
           {reduceMotion && (
-            <label>
-              <input type="checkbox" checked={previewMotion} onChange={(event) => setPreviewMotion(event.target.checked)} />
-              在本页预览动效
-            </label>
+            <>
+              <label>
+                <input type="checkbox" checked={previewMotion} onChange={(event) => setPreviewMotion(event.target.checked)} />
+                在本页预览动效
+              </label>
+              <label>
+                <input type="checkbox" checked={gameTraceEnabled} onChange={(event) => {
+                  const enabled = event.target.checked;
+                  saveGuideTrace(enabled);
+                  setGameTraceEnabled(enabled);
+                }} />
+                在游戏中播放边框流光
+              </label>
+            </>
           )}
           <div className="effect-lab-actions">
             <button type="button" disabled={!canAnimate} onClick={() => setPaused(!paused)}>

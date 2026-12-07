@@ -3,8 +3,8 @@
 // S5d: the strip always keeps room for it (layout.css --guide-room), so nothing moves when it
 // shows or goes away. The same bubble shows one-time tips with "Got it".
 
-import { useEffect, useRef, useState } from 'react';
-import { playGuideTrace, saveGuideTrace } from '../playerStorage';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { playGuideTrace, subscribeToGuideTrace } from '../playerStorage';
 import { guideText } from '../text/guide';
 import type { GuideTarget } from '../view/guideSteps';
 import { arrowSpot, clipRectOf, outlineRect, rectOf, type ArrowSpot, type Rect } from './guideGeometry';
@@ -120,7 +120,7 @@ interface Props {
 
 export default function GuideLayer({ guide, onSkip }: Props) {
   const { step, tip } = guide;
-  const [traceEnabled, setTraceEnabled] = useState(playGuideTrace);
+  const traceEnabled = useSyncExternalStore(subscribeToGuideTrace, playGuideTrace);
   const rects = useLayout(step?.target ?? null, step?.hint?.tile ?? null, step ? `${step.id}:${step.text}` : '');
   const showing = Boolean(step || tip);
   if (!showing) return null;
@@ -128,15 +128,6 @@ export default function GuideLayer({ guide, onSkip }: Props) {
   const bubbleStyle = rects.key
     ? { left: (rects.keyButton ? rects.keyButton.left + rects.keyButton.width : rects.key.left) + 12, bottom: window.innerHeight - (rects.key.top + rects.key.height) }
     : { left: 16, bottom: 16 };
-  const traceControl = (
-    <button type="button" className="link-button guide-trace-control" onClick={() => {
-      const enabled = !traceEnabled;
-      setTraceEnabled(enabled);
-      saveGuideTrace(enabled);
-    }}>
-      {traceEnabled ? 'Pause border effect' : 'Play border effect'}
-    </button>
-  );
 
   return (
     <div className="guide-layer">
@@ -169,7 +160,6 @@ export default function GuideLayer({ guide, onSkip }: Props) {
               <button className="link-button guide-skip" onClick={onSkip}>
                 {guideText.skip}
               </button>
-              {traceControl}
             </div>
           )}
           {step?.id === 'farewell' && (
@@ -182,7 +172,6 @@ export default function GuideLayer({ guide, onSkip }: Props) {
               {guideText.gotIt}
             </button>
           )}
-          {(!step || step.id === 'farewell') && traceControl}
         </div>
       </div>
     </div>
