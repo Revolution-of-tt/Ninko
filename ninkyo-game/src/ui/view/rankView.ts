@@ -17,6 +17,6 @@ export function tierStartText(tier: number, data: GameData): { amounts: string; 
   const first = firstMoverCash(data, tier);
   return {
     amounts: `The first mover starts with ${formatYen(first)}, the other family with ${formatYen(data.start.cash)}.`,
-    fairness: 'Turn order is set for the whole game.',
+    fairness: `Going first costs ${formatYen(data.start.cash - first)} to keep the game fair.`,
   };
 }

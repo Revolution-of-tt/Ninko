@@ -1,23 +1,12 @@
-import type { BusinessId, GameData } from '../../data';
-import {
-  businessSuspicion, earningsEstimate, formatYen, greyMultiplier, isActiveTownBlock, isUnlocked, needsStaff, previewMove, runMove,
-  saleValue, suspicionForecast, type GameState, type Owner, type PlayerMove,
-} from '../../engine';
-import { businessName, multiplierText } from './words';
+import type { GameData } from '../../data';
+import { formatYen, isActiveTownBlock, saleValue, type GameState, type Owner } from '../../engine';
+import { businessName } from './words';
 
 export interface MonthCause {
   label: string;
   marker?: string;
   blocks?: string[];
   rivalAction?: boolean;
-}
-
-export interface MonthOpportunity {
-  blockId: string;
-  business?: BusinessId;
-  label: string;
-  marker: string;
-  detail: string;
 }
 
 /** Positive gaps mean the rival is ahead. Read the month-end books before next payday. */
@@ -129,52 +118,4 @@ export function monthCause(state: GameState, data: GameData): MonthCause {
   }
 
   return { label: 'Spending and other asset changes moved the gap' };
-}
-
-/** Pick from the live next-month town and use the same checked move as the Property panel. */
-export function monthOpportunity(state: GameState, data: GameData): MonthOpportunity | null {
-  if (state.over || state.rivalTier !== 1) return null;
-  const remaining = data.game.months - state.month;
-  const salary = data.gangMembers.salaryPerMonth;
-  const reserve = state.families.player.gangMembers * salary;
-  const suspicion = suspicionForecast(state, 'player', data).next;
-  let best: { opportunity: MonthOpportunity; returnPerYen: number } | null = null;
-  for (const block of state.town.blocks) {
-    if (block.owner === 'rival') continue;
-    if (block.owner === 'player' && block.business && needsStaff(block, state.month, data)) {
-      const staff = runMove(state, 'player', { kind: 'staff', blockId: block.id }, data, { hireMissing: true });
-      if (staff.ok) {
-        const preview = previewMove(state, 'player', staff);
-        return {
-          blockId: block.id,
-          label: `Open ${block.id} · ${businessName(block.business.type, data)}`,
-          marker: 'Ready to staff',
-          detail: preview.cost > 0 ? `${formatYen(preview.cost)} to staff` : 'Staff with your available gang members',
-        };
-      }
-    }
-    if (block.zone !== 'LOT' || block.business) continue;
-    for (const business of data.businesses) {
-      if (business.buildMonths > remaining || !isUnlocked(business.id, state.month, data)) continue;
-      const move: PlayerMove = { kind: block.owner ? 'build' : 'buyBuild', blockId: block.id, type: business.id };
-      const result = runMove(state, 'player', move, data, { hireMissing: true });
-      if (!result.ok || result.state.families.player.cash < reserve) continue;
-      const newBlock = result.state.town.blocks.find(b => b.id === block.id)!;
-      if (suspicion + businessSuspicion(newBlock, data) >= data.suspicion.raidAt) continue;
-      const monthly = earningsEstimate(state, 'player', block, data, business.id) - business.gangMembers * salary;
-      const cost = previewMove(state, 'player', result).cost;
-      const returnPerYen = monthly * (remaining - business.buildMonths + 1) / Math.max(1, cost);
-      if (returnPerYen <= (best?.returnPerYen ?? 1)) continue;
-      const multiplier = greyMultiplier(state.town, block, business.id, data)
-        * (block.bonus ? data.bonusSpace.incomeMultiplier : 1);
-      best = { returnPerYen, opportunity: {
-        blockId: block.id,
-        business: business.id,
-        label: `${block.id} · ${business.name}`,
-        marker: multiplier > 1 ? `${business.name} ${multiplierText(multiplier)}` : business.name,
-        detail: `${formatYen(cost)} to start · ~${formatYen(monthly)}/mo after wages`,
-      } };
-    }
-  }
-  return best?.opportunity ?? null;
 }

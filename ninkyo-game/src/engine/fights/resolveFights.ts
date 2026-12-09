@@ -4,7 +4,6 @@
 
 import type { GameData } from '../../data';
 import { paydayDue } from '../payday';
-import { netWorth } from '../landValue';
 import { createRng } from '../random';
 import type { FamilyState, GameState } from '../state';
 import { getBlock, type Block, type Owner } from '../town';
@@ -58,10 +57,7 @@ function resolveOne(state: GameState, order: FightOrder, data: GameData): GameSt
   const { guards, free: defenderFree, defense } = defenseOf(state, target, data);
   const chance = winChance(fighters, defense, data);
   const rng = createRng(state.rngState);
-  // The preview and fight report show the base odds; only the rival's roll gets the lead bonus.
-  const hasLeadBonus = att === 'rival' && netWorth(state, att, data) >= 1.2 * netWorth(state, def, data);
-  const rollChance = hasLeadBonus ? Math.min(1, chance + 0.05) : chance;
-  const won = rng.next() < rollChance;
+  const won = rng.next() < chance;
 
   const defenders = guards + defenderFree;
   const { attackers: lostAttackers, defenders: lostDefenders } = fightLosses(won, fighters, defenders, data);

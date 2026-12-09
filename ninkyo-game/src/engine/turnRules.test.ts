@@ -65,7 +65,7 @@ describe('coin flip', () => {
     expect(rivalFirst).toBeLessThan(550);
   });
 
-  it('both sides start with equal cash', () => {
+  it('the first mover starts with less cash', () => {
     for (let seed = 1; seed <= 20; seed++) {
       const s = createGame({ seed, data });
       const second = s.firstMover === 'player' ? 'rival' : 'player';

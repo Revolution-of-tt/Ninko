@@ -2,17 +2,16 @@ import type { CSSProperties } from 'react';
 import { gameData } from '../../data';
 import type { GameState } from '../../engine';
 import { fightBanner, fightsIn, fightWhy } from '../view/fightTextView';
-import { monthScore, type MonthCause, type MonthOpportunity } from '../view/monthCloseView';
+import { monthScore, type MonthCause } from '../view/monthCloseView';
 import { monthReportView } from '../view/reportsView';
 
 interface Props {
   state: GameState;
   cause: MonthCause;
-  opportunity: MonthOpportunity | null;
-  onNext: (target?: MonthOpportunity) => void;
+  onNext: () => void;
 }
 
-export default function MonthReport({ state, cause, opportunity, onNext }: Props) {
+export default function MonthReport({ state, cause, onNext }: Props) {
   const report = state.lastReports?.player;
   if (!report) return null;
   const v = monthReportView(report, gameData);
@@ -55,14 +54,6 @@ export default function MonthReport({ state, cause, opportunity, onNext }: Props
           <span className="month-close-label">What moved the score</span>
           <strong>{cause.label}</strong>
         </div>
-        {opportunity && (
-          <div className="month-close-opportunity">
-            <span className="month-close-label">Next month</span>
-            <strong>{opportunity.label}</strong>
-            <span className="muted small">{opportunity.detail}</span>
-            <button className="wide" onClick={() => onNext(opportunity)}>View {opportunity.blockId} →</button>
-          </div>
-        )}
         {v.raid && <p className="error-box">{v.raid}</p>}
 
         <details className="month-close-details">
@@ -129,7 +120,7 @@ export default function MonthReport({ state, cause, opportunity, onNext }: Props
         </details>
       </div>
       <div className="panel-bottom month-close-footer">
-        <button className="primary wide big" onClick={() => onNext()}>
+        <button className="primary wide big" onClick={onNext}>
           {state.over ? 'See results →' : 'Next month →'}
         </button>
       </div>

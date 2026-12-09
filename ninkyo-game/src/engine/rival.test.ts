@@ -35,10 +35,10 @@ describe('rival turn', () => {
     expect(rival(s).cash).toBeGreaterThanOrEqual(reserve(s));
   });
 
-  it('tier 1 stops after three actions even with cash to spare', () => {
+  it('keeps going while it can afford moves (no limit by default)', () => {
     const s = rivalTurn(withRival(game(), { cash: 60000 }), data);
     const actions = kinds(s).filter((k) => k === 'buy' || k === 'build' || k === 'bribe');
-    expect(actions).toHaveLength(3);
+    expect(actions.length).toBeGreaterThan(4);
     expect(rival(s).cash).toBeGreaterThanOrEqual(reserve(s));
   });
 

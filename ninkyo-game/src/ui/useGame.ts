@@ -26,7 +26,7 @@ export interface Replay {
   state: GameState;
   entries: LogEntry[];
   /** Where the replay goes when it ends or is skipped. */
-  next: 'street' | 'streetLife' | 'main';
+  next: 'street' | 'streetLife';
 }
 
 /** A rival moving first has played by the time a month starts: replay it before the Street Report. */
@@ -52,7 +52,6 @@ export interface GameApi {
   settledMonth: GameState | null;
   error: string | null;
   selected: string | null;
-  suggestedBusiness: BusinessId | null;
   select: (blockId: string | null) => void;
   /** `guide`: play this game with the guide (Title checkbox). */
   startNewGame: (guide: boolean) => void;
@@ -88,7 +87,7 @@ export interface GameApi {
   guard: (blockId: string) => void;
   endMonth: () => void;
   finishStreetLife: () => void;
-  nextMonth: (target?: { blockId: string; business?: BusinessId }) => void;
+  nextMonth: () => void;
   playAgain: () => void;
   /** Rival v2: the rank the next game will be played at (kept between games). */
   rank: number;
@@ -105,7 +104,6 @@ export function useGame(): GameApi {
   const [state, setState] = useState<GameState>(() => newGame({ seed: seedFromUrl() ?? 1, data: gameData, tier: loadRankWithUrl(window.location.search, gameData) }));
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [suggestedBusiness, setSuggestedBusiness] = useState<BusinessId | null>(null);
   const [played, setPlayed] = useState(0);
   const [beforeResults, setBeforeResults] = useState<GameState | null>(null);
   const [settledMonth, setSettledMonth] = useState<GameState | null>(null);
@@ -142,10 +140,8 @@ export function useGame(): GameApi {
     settledMonth,
     error,
     selected,
-    suggestedBusiness,
     select: (id) => {
       setSelected(id);
-      setSuggestedBusiness(null);
       setError(null);
     },
     startNewGame: (withGuide) => {
@@ -158,7 +154,6 @@ export function useGame(): GameApi {
       setRankChange(null);
       setPlayed(played + 1);
       setSelected(null);
-      setSuggestedBusiness(null);
       setSettledMonth(null);
       setError(null);
       setScreen('coinflip');
@@ -206,7 +201,6 @@ export function useGame(): GameApi {
       setSettledMonth(steps.settled);
       setState(steps.after);
       setSelected(null);
-      setSuggestedBusiness(null);
       setError(null);
       // A rival moving second plays now: replay its moves before Street Life.
       const rivalLog = steps.planned.families.rival.thisMonth.log;
@@ -215,19 +209,7 @@ export function useGame(): GameApi {
       setScreen(second ? 'replay' : 'streetLife');
     },
     finishStreetLife: () => setScreen((s) => (s === 'streetLife' ? 'monthReport' : s)),
-    nextMonth: (target) => {
-      if (state.over) {
-        setScreen('end');
-      } else if (target) {
-        setSelected(target.blockId);
-        setSuggestedBusiness(target.business ?? null);
-        const first = firstMoverReplay(state);
-        setReplay(first && { ...first, next: 'main' });
-        setScreen(first ? 'replay' : 'main');
-      } else {
-        openMonth(state);
-      }
-    },
+    nextMonth: () => (state.over ? setScreen('end') : openMonth(state)),
     playAgain: () => setScreen('title'),
     rank,
     rankChange,

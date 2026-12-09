@@ -65,8 +65,8 @@
   },
   "turnOrder": {
     "coinFlip": true,
-    "firstMoverStartCash": 12000,
-    "rule": "A coin flip at the start decides who moves first every month for the whole game. The first mover starts with the current rival tier's firstMoverStartCash (rivalTiers.tiers[].firstMoverStartCash; this value = tier 1); the other family starts with start.cash."
+    "firstMoverStartCash": 10600,
+    "rule": "A coin flip at the start decides who moves first every month for the whole game. The first mover starts with the current rival tier's firstMoverStartCash (rivalTiers.tiers[].firstMoverStartCash; this value = tiers 1-3); the other family starts with start.cash."
   },
   "cashTiming": {
     "rule": "Payday at the start of the month: this month's income comes in and all salaries go out before the Street Report. Anything that earns this month pays the moment you get it (a Village or Shops block when bought, a Street stall when built and staffed, any business when it is staffed on opening). Every purchase must be covered by cash in hand; a recruit pays the recruit cost plus the first salary. Payday is recalculated when the fee level changes, gang members are dismissed, or a business is staffed, sold or converted (income already paid this month for a business that is sold or converted is kept). Only payday can take cash below 0; still below 0 at End month = bankrupt.",
@@ -522,12 +522,11 @@
       {
         "tier": 1,
         "eco": {
-          "maxActions": 3,
           "placeAware": true
         },
         "fight": null,
         "name": "Street boss (today's rival)",
-        "firstMoverStartCash": 12000
+        "firstMoverStartCash": 10600
       },
       {
         "tier": 2,

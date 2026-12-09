@@ -12,14 +12,14 @@ import type { GameApi } from './useGame';
 export default function BlockPanel({ game, blockId }: { game: GameApi; blockId: string }) {
   const { state } = game;
   const v = blockPanelView(state, blockId, gameData);
-  const [choice, setChoice] = useState<BusinessId | null>(game.suggestedBusiness);
+  const [choice, setChoice] = useState<BusinessId | null>(null);
   const [convertTo, setConvertTo] = useState<BusinessId | null>(null);
   const [raiding, setRaiding] = useState(false);
   useEffect(() => {
-    setChoice(game.suggestedBusiness);
+    setChoice(null);
     setConvertTo(null);
     setRaiding(false);
-  }, [blockId, game.suggestedBusiness]);
+  }, [blockId]);
 
   const canBuild = v.mode === 'buyBuild' || v.mode === 'build';
   const buildMove: PlayerMove | null = canBuild && choice ? { kind: v.mode === 'build' ? 'build' : 'buyBuild', blockId, type: choice } : null;

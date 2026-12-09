@@ -265,11 +265,6 @@ button.big {
   font-weight: 700;
   font-size: 16px;
 }
-.month-close {
-  --opportunity-ink: #235c3d;
-  --opportunity-tint: #e6f0dc;
-}
-
 .month-close-content { padding: 16px; }
 .month-close-heading { align-items: baseline; }
 .month-close-heading h2 { margin: 0; font-size: 19px; }
@@ -361,26 +356,17 @@ button.big {
   background: var(--score-ink);
   animation: month-score-slide .42s ease-out both;
 }
-.month-close-cause, .month-close-opportunity {
+.month-close-cause {
   display: grid;
   gap: 5px;
   margin-bottom: 12px;
   padding: 11px 12px;
   border-radius: 6px;
   line-height: 1.3;
-}
-.month-close-cause {
   border-left: 3px solid #a45730;
   background: #f5e9d9;
   animation: month-close-appear .25s .4s backwards;
 }
-.month-close-opportunity {
-  border: 1px dashed var(--opportunity-ink);
-  background: var(--opportunity-tint);
-  color: var(--opportunity-ink);
-  animation: month-close-appear .25s .9s backwards;
-}
-.month-close-opportunity button { margin-top: 4px; color: var(--opportunity-ink); font-weight: 700; }
 .month-close-details summary { cursor: pointer; padding: 6px 0; color: var(--text-2); font-size: 12px; }
 .month-close-details .card { margin-top: 6px; }
 .month-close-details .card-row.three { grid-template-columns: 1fr; }
@@ -390,15 +376,9 @@ button.big {
   outline-offset: 1px;
   animation: month-cause-flash .65s .4s backwards;
 }
-.month-close-screen .tile[data-report-next] {
-  outline: 2px dashed #287147;
-  outline-offset: 2px;
-  animation: month-next-outline .28s .9s backwards;
-}
 .month-tile-tags { flex-wrap: wrap; }
 .month-tile-tags .tag { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .month-tile-cause { color: #723d21; background: #f4dfc7; animation: month-close-appear .25s .4s backwards; }
-.month-tile-next { color: #174a2e; background: #d5efce; animation: month-close-appear .25s .9s backwards; }
 .month-cause-ray { animation: month-ray-once .65s .4s both; }
 .month-cause-ray :is(.rival-ray, .rival-ray-impact) { animation-iteration-count: 1; }
 
@@ -412,7 +392,6 @@ button.big {
   from { outline-color: transparent; }
   42% { outline-width: 4px; background: #f5e1b9; }
 }
-@keyframes month-next-outline { from { outline-color: transparent; } }
 @keyframes month-ray-once {
   0%, 100% { opacity: 0; }
   20%, 55% { opacity: 1; }

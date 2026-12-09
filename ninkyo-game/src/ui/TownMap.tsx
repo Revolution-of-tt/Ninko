@@ -3,7 +3,7 @@ import { gameData } from '../data';
 import { getBlock, sharesSide, type GameState } from '../engine';
 import { policeRangeEffect, tileView, type PoliceRangeEffect, type TileView } from './view/tileView';
 import { multiplierText } from './view/words';
-import type { MonthCause, MonthOpportunity } from './view/monthCloseView';
+import type { MonthCause } from './view/monthCloseView';
 import TownArt from './TownArt';
 
 interface TileProps {
@@ -17,13 +17,12 @@ interface TileProps {
   policeEffect: PoliceRangeEffect | null;
   incomeTag?: string;
   causeMarker?: string;
-  opportunityMarker?: string;
 }
 
 const watchedMultiplier = multiplierText(gameData.watchedSpace.suspicionMultiplier);
 const suspicionTag = `Suspicion ${watchedMultiplier}`;
 
-function Tile({ v, selected, onSelect, flash, isNew, policeEffect, incomeTag, causeMarker, opportunityMarker }: TileProps) {
+function Tile({ v, selected, onSelect, flash, isNew, policeEffect, incomeTag, causeMarker }: TileProps) {
   const Element = onSelect ? 'button' : 'div';
   const ownership = v.kind === 'you' ? 'Your block' : v.kind === 'rival' ? 'Rival block' : null;
   const attack = v.raidOrdered ? 'Attack ordered' : null;
@@ -49,7 +48,6 @@ function Tile({ v, selected, onSelect, flash, isNew, policeEffect, incomeTag, ca
       data-police-effect={policeEffect ?? undefined}
       data-income-effect={incomeTag ? 'income' : undefined}
       data-report-cause={causeMarker}
-      data-report-next={opportunityMarker}
       className={`tile tile-${v.kind} ${selected ? 'selected' : ''} ${flash ? 'tile-flash' : ''}`}
       type={onSelect ? 'button' : undefined}
       aria-label={onSelect ? summary : undefined}
@@ -70,10 +68,9 @@ function Tile({ v, selected, onSelect, flash, isNew, policeEffect, incomeTag, ca
       </div>
       <div className="tile-title">{v.title}</div>
       <div className="tile-sub">{v.status?.label ?? v.subline}</div>
-      {(causeMarker || opportunityMarker) ? (
+      {causeMarker ? (
         <div className="tile-tags month-tile-tags">
-          {causeMarker && <span className="tag month-tile-cause" title={causeMarker}><span aria-hidden="true">◆ </span>{causeMarker}</span>}
-          {opportunityMarker && <span className="tag month-tile-next" title={opportunityMarker}>{opportunityMarker}</span>}
+          <span className="tag month-tile-cause" title={causeMarker}><span aria-hidden="true">◆ </span>{causeMarker}</span>
         </div>
       ) : tag && (
         <div className="tile-tags">
@@ -120,10 +117,9 @@ interface Props {
   flash?: string | null;
   newBlocks?: ReadonlySet<string>;
   monthCause?: MonthCause;
-  monthOpportunity?: MonthOpportunity | null;
 }
 
-export default function TownMap({ state, selected, onSelect, overlay, flash = null, newBlocks, monthCause, monthOpportunity }: Props) {
+export default function TownMap({ state, selected, onSelect, overlay, flash = null, newBlocks, monthCause }: Props) {
   const selection = selected ? getBlock(state.town, selected) : undefined;
   const policeBox = selection?.zone === 'KOB' ? selection : undefined;
   const allBusinesses = selection?.zone === 'STN' || selection?.zone === 'SHR';
@@ -203,7 +199,6 @@ export default function TownMap({ state, selected, onSelect, overlay, flash = nu
             flash={flash === block.id}
             isNew={newBlocks?.has(block.id) ?? false}
             causeMarker={monthCause?.blocks?.includes(block.id) ? monthCause.marker : undefined}
-            opportunityMarker={monthOpportunity?.blockId === block.id ? monthOpportunity.marker : undefined}
             policeEffect={policeBox ? policeRangeEffect(block, policeBox, gameData) : null}
             incomeTag={selection && incomeLabel && block.zone === 'LOT' && sharesSide(block, selection)
               && (allBusinesses || !block.business || bonuses?.[block.business.type]) ? incomeLabel : undefined}

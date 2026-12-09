@@ -16,7 +16,7 @@ import { useGuide } from './guide/useGuide';
 import { useGame } from './useGame';
 import { PreviewProvider } from './preview/PreviewContext';
 import { newRivalBlocks } from './view/reportsView';
-import { monthCause, monthOpportunity } from './view/monthCloseView';
+import { monthCause } from './view/monthCloseView';
 import { streetLifePlan } from './view/streetLifeView';
 import RivalSignal from './RivalSignal';
 
@@ -30,10 +30,10 @@ export default function App() {
     [beforeResults, state],
   );
   const newBlocks = useMemo(() => newRivalBlocks(state), [state]);
-  const report = useMemo(() => {
+  const cause = useMemo(() => {
     if (screen !== 'monthReport' || !game.settledMonth?.lastReports) return null;
-    return { cause: monthCause(game.settledMonth, gameData), opportunity: monthOpportunity(state, gameData) };
-  }, [screen, game.settledMonth, state]);
+    return monthCause(game.settledMonth, gameData);
+  }, [screen, game.settledMonth]);
 
   if (screen === 'title') return <TitleScreen onNewGame={game.startNewGame} rank={game.rank} onResetRank={game.resetRank} />;
   if (screen === 'coinflip') return <CoinFlip state={state} onContinue={game.showStreetReport} />;
@@ -79,17 +79,17 @@ export default function App() {
     );
   }
 
-  if (report && game.settledMonth) {
+  if (cause && game.settledMonth) {
     const settled = game.settledMonth;
     return (
       <div className="main-screen month-close-screen">
         <TopBar state={settled} reportMonth={settled.lastReports?.player.month} />
         <div className="main-body">
-          <TownMap state={settled} selected={null} monthCause={report.cause} monthOpportunity={report.opportunity} />
-          <MonthReport state={settled} cause={report.cause} opportunity={report.opportunity} onNext={game.nextMonth} />
+          <TownMap state={settled} selected={null} monthCause={cause} />
+          <MonthReport state={settled} cause={cause} onNext={game.nextMonth} />
         </div>
-        {report.cause.rivalAction && report.cause.blocks?.[0] && (
-          <RivalSignal targetId={report.cause.blocks[0]} stepKey={settled.month} once />
+        {cause.rivalAction && cause.blocks?.[0] && (
+          <RivalSignal targetId={cause.blocks[0]} stepKey={settled.month} once />
         )}
       </div>
     );
