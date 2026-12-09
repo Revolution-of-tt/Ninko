@@ -3,6 +3,7 @@ import { useLayoutEffect, useState } from 'react';
 interface Props {
   targetId: string | null;
   stepKey: number;
+  once?: boolean;
 }
 
 interface SignalFrame {
@@ -15,7 +16,7 @@ interface SignalFrame {
 }
 
 /** A short visual cue connecting the rival status to the action currently being replayed. */
-export default function RivalSignal({ targetId, stepKey }: Props) {
+export default function RivalSignal({ targetId, stepKey, once = false }: Props) {
   const [frame, setFrame] = useState<SignalFrame | null>(null);
 
   useLayoutEffect(() => {
@@ -52,13 +53,13 @@ export default function RivalSignal({ targetId, stepKey }: Props) {
     };
   }, [targetId, stepKey]);
 
-  if (!frame) return <div className="rival-turn-wash" aria-hidden="true" />;
+  if (!frame) return once ? null : <div className="rival-turn-wash" aria-hidden="true" />;
 
   return (
     <>
-      <div className="rival-turn-wash" aria-hidden="true" />
+      {!once && <div className="rival-turn-wash" aria-hidden="true" />}
       <svg
-        className="rival-turn-rays"
+        className={`rival-turn-rays${once ? ' month-cause-ray' : ''}`}
         viewBox={`0 0 ${frame.width} ${frame.height}`}
         preserveAspectRatio="none"
         aria-hidden="true"

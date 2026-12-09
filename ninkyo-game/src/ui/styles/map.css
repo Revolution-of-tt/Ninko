@@ -28,6 +28,17 @@
   z-index: 3;
 }
 
+.income-range-outline {
+  position: absolute;
+  inset: calc(var(--road-width) / 2);
+  color: #287147;
+  pointer-events: none;
+  z-index: 3;
+}
+.income-range-outline svg { overflow: visible; }
+.tile[data-income-effect] { background-color: #b7deb2; }
+.tag.income-range-key { color: #174a2e; background-color: #d5efce; }
+
 .tile {
   position: relative;
   display: flex;

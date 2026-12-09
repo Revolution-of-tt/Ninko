@@ -16,6 +16,7 @@ import { useGuide } from './guide/useGuide';
 import { useGame } from './useGame';
 import { PreviewProvider } from './preview/PreviewContext';
 import { newRivalBlocks } from './view/reportsView';
+import { monthCause, monthOpportunity } from './view/monthCloseView';
 import { streetLifePlan } from './view/streetLifeView';
 import RivalSignal from './RivalSignal';
 
@@ -29,6 +30,10 @@ export default function App() {
     [beforeResults, state],
   );
   const newBlocks = useMemo(() => newRivalBlocks(state), [state]);
+  const report = useMemo(() => {
+    if (screen !== 'monthReport' || !game.settledMonth?.lastReports) return null;
+    return { cause: monthCause(game.settledMonth, gameData), opportunity: monthOpportunity(state, gameData) };
+  }, [screen, game.settledMonth, state]);
 
   if (screen === 'title') return <TitleScreen onNewGame={game.startNewGame} rank={game.rank} onResetRank={game.resetRank} />;
   if (screen === 'coinflip') return <CoinFlip state={state} onContinue={game.showStreetReport} />;
@@ -74,7 +79,23 @@ export default function App() {
     );
   }
 
-  // Main screen, with the Street Report or Month Report on top when it's their turn.
+  if (report && game.settledMonth) {
+    const settled = game.settledMonth;
+    return (
+      <div className="main-screen month-close-screen">
+        <TopBar state={settled} reportMonth={settled.lastReports?.player.month} />
+        <div className="main-body">
+          <TownMap state={settled} selected={null} monthCause={report.cause} monthOpportunity={report.opportunity} />
+          <MonthReport state={settled} cause={report.cause} opportunity={report.opportunity} onNext={game.nextMonth} />
+        </div>
+        {report.cause.rivalAction && report.cause.blocks?.[0] && (
+          <RivalSignal targetId={report.cause.blocks[0]} stepKey={settled.month} once />
+        )}
+      </div>
+    );
+  }
+
+  // Main screen, with the Street Report on top at the start of the month.
   return (
     <PreviewProvider>
       <div className="main-screen">
@@ -89,7 +110,6 @@ export default function App() {
           <SidePanel game={game} onEndMonth={guide.endMonth} />
         </div>
         {screen === 'street' && <StreetReport game={game} onStart={game.startPlanning} />}
-        {screen === 'monthReport' && <MonthReport state={state} onNext={game.nextMonth} />}
         <GuideLayer guide={guide} onSkip={game.skipGuide} />
       </div>
     </PreviewProvider>

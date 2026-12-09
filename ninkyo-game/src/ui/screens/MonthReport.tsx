@@ -1,24 +1,72 @@
+import type { CSSProperties } from 'react';
 import { gameData } from '../../data';
 import type { GameState } from '../../engine';
 import { fightBanner, fightsIn, fightWhy } from '../view/fightTextView';
+import { monthScore, type MonthCause, type MonthOpportunity } from '../view/monthCloseView';
 import { monthReportView } from '../view/reportsView';
 
-export default function MonthReport({ state, onNext }: { state: GameState; onNext: () => void }) {
+interface Props {
+  state: GameState;
+  cause: MonthCause;
+  opportunity: MonthOpportunity | null;
+  onNext: (target?: MonthOpportunity) => void;
+}
+
+export default function MonthReport({ state, cause, opportunity, onNext }: Props) {
   const report = state.lastReports?.player;
   if (!report) return null;
   const v = monthReportView(report, gameData);
   const fights = fightsIn(state, report.month);
   const why = fightWhy(state, report.month, gameData);
   const suspicionWhy = [v.suspicionWhy, ...why.suspicion].join(' · ');
+  const score = monthScore(state);
+  const extent = Math.max(Math.abs(score.gap), Math.abs(score.previous ?? 0), 1);
+  const position = (gap: number) => `${50 + 40 * gap / extent}%`;
+  const trackStyle = {
+    '--last-score': position(score.previous ?? score.gap),
+    '--current-score': position(score.gap),
+  } as CSSProperties;
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-label="Month Report">
-      <div className="modal report-modal">
-        <div className="report-head">
+    <aside className="side-panel month-close" aria-label="Month Report">
+      <div className="tab-scroll month-close-content">
+        <div className="report-head month-close-heading">
           <h2>{v.title}</h2>
           <span className="muted">{v.monthsLeft}</span>
         </div>
+
+        <div className="month-score" data-leader={score.gap > 0 ? 'rival' : score.gap < 0 ? 'you' : 'tie'}>
+          <div className="month-score-label">Net Worth</div>
+          <div className="month-score-number">{score.heading}</div>
+          <p>{score.trend}</p>
+          <div className="month-score-scale" aria-hidden="true" style={trackStyle}>
+            <div className="month-score-sides"><span>You lead</span><span>Tie</span><span>Rival leads</span></div>
+            <div className="month-score-track">
+              {score.previous !== null && <span className="month-score-previous" />}
+              <span className="month-score-current" />
+            </div>
+            {score.previous !== null && <div className="month-score-key">○ Last month <span>● This month</span></div>}
+          </div>
+          {score.leadChanged && <span className="month-lead-change" role="status">
+            {score.gap < 0 ? 'You took the lead' : 'Rival took the lead'}
+          </span>}
+        </div>
+
+        <div className="month-close-cause">
+          <span className="month-close-label">What moved the score</span>
+          <strong>{cause.label}</strong>
+        </div>
+        {opportunity && (
+          <div className="month-close-opportunity">
+            <span className="month-close-label">Next month</span>
+            <strong>{opportunity.label}</strong>
+            <span className="muted small">{opportunity.detail}</span>
+            <button className="wide" onClick={() => onNext(opportunity)}>View {opportunity.blockId} →</button>
+          </div>
+        )}
         {v.raid && <p className="error-box">{v.raid}</p>}
 
+        <details className="month-close-details">
+          <summary>View full report</summary>
         <div className="card">
           {v.incomeLines.map((l) => (
             <div key={l.label} className="money-row">
@@ -78,10 +126,13 @@ export default function MonthReport({ state, onNext }: { state: GameState; onNex
           </ul>
         )}
 
-        <button className="primary wide big" onClick={onNext}>
+        </details>
+      </div>
+      <div className="panel-bottom month-close-footer">
+        <button className="primary wide big" onClick={() => onNext()}>
           {state.over ? 'See results →' : 'Next month →'}
         </button>
       </div>
-    </div>
+    </aside>
   );
 }

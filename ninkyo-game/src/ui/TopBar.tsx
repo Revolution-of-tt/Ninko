@@ -49,9 +49,10 @@ interface Props {
   game?: GameApi;
   /** Changes when the meters should pulse (start of planning); null = no pulse. */
   pulseKey?: string | null;
+  reportMonth?: number;
 }
 
-export default function TopBar({ state, game, pulseKey = null }: Props) {
+export default function TopBar({ state, game, pulseKey = null, reportMonth }: Props) {
   const v = topBarView(state, gameData);
   const { move } = usePreview();
   const preview = useMemo(
@@ -71,7 +72,7 @@ export default function TopBar({ state, game, pulseKey = null }: Props) {
     <header className="top-bar">
       <div className="brand">
         <strong>NINKYŌ 任俠</strong>
-        <span>{v.monthText}</span>
+        <span>{reportMonth ? `Month ${reportMonth} of ${gameData.game.months}` : v.monthText}</span>
       </div>
 
       <div className="you-stats">
