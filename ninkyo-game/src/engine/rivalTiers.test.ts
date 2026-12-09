@@ -23,8 +23,8 @@ const rivalBlocks = (s: GameState) => s.town.blocks.filter((b) => b.owner === 'r
 const ids = (bs: { id: string }[]) => bs.map((b) => b.id);
 
 describe('profiles', () => {
-  it('tier 1 is exactly today’s rival', () => {
-    expect(tierProfile(data, 1)).toEqual({ ...baseProfile(data), placeAware: true });
+  it('tier 1 caps economic actions at three', () => {
+    expect(tierProfile(data, 1)).toEqual({ ...baseProfile(data), maxActions: 3, placeAware: true });
     expect(baseProfile(data)).toMatchObject({ reserveMode: 'months', reserveMonths: 2, bribeAt: 70, fees: 'rival', maxDens: Infinity, buyZones: 'all', convert: true });
     expect(baseProfile(data).fight).toMatchObject({ ...data.fights.rival, maxFighters: Infinity, attackFrom: 0, noSlow: false, chestRatio: 1, chestAfterHit: 0 });
   });
@@ -47,7 +47,7 @@ describe('profiles', () => {
 
 describe('first mover cash', () => {
   it('comes from the tier', () => {
-    expect([1, 2, 3, 4, 5, 6].map((t) => firstMoverCash(data, t))).toEqual([10600, 10600, 10600, 10200, 9800, 9800]);
+    expect([1, 2, 3, 4, 5, 6].map((t) => firstMoverCash(data, t))).toEqual([12000, 10600, 10600, 10200, 9800, 9800]);
     for (let seed = 1; seed <= 6; seed++) {
       const s = createGame({ seed, data, tier: 5 });
       const other = s.firstMover === 'player' ? 'rival' : 'player';
@@ -125,9 +125,9 @@ describe('what it buys', () => {
       if (b.owner === null && (b.zone === 'LOT' || b.zone === 'SHO')) onlyVillages = editBlock(onlyVillages, b.id, { owner: 'player', bought: { bookValue: 1500, month: 1 } });
     }
     expect(log(rivalTurn(onlyVillages, data)).filter((e) => e.kind === 'buy')).toEqual([]);
-    // Tier 1 (today) buys Villages then, without a monthly limit.
+    // Tier 1 can buy Villages up to its action limit.
     const t1 = { ...onlyVillages, rivalTier: 1 };
-    expect(log(rivalTurn(t1, data)).filter((e) => e.kind === 'buy').length).toBeGreaterThan(3);
+    expect(log(rivalTurn(t1, data)).filter((e) => e.kind === 'buy')).toHaveLength(3);
   });
 });
 

@@ -20,14 +20,13 @@ export function coinFlipView(state: GameState, data: GameData): CoinFlipView {
   const first = firstMoverCash(data, state.rivalTier);
   const firstCash = formatYen(first);
   const secondCash = formatYen(data.start.cash);
-  const cost = formatYen(data.start.cash - first);
   return {
     youFirst,
     headline: youFirst ? 'You go first.' : 'The rival goes first.',
     amounts: youFirst
       ? `You start with ${firstCash}; the rival starts with ${secondCash}.`
       : `It starts with ${firstCash}; you start with ${secondCash}.`,
-    fairness: `Going first costs ${cost} to keep the game fair.`,
+    fairness: 'Turn order is set for the whole game.',
     rank: rankText(state.rivalTier, data),
   };
 }

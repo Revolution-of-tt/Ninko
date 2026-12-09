@@ -28,6 +28,7 @@ const ECO: Record<string, Check> = {
   buildMinMonths: num,
   buyZones: oneOf('all', 'emptyThenShops'),
   buyPerMonth: num,
+  maxActions: (v) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0,
   buyFirst: bool,
   convert: bool,
   convertMinGain: num,

@@ -135,7 +135,7 @@ export function tierProfile(data: GameData, tier: number): RivalProfile {
   if (!t) throw new Error(`rivalTiers: there is no tier ${tier}`);
   const eco = t.eco as Partial<RivalProfile>;
   const fight = { ...base.fight, ...((t.fight ?? {}) as Partial<FightProfile>) };
-  return { ...base, ...eco, posture: (eco.posture as Posture | undefined) ?? null, fight };
+  return { ...base, ...eco, maxActions: Math.min(base.maxActions, eco.maxActions ?? base.maxActions), posture: (eco.posture as Posture | undefined) ?? null, fight };
 }
 
 /** 'behind' / 'ahead' this month, or null (from month 4; Net Worth as shown on screen). */

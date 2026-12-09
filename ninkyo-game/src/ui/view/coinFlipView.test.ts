@@ -11,19 +11,19 @@ const text = (s: GameState) => Object.values(coinFlipView(s, data)).join(' ');
 describe('coin flip screen', () => {
   it('rival first: shows both starting amounts and what going first costs', () => {
     const v = coinFlipView(newGame({ seed: firstWhere('rival'), data }), data);
-    expect(`${v.headline} ${v.amounts}`).toBe('The rival goes first. It starts with ¥10,600; you start with ¥12,000.');
-    expect(v.fairness).toBe('Going first costs ¥1,400 to keep the game fair.');
+    expect(`${v.headline} ${v.amounts}`).toBe('The rival goes first. It starts with ¥12,000; you start with ¥12,000.');
+    expect(v.fairness).toBe('Turn order is set for the whole game.');
   });
 
   it('you first: the reverse', () => {
     const v = coinFlipView(newGame({ seed: firstWhere('player'), data }), data);
-    expect(`${v.headline} ${v.amounts}`).toBe('You go first. You start with ¥10,600; the rival starts with ¥12,000.');
+    expect(`${v.headline} ${v.amounts}`).toBe('You go first. You start with ¥12,000; the rival starts with ¥12,000.');
   });
 
-  it('uses the rival tier: against tier 5 going first costs ¥2,200; shows the rank', () => {
+  it('uses the rival tier: tier 5 has a first-mover deduction; shows the rank', () => {
     const v = coinFlipView(newGame({ seed: firstWhere('player'), data, tier: 5 }), data);
     expect(v.amounts).toBe('You start with ¥9,800; the rival starts with ¥12,000.');
-    expect(v.fairness).toBe('Going first costs ¥2,200 to keep the game fair.');
+    expect(v.fairness).toBe('Turn order is set for the whole game.');
     expect(v.rank).toBe('Rival rank 5 of 6');
   });
 

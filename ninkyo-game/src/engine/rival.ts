@@ -100,11 +100,17 @@ function tryBuild(state: GameState, who: Owner, p: RivalProfile, data: GameData)
   if (spaces.length === 0) return null;
   if (p.placeAware) {
     const choices = businessChoices(state, who, { ...p, minBuildIncome: 0 }, data);
-    for (const { block, business } of placements(state, spaces, choices, minBuildIncomeNow(state, p), data)) {
+    const takesWeakerDeal = who === 'rival' && state.rivalTier === 1
+      && (state.month + state.seed) % 4 === 0 && state.families[who].thisMonth.builtBlocks.length === 0;
+    let best: { state: GameState; net: number } | undefined;
+    for (const { block, business, net } of placements(state, spaces, choices, minBuildIncomeNow(state, p), data)) {
+      if (best && net >= best.net) continue;
       const r = buildAction(state, who, block.id, business.id, data, { hireMissing: true });
-      if (r.ok && keepsReserve(r.state, who, p, data)) return r.state;
+      if (!r.ok || !keepsReserve(r.state, who, p, data)) continue;
+      if (!takesWeakerDeal || best) return r.state;
+      best = { state: r.state, net };
     }
-    return null;
+    return best?.state ?? null;
   }
   for (const business of businessChoices(state, who, p, data)) {
     const r = buildAction(state, who, spaces[0].id, business.id, data, { hireMissing: true });

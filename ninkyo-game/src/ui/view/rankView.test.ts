@@ -10,7 +10,7 @@ describe('rank words', () => {
     expect(rankChangeText({ from: 6, to: 6 })).toBe('Rival rank: 6 (no change)');
     expect(tierStartText(4, data)).toEqual({
       amounts: 'The first mover starts with ¥10,200, the other family with ¥12,000.',
-      fairness: 'Going first costs ¥1,800 to keep the game fair.',
+      fairness: 'Turn order is set for the whole game.',
     });
   });
 });

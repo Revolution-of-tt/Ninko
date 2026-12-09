@@ -9,7 +9,7 @@ describe('v14 data: unlock and rivalTiers', () => {
     expect(gameData.unlock.ent).toBe(4);
     expect(gameData.unlock.gam).toBe(6);
     expect(gameData.converting.demolishMonths).toBe(0);
-    expect(gameData.turnOrder.firstMoverStartCash).toBe(10600);
+    expect(gameData.turnOrder.firstMoverStartCash).toBe(12000);
     expect(gameData.rivalTiers.tiers.map((t) => t.tier)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(validateGameData(rawGameData)).toEqual([]);
   });
