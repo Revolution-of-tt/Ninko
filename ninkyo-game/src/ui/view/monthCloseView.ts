@@ -133,7 +133,7 @@ export function monthCause(state: GameState, data: GameData): MonthCause {
 
 /** Pick from the live next-month town and use the same checked move as the Property panel. */
 export function monthOpportunity(state: GameState, data: GameData): MonthOpportunity | null {
-  if (state.over || state.rivalTier === 2) return null;
+  if (state.over || state.rivalTier !== 1) return null;
   const remaining = data.game.months - state.month;
   const salary = data.gangMembers.salaryPerMonth;
   const reserve = state.families.player.gangMembers * salary;
