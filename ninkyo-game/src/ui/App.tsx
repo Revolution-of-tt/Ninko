@@ -17,6 +17,7 @@ import { useGame } from './useGame';
 import { PreviewProvider } from './preview/PreviewContext';
 import { newRivalBlocks } from './view/reportsView';
 import { streetLifePlan } from './view/streetLifeView';
+import RivalSignal from './RivalSignal';
 
 export default function App() {
   const game = useGame();
@@ -37,7 +38,7 @@ export default function App() {
   if (screen === 'replay' && replay) {
     const entry = replay.entries[Math.min(replayStep, replay.entries.length - 1)];
     return (
-      <div className="main-screen">
+      <div className="main-screen rival-turn-screen">
         <TopBar state={replay.state} />
         <div className="main-body">
           <TownMap
@@ -49,6 +50,7 @@ export default function App() {
             <RivalReplay entries={replay.entries} onStep={setReplayStep} onDone={game.finishReplay} />
           </aside>
         </div>
+        <RivalSignal targetId={entry ? entryBlock(entry) : null} stepKey={replayStep} />
       </div>
     );
   }

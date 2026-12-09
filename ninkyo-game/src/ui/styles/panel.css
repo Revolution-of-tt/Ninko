@@ -10,6 +10,8 @@
 .phase-panel { gap: 14px; padding: 16px; }
 .phase-panel h2 { margin: 0; font-size: 18px; }
 .phase-skip { align-self: flex-start; }
+.replay-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.phase-pause { border-color: var(--rival); color: var(--rival); font-weight: 700; }
 
 .tabs {
   display: flex;
